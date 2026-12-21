@@ -57,12 +57,14 @@ function Welcome({ choose }: { choose: (lang: Language) => void }) {
       aria-labelledby="welcome"
       onCancel={() => choose(navigator.language.startsWith("fr") ? "fr" : "en")}
     >
-      <Brand />
-      <h1 id="welcome">
-        <span lang="en">Choose your language</span>
-        <span lang="fr">Choisissez votre langue</span>
+      <div className="intro">
+        <Brand />
+      </div>
+      <h1 id="welcome" tabIndex={-1} autoFocus>
+        <span lang="en">Which language do you prefer?</span>
+        <span lang="fr">Quelle langue préférez-vous ?</span>
       </h1>
-      <div>
+      <div className="choices">
         <button lang="en" onClick={() => choose("en")}>
           English
         </button>
@@ -70,6 +72,7 @@ function Welcome({ choose }: { choose: (lang: Language) => void }) {
           Français
         </button>
       </div>
+      <Wave />
     </dialog>
   );
 }

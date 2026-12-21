@@ -8,9 +8,67 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'"
     />
-    <title>AfterLeak</title>
+    <title>AfterLeak — Que faire après une fuite de données ?</title>
+    <meta
+      name="description"
+      content="Identifiez les données exposées et créez votre plan d’action personnalisé. Analyse locale, sans compte, directement dans votre navigateur."
+    />
+    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="apple-mobile-web-app-title" content="AfterLeak" />
+    <link rel="canonical" href="https://afterleak.vercel.app/" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="AfterLeak" />
+    <meta property="og:url" content="https://afterleak.vercel.app/" />
+    <meta
+      property="og:title"
+      content="AfterLeak — Que faire après une fuite de données ?"
+    />
+    <meta
+      property="og:description"
+      content="Identifiez les données exposées et obtenez un plan d’action personnalisé, sans compte."
+    />
+    <meta
+      property="og:image"
+      content="https://afterleak.vercel.app/share.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="AfterLeak — Fuite de données ? Reprenez le contrôle."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="AfterLeak — Que faire après une fuite de données ?"
+    />
+    <meta
+      name="twitter:description"
+      content="Identifiez les données exposées et obtenez un plan d’action personnalisé, sans compte."
+    />
+    <meta
+      name="twitter:image"
+      content="https://afterleak.vercel.app/share.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="AfterLeak — Fuite de données ? Reprenez le contrôle."
+    />
   </head>
   <body style="margin: 0">
+    <style>
+      html:has(#root:empty),
+      body:has(#root:empty) {
+        background: black;
+      }
+    </style>
     <div id="root"></div>
     <script type="module" src="./main.tsx"></script>
   </body>

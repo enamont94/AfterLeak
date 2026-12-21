@@ -519,52 +519,6 @@ h1:focus {
     display: none;
   }
 }
-dialog {
-  width: min(410px, 90vw);
-  border: 1px solid #333;
-  background: #131315;
-  border-radius: 22px;
-  padding: 38px 22px;
-  color: white;
-  text-align: center;
-  box-shadow: 0 24px 80px #0009;
-}
-dialog::backdrop {
-  background: radial-gradient(ellipse at center, #1d1d20, #080809 70%);
-}
-dialog strong {
-  justify-content: center;
-}
-dialog h1 {
-  margin: 30px 0 24px;
-  letter-spacing: -0.03em;
-}
-dialog h1 span {
-  display: block;
-  font-size: clamp(20px, 5.5vw, 26px);
-  line-height: 1.35;
-}
-dialog h1 span + span {
-  color: #bbb;
-  font-size: 18px;
-}
-dialog div {
-  display: flex;
-  gap: 12px;
-}
-dialog button {
-  flex: 1;
-  background: #222225;
-  border: 1px solid #444;
-  border-radius: 11px;
-  padding: 14px 0;
-  font-size: 16px;
-}
-dialog button:hover {
-  background: white;
-  color: black;
-  text-decoration: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   .typed.waiting:not(.typing) span {
     visibility: hidden;
@@ -585,6 +539,143 @@ dialog button:hover {
     from {
       opacity: 0;
       transform: translate(3px, -1px);
+    }
+  }
+}
+dialog[open] {
+  background: black;
+  color: white;
+  border: 0;
+  margin: auto;
+  padding: 28px 12px;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  text-align: center;
+  isolation: isolate;
+  overflow-x: hidden;
+}
+dialog::backdrop {
+  background: black;
+}
+dialog .wave {
+  bottom: 0;
+  opacity: 0.5;
+  width: 100%;
+  height: min(25vh, 220px);
+}
+.intro {
+  --size: 1.75;
+  transform: scale(var(--size));
+  margin-bottom: 52px;
+}
+dialog h1 {
+  margin: 0 0 32px;
+  letter-spacing: -0.03em;
+}
+dialog h1 span {
+  display: block;
+  font-size: clamp(20px, 4vw, 27px);
+  line-height: 1.4;
+}
+dialog h1 span + span {
+  color: #aaa;
+  font-size: 18px;
+}
+.choices {
+  display: flex;
+  gap: 12px;
+  width: min(380px, 100%);
+}
+.choices button {
+  flex: 1;
+  background: #121212;
+  color: white;
+  border: 1px solid #393939;
+  border-radius: 13px;
+  font-size: 16px;
+  padding: 17px 0;
+}
+.choices button:hover,
+.choices button:focus-visible {
+  background: white;
+  color: black;
+  text-decoration: none;
+}
+@media (max-width: 450px) {
+  .intro {
+    --size: 1.38;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    animation: launch 1.65s both;
+  }
+  .intro strong {
+    animation: none;
+  }
+  .intro .glyph {
+    animation-name: resolve;
+    animation-duration: 0.54s;
+  }
+  .intro .glyph:nth-child(odd) {
+    --rise: 3px;
+  }
+  .intro .glyph:nth-child(even) {
+    --rise: -3px;
+  }
+  dialog h1,
+  dialog .choices,
+  dialog .wave {
+    animation: reveal 0.55s 1.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  dialog .choices {
+    animation-delay: 1.46s;
+  }
+  dialog .wave {
+    animation-delay: 1.55s;
+  }
+  dialog .choices button {
+    transition:
+      background 0.18s,
+      color 0.18s;
+  }
+  @keyframes launch {
+    0%,
+    10% {
+      opacity: 0;
+      transform: translateY(103px) scale(0.7);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    38%,
+    65% {
+      opacity: 1;
+      transform: translateY(103px) scale(calc(var(--size) * 1.12));
+      animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
+    }
+    100% {
+      transform: translateY(0) scale(var(--size));
+    }
+  }
+  @keyframes resolve {
+    from {
+      opacity: 0;
+      transform: translate(5px, var(--rise));
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
     }
   }
 }

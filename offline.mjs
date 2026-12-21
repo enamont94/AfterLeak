@@ -3,10 +3,23 @@ import { createHash } from "node:crypto";
 const files = [
   "./",
   "./index.html",
+  ...readdirSync("public")
+    .filter((f) => f !== "share.png")
+    .map((f) => "./" + f),
   ...readdirSync("dist/assets").map((f) => "./assets/" + f),
 ];
 const version = createHash("sha256")
   .update(readFileSync("dist/index.html"))
+  .update(
+    files
+      .slice(2)
+      .map((f) =>
+        createHash("sha256")
+          .update(readFileSync("dist/" + f))
+          .digest("hex"),
+      )
+      .join(""),
+  )
   .digest("hex")
   .slice(0, 16);
 writeFileSync(
