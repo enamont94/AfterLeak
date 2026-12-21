@@ -7,13 +7,90 @@ import "./style.css";
 function toggle(xs: number[], id: number) {
   return xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id];
 }
+function TypedTitle({ text }: { text: string }) {
+  const ref = React.useRef<HTMLHeadingElement>(null);
+  React.useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || !("IntersectionObserver" in window)) return;
+    node.classList.add("waiting");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.6) {
+          node.classList.add("typing");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <h2 className="typed" ref={ref}>
+      <span
+        style={{
+          width: text.length + "ch",
+          animationTimingFunction: "steps(" + text.length + ",end)",
+        }}
+      >
+        {text}
+      </span>
+    </h2>
+  );
+}
+type Language = "fr" | "en";
+function savedLanguage(): Language | null {
+  try {
+    const lang = localStorage.getItem("afterleak.language");
+    if (lang === "fr" || lang === "en") return lang;
+  } catch {}
+  return null;
+}
+function Welcome({ choose }: { choose: (lang: Language) => void }) {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="welcome"
+      onCancel={() => choose(navigator.language.startsWith("fr") ? "fr" : "en")}
+    >
+      <Brand />
+      <h1 id="welcome">
+        <span lang="en">Choose your language</span>
+        <span lang="fr">Choisissez votre langue</span>
+      </h1>
+      <div>
+        <button lang="en" onClick={() => choose("en")}>
+          English
+        </button>
+        <button lang="fr" onClick={() => choose("fr")}>
+          Français
+        </button>
+      </div>
+    </dialog>
+  );
+}
 function App() {
-  const [en, language] = useState(false),
-    [step, go] = useState(0),
+  const [lang, setLang] = useState(savedLanguage);
+  const en = lang === "en";
+  React.useLayoutEffect(() => {
+    document.documentElement.lang = lang ?? "fr";
+  }, [lang]);
+  function choose(value: Language) {
+    try {
+      localStorage.setItem("afterleak.language", value);
+    } catch {}
+    setLang(value);
+  }
+  const [step, go] = useState(0),
     [input, edit] = useState(""),
     [ids, select] = useState<number[]>([]),
     [done, check] = useState<number[]>([]);
   const t = (fr: string, eng: string) => (en ? eng : fr);
+  if (!lang) return <Welcome choose={choose} />;
   const steps = [
     t("Notification", "Notice"),
     t("Vérification", "Review"),
@@ -57,8 +134,7 @@ function App() {
         )}
         <button
           onClick={() => {
-            document.documentElement.lang = en ? "fr" : "en";
-            language(!en);
+            choose(en ? "fr" : "en");
           }}
         >
           {en ? "Français" : "English"}
@@ -147,9 +223,10 @@ function App() {
         <section id="start">
           {step === 0 && (
             <>
-              <h2>
-                {t("Saisissez vos informations", "Enter your information")}
-              </h2>
+              <TypedTitle
+                key={String(en)}
+                text={t("Tes données", "Your data")}
+              />
               <p>
                 {t(
                   "Indiquez les types de données concernés ou collez un extrait anonymisé de la notification.",

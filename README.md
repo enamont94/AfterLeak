@@ -29,3 +29,5 @@ For Cloudflare Pages use Node 24, build command `npm run build`, output `dist`. 
 ## Contribute
 
 Use fictional examples only, including in issues. Add bilingual rules in `rules.ts`, cite the guidance behind changes and extend `test.mjs`. Run tests and the production build before submitting a pull request.
+
+The first visit asks for English or French. Only this preference is saved in localStorage (afterleak.language). Use the header to change it. The logo and typing effects respect reduced motion.

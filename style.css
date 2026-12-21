@@ -474,3 +474,117 @@ h1:focus {
     border: 0;
   }
 }
+.typed {
+  display: flex;
+  align-items: center;
+  gap: 0.17em;
+  font:
+    bold clamp(28px, 4vw, 36px)/1.25 ui-monospace,
+    "Courier New",
+    monospace;
+  letter-spacing: 0;
+  margin-bottom: 10px;
+}
+.typed span {
+  display: block;
+  white-space: pre;
+  overflow: hidden;
+}
+.typed::after {
+  content: "";
+  width: 0.44em;
+  height: 0.87em;
+  background: currentColor;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .typed.typing span {
+    animation: keystrokes 1.15s 0.12s backwards;
+  }
+  .typed.typing::after {
+    animation: caret 0.68s steps(1) 6;
+  }
+  @keyframes keystrokes {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+@media print {
+  .typed::after {
+    display: none;
+  }
+}
+dialog {
+  width: min(410px, 90vw);
+  border: 1px solid #333;
+  background: #131315;
+  border-radius: 22px;
+  padding: 38px 22px;
+  color: white;
+  text-align: center;
+  box-shadow: 0 24px 80px #0009;
+}
+dialog::backdrop {
+  background: radial-gradient(ellipse at center, #1d1d20, #080809 70%);
+}
+dialog strong {
+  justify-content: center;
+}
+dialog h1 {
+  margin: 30px 0 24px;
+  letter-spacing: -0.03em;
+}
+dialog h1 span {
+  display: block;
+  font-size: clamp(20px, 5.5vw, 26px);
+  line-height: 1.35;
+}
+dialog h1 span + span {
+  color: #bbb;
+  font-size: 18px;
+}
+dialog div {
+  display: flex;
+  gap: 12px;
+}
+dialog button {
+  flex: 1;
+  background: #222225;
+  border: 1px solid #444;
+  border-radius: 11px;
+  padding: 14px 0;
+  font-size: 16px;
+}
+dialog button:hover {
+  background: white;
+  color: black;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .typed.waiting:not(.typing) span {
+    visibility: hidden;
+  }
+  strong {
+    animation: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .glyph {
+    animation: assemble 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+  @keyframes assemble {
+    from {
+      opacity: 0;
+      transform: translate(3px, -1px);
+    }
+  }
+}

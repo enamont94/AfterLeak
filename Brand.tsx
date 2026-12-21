@@ -44,21 +44,19 @@ const letters = [
     "1100011",
   ],
 ];
-const pixels = letters
-  .map((rows, i) =>
-    rows
-      .map((row, y) =>
-        [...row]
-          .map((bit, x) =>
-            bit === "1"
-              ? "M" + ([0, 7, 15, 23][i] + x) + " " + y + "h1v1h-1z"
-              : "",
-          )
-          .join(""),
-      )
-      .join(""),
-  )
-  .join("");
+const pixels = letters.map((rows, i) =>
+  rows
+    .map((row, y) =>
+      [...row]
+        .map((bit, x) =>
+          bit === "1"
+            ? "M" + ([0, 7, 15, 23][i] + x) + " " + y + "h1v1h-1z"
+            : "",
+        )
+        .join(""),
+    )
+    .join(""),
+);
 export function Brand() {
   return (
     <strong aria-label="AfterLeak">
@@ -77,10 +75,15 @@ export function Brand() {
         viewBox="0 0 35 10"
         shapeRendering="crispEdges"
       >
-        <path
-          fill="currentColor"
-          d={pixels + "M31 2h1v1h-1zM33 5h1v1h-1zM31 7h1v1h-1z"}
-        />
+        {[...pixels, "M31 2h1v1h-1zM33 5h1v1h-1zM31 7h1v1h-1z"].map((d, i) => (
+          <path
+            className="glyph"
+            key={i}
+            style={{ animationDelay: 100 + i * 85 + "ms" }}
+            fill="currentColor"
+            d={d}
+          />
+        ))}
       </svg>
     </strong>
   );
