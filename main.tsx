@@ -1,3 +1,4 @@
+import { Intake } from "./Intake";
 import { Current, Guide, Questions } from "./Landing";
 import { Delivery } from "./Delivery";
 import { displayName, planRows } from "./plan";
@@ -234,74 +235,23 @@ function App() {
               />
               <p>
                 {t(
-                  "Décrivez les données concernées ou collez un extrait anonymisé. Un prénom seul ne permet pas de retrouver une fuite.",
-                  "List affected data types or paste a redacted excerpt. A first name alone cannot identify a breach.",
+                  "Collez un extrait anonymisé ou essayez un des trois scénarios fictifs. Vous pourrez corriger la sélection avant de créer votre plan.",
+                  "Paste a redacted excerpt or try one of three fictional scenarios. You can correct the matches before creating your plan.",
                 )}
               </p>
             </>
           )}
           {step === 0 ? (
-            <>
-              <div className="row">
-                <label htmlFor="notice">
-                  {t("Données exposées", "Exposed data")}
-                </label>
-                <button
-                  disabled={!!input}
-                  onClick={() =>
-                    edit(
-                      t(
-                        "Exemple fictif • Les adresses e-mail et les numéros de téléphone ont été exposés. Les mots de passe et les accès au compte restent protégés.",
-                        "Fictional example • Email addresses and phone numbers were exposed. Passwords and account access remain protected.",
-                      ),
-                    )
-                  }
-                >
-                  {t("Essayer un exemple", "Try an example")}
-                </button>
-              </div>
-              <textarea
-                id="notice"
-                autoComplete="off"
-                spellCheck={false}
-                value={input}
-                maxLength={30000}
-                onChange={(e) => edit(e.target.value)}
-                placeholder={t(
-                  "Ex. : adresse e-mail, téléphone, IBAN…",
-                  "E.g. email address, phone number, IBAN…",
-                )}
-              />
-              <small>
-                {t(
-                  "N’indiquez aucun nom, mot de passe ou numéro personnel.",
-                  "Omit names, passwords and personal numbers.",
-                )}{" "}
-                {input.length}/30000
-              </small>
-              <div className="row actions">
-                <button
-                  onClick={() => {
-                    select([]);
-                    edit("");
-                    move(1);
-                  }}
-                >
-                  {t("Choisir manuellement", "Select manually")}
-                </button>
-                <button
-                  className="primary"
-                  disabled={!input.trim()}
-                  onClick={() => {
-                    select(detect(input));
-                    edit("");
-                    move(1);
-                  }}
-                >
-                  {t("Analyser le message", "Analyze notice")} →
-                </button>
-              </div>
-            </>
+            <Intake
+              en={en}
+              input={input}
+              edit={edit}
+              review={(next) => {
+                select(next);
+                edit("");
+                move(1);
+              }}
+            />
           ) : step === 1 ? (
             <>
               <label className="personal">
@@ -417,6 +367,39 @@ function App() {
         </section>
         {step === 0 && (
           <>
+            <div className="planDemo">
+              <div>
+                <small>{t("EXEMPLE FICTIF", "FICTIONAL EXAMPLE")}</small>
+                <h2>{t("Le plan de Camille", "Camille’s plan")}</h2>
+                <p>
+                  {t(
+                    "Camille vient de recevoir un avis de fuite. Son IBAN et ses coordonnées sont concernés. Voici le début de son plan après vérification.",
+                    "Camille received a breach notice affecting bank and contact details. Here is the start of the plan after review.",
+                  )}
+                </p>
+                <button
+                  onClick={() => {
+                    select([0, 5, 6]);
+                    setFirst("Camille");
+                    edit("");
+                    move(2);
+                  }}
+                >
+                  {t("Explorer le plan complet", "Explore the full plan")} →
+                </button>
+              </div>
+              <ol>
+                {planRows(en, [0, 5, 6], [])
+                  .slice(0, 2)
+                  .map((row) => (
+                    <li key={row.id}>
+                      <small>{row.priority}</small>
+                      <h3>{row.title}</h3>
+                      <p>{row.action}</p>
+                    </li>
+                  ))}
+              </ol>
+            </div>
             <Guide
               en={en}
               onChoose={(id) => {

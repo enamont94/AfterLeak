@@ -44,3 +44,23 @@ test("general plan and English draft", () => {
   assert.ok(report(true, rows, "").body.startsWith("Hello,"));
   assert.ok(draft("test+plan@example.org", "Plan", "OK"));
 });
+test("banking example yields three matches and four checklist actions", () => {
+  for (const notice of [
+    "IBAN, adresse e-mail et numéro de téléphone",
+    "IBAN, email address and phone number",
+  ]) {
+    const ids = detect(notice);
+    assert.deepEqual(ids, [0, 5, 6]);
+    assert.equal(planRows(false, ids, []).length, 4);
+  }
+});
+test("identity example still requires human review", () => {
+  assert.deepEqual(
+    detect("passeport, date de naissance. Vos mots de passe restent protégés."),
+    [1, 2, 3],
+  );
+  assert.deepEqual(
+    detect("passport, date of birth. Your passwords remain protected."),
+    [1, 2, 3],
+  );
+});
