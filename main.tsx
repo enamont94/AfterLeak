@@ -1,3 +1,5 @@
+import { Delivery } from "./Delivery";
+import { displayName, planRows } from "./plan";
 import { Brand, Wave } from "./Brand";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -93,19 +95,23 @@ function App() {
     [ids, select] = useState<number[]>([]),
     [done, check] = useState<number[]>([]);
   const t = (fr: string, eng: string) => (en ? eng : fr);
+  const [first, setFirst] = useState("");
+  const name = displayName(first);
   if (!lang) return <Welcome choose={choose} />;
   const steps = [
     t("Notification", "Notice"),
     t("Vérification", "Review"),
     t("Plan d’action", "Action plan"),
   ];
-  const tasks = [-1, ...rules.map((_, i) => i).filter((i) => ids.includes(i))];
+  const rows = planRows(en, ids, done);
+  const tasks = rows.map((r) => r.id);
   function move(n: number) {
     go(n);
     window.scrollTo(0, 0);
     requestAnimationFrame(() => document.querySelector("h1")?.focus());
   }
   function clear() {
+    setFirst("");
     edit("");
     select([]);
     check([]);
@@ -199,7 +205,9 @@ function App() {
                     "Quelles données sont concernées ?",
                     "Which data was affected?",
                   ),
-                  t("Votre plan d’action", "Your action plan"),
+                  name
+                    ? t("Plan pour " + name, name + "’s action plan")
+                    : t("Votre plan d’action", "Your action plan"),
                 ][step]
               }
             </h1>
@@ -215,8 +223,8 @@ function App() {
                     "Review suggestions. Uncheck data described as safe and add anything missed.",
                   ),
                   t(
-                    "Commencez par les actions urgentes. Enregistrez le plan avant de quitter cette page.",
-                    "Start with urgent actions. Save the plan before leaving this page.",
+                    "Cochez chaque action réalisée. Conservez votre progression par e-mail ou en PDF avant de quitter la page.",
+                    "Check off completed actions. Save your progress by email or PDF before leaving.",
                   ),
                 ][step]
               }
@@ -232,8 +240,8 @@ function App() {
               />
               <p>
                 {t(
-                  "Indiquez les types de données concernés ou collez un extrait anonymisé de la notification.",
-                  "List the affected data types or paste a redacted excerpt of the notice.",
+                  "Décrivez les données concernées ou collez un extrait anonymisé. Un prénom seul ne permet pas de retrouver une fuite.",
+                  "List affected data types or paste a redacted excerpt. A first name alone cannot identify a breach.",
                 )}
               </p>
             </>
@@ -302,6 +310,30 @@ function App() {
             </>
           ) : step === 1 ? (
             <>
+              <label className="personal">
+                {t(
+                  "Prénom ou pseudo (facultatif)",
+                  "First name or nickname (optional)",
+                )}
+                <input
+                  className="field"
+                  placeholder={t("Ex. Camille", "e.g. Alex")}
+                  type="text"
+                  maxLength={32}
+                  autoComplete="off"
+                  value={first}
+                  onChange={(e) => setFirst(e.target.value)}
+                />
+              </label>
+              <small>
+                {t(
+                  "Uniquement pour le titre du plan et du PDF. Exclu de l’e-mail par défaut.",
+                  "Used in your web and PDF titles. Excluded from email by default.",
+                )}
+              </small>
+              <h2 className="categories">
+                {t("Données à retenir", "Data to include")}
+              </h2>
               {!ids.length && (
                 <p>
                   {t(
@@ -344,36 +376,30 @@ function App() {
                 {t("Progression", "Progress")} · {done.length}/{tasks.length}
                 <progress value={done.length} max={tasks.length} />
               </div>
-              {tasks.map((i) => (
-                <label key={i} className="item">
+              <Delivery en={en} rows={rows} name={name} />
+              <h2 className="categories">
+                {done.length === rows.length
+                  ? t("Toutes les actions sont cochées", "All actions checked")
+                  : t("Mes prochaines actions", "My next actions")}
+              </h2>
+              {rows.map(({ id, checked, priority, title, action }) => (
+                <label key={id} className="item task">
                   <input
                     type="checkbox"
-                    checked={done.includes(i)}
-                    onChange={() => check(toggle(done, i))}
+                    checked={checked}
+                    onChange={() => check(toggle(done, id))}
                   />
                   <div>
                     <small>
-                      {i < 3
-                        ? t("Maintenant", "Now")
-                        : t("À surveiller", "Monitor")}{" "}
-                      ·{" "}
-                      {i === -1 ? t("Source", "Source") : rules[i][en ? 2 : 1]}
+                      {priority} · {title}
                     </small>
-                    {i === -1
-                      ? t(
-                          "Ouvrez directement le site officiel de l’organisme pour vérifier l’incident et son périmètre. Évitez les liens du message.",
-                          "Visit the organization’s official site directly to verify the incident and its scope. Avoid links in the message.",
-                        )
-                      : rules[i][en ? 4 : 3]}
+                    {action}
                   </div>
                 </label>
               ))}
-              <div className="actions row">
-                <button onClick={() => move(1)}>{t("Modifier", "Edit")}</button>
-                <button className="primary" onClick={() => window.print()}>
-                  {t("Imprimer / PDF", "Print / PDF")}
-                </button>
-              </div>
+              <button onClick={() => move(1)}>
+                {t("Modifier ma sélection", "Edit selection")}
+              </button>
               <p className="sources">
                 {t("Guides officiels (France)", "Official guidance (France)")} ·{" "}
                 <a
@@ -412,8 +438,8 @@ function App() {
                 )}
               </summary>
               {t(
-                "L’analyse se fait dans votre navigateur. Le texte est effacé du formulaire à la validation. Le plan disparaît au rechargement, sauf si vous enregistrez un PDF. AfterLeak ne recherche pas votre adresse dans des bases de fuites.",
-                "Analysis runs in your browser. The form clears on submission. Reloading clears your plan unless you save a PDF. AfterLeak does not look up your email in breach databases.",
+                "L’analyse se fait dans votre navigateur. Le texte est effacé du formulaire à la validation. Seule la langue est mémorisée. Le plan disparaît au rechargement. Si vous ouvrez un brouillon, le plan et le destinataire sont transmis à votre messagerie, qui peut les enregistrer. AfterLeak ne recherche pas votre adresse dans des bases de fuites.",
+                "Analysis runs in your browser. The form clears on submission. Only language is saved. Reloading clears your plan. Opening a draft passes the plan and recipient to your mail app, which may store them. AfterLeak does not look up your email in breach databases.",
               )}
             </details>
           </aside>

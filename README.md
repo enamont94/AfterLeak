@@ -31,3 +31,9 @@ For Cloudflare Pages use Node 24, build command `npm run build`, output `dist`. 
 Use fictional examples only, including in issues. Add bilingual rules in `rules.ts`, cite the guidance behind changes and extend `test.mjs`. Run tests and the production build before submitting a pull request.
 
 The first visit asks for English or French. Only this preference is saved in localStorage (afterleak.language). Use the header to change it. The logo and typing effects respect reduced motion.
+
+## Keep or share a plan
+
+An optional first name or nickname personalizes the page and printout. A name cannot identify a breach. The email preview omits the name unless explicitly included. The recipient is optional. The mail button opens a local mailto draft. The user must review and send it. There is no transactional mail service or delivery tracking. For long plans or browsers without a mail handler, copy the full text or download the TXT file. The native share sheet is available on supported devices.
+
+The plan can reveal sensitive categories. Opening a draft passes content to the configured email client. Clipboard history, email drafts, downloads and third-party share targets may retain copies. Reset clears the form and progress in the app only.

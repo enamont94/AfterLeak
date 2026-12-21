@@ -1,0 +1,152 @@
+import React, { useState } from "react";
+import { draft, report, type planRows } from "./plan";
+export function Delivery({
+  en,
+  rows,
+  name,
+}: {
+  en: boolean;
+  rows: ReturnType<typeof planRows>;
+  name: string;
+}) {
+  const t = (fr: string, eng: string) => (en ? eng : fr);
+  const [email, setEmail] = useState("");
+  const [include, consent] = useState(false);
+  const [status, setStatus] = useState("");
+  const [open, expand] = useState(false);
+  const preview = React.useRef<HTMLTextAreaElement>(null);
+  const { body, subject } = report(en, rows, include ? name : "");
+  const uri = draft(email, subject, body);
+  React.useEffect(() => {
+    setStatus("");
+  }, [body, email]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(body);
+      setStatus("copied");
+    } catch {
+      preview.current?.focus();
+      preview.current?.select();
+      setStatus("manual");
+    }
+  }
+  return (
+    <div className="delivery">
+      <div className="row actions">
+        <button
+          className="primary"
+          aria-expanded={open}
+          aria-controls="delivery"
+          onClick={() => {
+            expand(!open);
+            if (!open)
+              requestAnimationFrame(() =>
+                document
+                  .getElementById("delivery")
+                  ?.scrollIntoView({ block: "nearest" }),
+              );
+          }}
+        >
+          {t("Plan par e-mail", "Email plan")} {open ? "−" : "+"}
+        </button>
+        <button onClick={() => window.print()}>
+          {t("Imprimer / PDF", "Print / PDF")}
+        </button>
+        <a
+          download="AfterLeak.txt"
+          href={"data:text/plain;charset=utf-8," + encodeURIComponent(body)}
+        >
+          {t("Télécharger (.txt)", "Download (.txt)")}
+        </a>
+      </div>
+      <div hidden={!open} id="delivery">
+        <h2>{t("Préparer mon e-mail", "Prepare my email")}</h2>
+        <p>
+          {t(
+            "Le brouillon contient les catégories sélectionnées et votre progression. La notification d’origine en est exclue. Utilisez une messagerie sûre et vérifiez le destinataire avant l’envoi.",
+            "The draft includes selected categories and progress. The original notice is excluded. Use a secure mailbox and check the recipient before sending.",
+          )}
+        </p>
+        <label>
+          {t("Destinataire (facultatif)", "Recipient (optional)")}
+          <input
+            className="field"
+            type="email"
+            placeholder="name@example.com"
+            autoComplete="off"
+            spellCheck={false}
+            value={email}
+            maxLength={254}
+            aria-invalid={!uri}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+        {!uri && (
+          <small role="alert">
+            {t(
+              "Vérifiez l’adresse ou laissez le champ vide pour la saisir dans votre messagerie.",
+              "Check the address or leave it blank to enter it in your mail app.",
+            )}
+          </small>
+        )}
+        {name && (
+          <label className="item">
+            <input
+              type="checkbox"
+              checked={include}
+              onChange={() => consent(!include)}
+            />
+            {t("Inclure mon prénom", "Include my first name")}
+          </label>
+        )}
+        <label>
+          {t("Aperçu du message", "Message preview")}
+          <textarea ref={preview} readOnly value={body} />
+        </label>
+        <div className="row">
+          <button onClick={copy}>{t("Copier le plan", "Copy plan")}</button>
+          <button
+            className="primary"
+            disabled={!uri}
+            onClick={() => {
+              if (uri) {
+                setStatus("draft");
+                window.location.href = uri;
+              }
+            }}
+          >
+            {t("Ouvrir ma messagerie", "Open mail app")}
+          </button>
+        </div>
+        {typeof navigator.share === "function" && (
+          <button
+            onClick={async () => {
+              try {
+                await navigator.share({ title: subject, text: body });
+              } catch (e) {
+                if ((e as Error).name !== "AbortError") setStatus("fallback");
+              }
+            }}
+          >
+            {t("Partager avec une autre application", "Share with another app")}
+          </button>
+        )}
+        <small role="status">
+          {status === "copied"
+            ? t("Plan copié.", "Plan copied.")
+            : status === "manual"
+              ? t("Copiez le texte sélectionné.", "Copy the selected text.")
+              : status === "draft" || status === "fallback"
+                ? t(
+                    "Finalisez l’envoi dans votre messagerie. Si rien ne s’ouvre ou si le texte est tronqué, copiez le plan complet.",
+                    "Finish sending in your mail app. If nothing opens or the draft is incomplete, copy the full plan.",
+                  )
+                : t(
+                    "L’envoi se fait dans votre messagerie. Vous pouvez aussi copier le plan pour votre webmail.",
+                    "Send from your mail app or copy the plan into your webmail.",
+                  )}
+        </small>
+      </div>
+    </div>
+  );
+}
