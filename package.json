@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "name": "afterleak",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test test.mjs",
+    "build": "tsc --noEmit && vite build --base=./ && node offline.mjs"
+  }
+}
