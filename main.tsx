@@ -1,3 +1,4 @@
+import { Current, Guide, Questions } from "./Landing";
 import { Delivery } from "./Delivery";
 import { displayName, planRows } from "./plan";
 import { Brand, Wave } from "./Brand";
@@ -124,14 +125,8 @@ function App() {
         {step === 0 && (
           <div className="links">
             <a href="#start">{t("Analyse", "Analysis")}</a>
-            <a
-              href="#privacy"
-              onClick={() =>
-                document.getElementById("privacy")?.setAttribute("open", "")
-              }
-            >
-              {t("Confidentialité", "Privacy")}
-            </a>
+            <a href="#examples">{t("Exemples", "Examples")}</a>
+            <a href="#faq">FAQ</a>
             <a
               href="https://github.com/enamont94/AfterLeak"
               target="_blank"
@@ -152,7 +147,7 @@ function App() {
       <main>
         {step === 0 ? (
           <div className="hero">
-            <Wave />
+            <Current en={en} />
             <div className="badge">
               <i />{" "}
               {t(
@@ -179,8 +174,7 @@ function App() {
               </button>
               <button
                 onClick={() => {
-                  document.getElementById("help")?.scrollIntoView();
-                  document.getElementById("help")?.setAttribute("open", "");
+                  document.getElementById("steps")?.scrollIntoView();
                 }}
               >
                 {t("Comment ça marche ?", "How it works")}
@@ -422,27 +416,20 @@ function App() {
           )}
         </section>
         {step === 0 && (
-          <aside>
-            <details id="help">
-              <summary>{t("Comment ça marche ?", "How does it work?")}</summary>
-              {t(
-                "AfterLeak repère les mots-clés du message. Vérifiez la sélection, retirez les données épargnées et créez votre liste d’actions. Vous pouvez aussi sélectionner les catégories manuellement.",
-                "AfterLeak finds keywords. Review the selection, remove unaffected categories and create your checklist. You can also select categories manually.",
-              )}
-            </details>
-            <details id="privacy">
-              <summary>
-                {t(
-                  "Où vont mes informations ?",
-                  "Where does my information go?",
-                )}
-              </summary>
-              {t(
-                "L’analyse se fait dans votre navigateur. Le texte est effacé du formulaire à la validation. Seule la langue est mémorisée. Le plan disparaît au rechargement. Si vous ouvrez un brouillon, le plan et le destinataire sont transmis à votre messagerie, qui peut les enregistrer. AfterLeak ne recherche pas votre adresse dans des bases de fuites.",
-                "Analysis runs in your browser. The form clears on submission. Only language is saved. Reloading clears your plan. Opening a draft passes the plan and recipient to your mail app, which may store them. AfterLeak does not look up your email in breach databases.",
-              )}
-            </details>
-          </aside>
+          <>
+            <Guide
+              en={en}
+              onChoose={(id) => {
+                select([...new Set([...detect(input), id])]);
+                edit("");
+                move(1);
+              }}
+            />
+            <aside id="faq">
+              <h2>{t("Questions fréquentes", "Frequently asked questions")}</h2>
+              <Questions en={en} />
+            </aside>
+          </>
         )}
         <footer>
           {t(
