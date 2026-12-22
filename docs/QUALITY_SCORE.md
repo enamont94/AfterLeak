@@ -11,7 +11,7 @@
 | Security                    |      15 |     12 |        | [Audit](SECURITY_AUDIT.md), tests, no inline styles, every reader file checked                      | Independent expert                           |
 | Privacy                     |      10 |      9 |        | No server; every request tested; reading stays local                                                | Host's logs; provider sees IP address        |
 | UX and accessibility        |      10 |      8 |     +1 | [Three browser engines](BROWSER_COMPATIBILITY.md), axe, keyboard, two languages                     | Screen readers, phones, people               |
-| Software quality            |       5 |      4 |        | 82 unit tests, 22 browser checks                                                                    | Two reading engines to keep                  |
+| Software quality            |       5 |      4 |        | 83 unit tests, 23 browser checks                                                                    | Two reading engines to keep                  |
 | Open source maintenance     |       5 |      4 |        | Guides, CI, SBOM, pinned tools, training scripts published                                          | One maintainer, no outside contribution seen |
 | Independent user validation |       5 |      0 |        | None                                                                                                | Pilot                                        |
 | **Total**                   | **100** | **69** | **+2** |                                                                                                     |                                              |

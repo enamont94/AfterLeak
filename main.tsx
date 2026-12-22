@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Brand } from "./Brand";
+import { Brand, Opening } from "./Brand";
 import { hasSavedCase } from "./CaseFile";
 import { Current, How, Questions } from "./Landing";
 import { Results } from "./Results";
@@ -174,6 +174,7 @@ function App() {
   ];
   return (
     <>
+      {step === 0 && <Opening />}
       <header>
         <Brand />
         {step === 0 && (

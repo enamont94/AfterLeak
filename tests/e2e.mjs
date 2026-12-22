@@ -622,6 +622,26 @@ checks.scam = () =>
     await page.getByText("IdentityTheft.gov").first().waitFor();
   });
 
+// The logo opens the home page, never blocks a click, and the waves move.
+checks.animation = () =>
+  visit(
+    async ({ page }) => {
+      await page.locator(".opening").waitFor();
+      await page.locator(".opening").waitFor({ state: "detached" });
+      const waves = () =>
+        page.evaluate(() => document.querySelector(".current").toDataURL());
+      const before = await waves();
+      await page.waitForTimeout(400);
+      assert.notEqual(await waves(), before);
+      await reload(page);
+      await page.locator(".opening").waitFor();
+      await page.locator("[data-door=protect]").click();
+      await page.locator("#protect").waitFor();
+      assert.equal(await page.locator(".opening").count(), 0);
+    },
+    { reducedMotion: "no-preference" },
+  );
+
 // A clean-looking scam: the person's own answer triggers the safe path.
 checks.asked = () =>
   visit(async ({ page }) => {

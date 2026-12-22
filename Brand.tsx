@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 const letters = [
   [
     "110000",
@@ -86,5 +87,32 @@ export function Brand() {
         ))}
       </svg>
     </strong>
+  );
+}
+let opened = false;
+/** The pixel logo assembles once when the site opens. It never blocks a click. */
+export function Opening() {
+  const [on, set] = useState(
+    () =>
+      !opened && matchMedia("(prefers-reduced-motion: no-preference)").matches,
+  );
+  useEffect(() => {
+    opened = true;
+    if (!on) return;
+    const end = () => set(false);
+    // The timer also covers a browser that would not run the animation.
+    const timer = setTimeout(end, 2200);
+    const events = ["pointerdown", "keydown", "wheel"];
+    events.forEach((e) => addEventListener(e, end, { passive: true }));
+    return () => {
+      clearTimeout(timer);
+      events.forEach((e) => removeEventListener(e, end));
+    };
+  }, [on]);
+  if (!on) return null;
+  return (
+    <div className="opening" aria-hidden="true">
+      <Brand />
+    </div>
   );
 }

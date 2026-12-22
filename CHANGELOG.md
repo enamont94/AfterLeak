@@ -7,6 +7,7 @@
 - An optional precise reader: a small language model that runs on your device, offline after a 40 MB download.
 - Questions. AfterLeak now asks you to confirm every excluded, contradictory or doubtful item. No answer never means "safe".
 - A question that reveals most scams: does this message ask you to pay, call back, send a code or fill in information?
+- The pixel logo opens the home page again. It stops at the first click or key and respects the reduced motion setting.
 - Tests in Firefox and WebKit, 35 real breach letters and 320 new notices in the benchmark.
 
 ### Changed
