@@ -1,6 +1,6 @@
 # Threat model
 
-Scope: the static site, its build, local processing, two optional provider calls and the saved case. Assumption: the browser and operating system are not compromised. Reviewed on 22 December 2026 for version 0.5.0.
+Scope: the static site, its build, local processing, two optional provider calls and the saved case. Assumption: the browser and operating system are not compromised. Reviewed on 22 December 2026 for version 0.6.0-beta.1.
 
 ## Assets
 
@@ -8,19 +8,21 @@ The notice and its excerpts, the data categories and notes (sensitive by inferen
 
 ## STRIDE
 
-| Threat                 | Scenario                                         | Control                                                                                                   | Residual risk                                                |
-| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Spoofing               | A fake notice is analyzed as real                | Requests for data are never labelled as exposure; caution signals; "cannot authenticate" shown every time | People may still trust a clean-looking fake                  |
-| Spoofing               | A copy of the site collects data                 | Open code, canonical address                                                                              | Cannot be prevented by the app                               |
-| Tampering              | Malicious markup in a notice, EML or breach name | Text rendering only, no HTML sink (tested), strict CSP                                                    | Browser defects                                              |
-| Tampering              | Crafted case file                                | Authenticated encryption, field allowlist                                                                 | None known                                                   |
-| Tampering              | Compromised dependency or deployment             | Lockfile, install scripts off, pinned actions, SBOM, audit                                                | A malicious release of a trusted package                     |
-| Repudiation            | Dispute over what was done                       | Local history, for the person only                                                                        | Editable; not evidence                                       |
-| Information disclosure | Provider learns what is searched                 | Whole public list downloaded, search is local; 5 of 40 hash characters for passwords                      | Provider sees IP address and time                            |
-| Information disclosure | Shared device                                    | No storage by default, encryption, full reset                                                             | Memory, history restoration, screenshots                     |
-| Information disclosure | Export or mail draft                             | Notice, notes and name excluded by default                                                                | Categories are visible in the plan                           |
-| Denial of service      | Huge or hostile file, slow patterns              | 5 MB, 20 pages, 30,000 characters, linear HTML reader, PDF worker with timeout                            | A crafted PDF can use CPU for up to 20 seconds in its worker |
-| Elevation of privilege | Instructions hidden in a notice                  | No interpreter and no model: text is matched, never obeyed                                                | None known                                                   |
+| Threat                 | Scenario                                         | Control                                                                                                                                            | Residual risk                                                 |
+| ---------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Spoofing               | A fake notice is analyzed as real                | Requests for data are never labelled as exposure; caution signals; "cannot authenticate" shown every time                                          | People may still trust a clean-looking fake                   |
+| Spoofing               | A copy of the site collects data                 | Open code, canonical address                                                                                                                       | Cannot be prevented by the app                                |
+| Tampering              | Malicious markup in a notice, EML or breach name | Text rendering only, no HTML sink (tested), strict CSP                                                                                             | Browser defects                                               |
+| Tampering              | Crafted case file                                | Authenticated encryption, field allowlist                                                                                                          | None known                                                    |
+| Tampering              | Compromised dependency or deployment             | Lockfile, install scripts off, pinned actions, SBOM, audit                                                                                         | A malicious release of a trusted package                      |
+| Tampering              | Altered model file                               | Served by the site itself, SHA-256 checked before use; a different file is refused                                                                 | Someone who can change the site can change both               |
+| Denial of service      | The model exhausts a small phone                 | Optional, own worker, fixed window of 384 pieces, falls back to the rules                                                                          | Heat and battery on long texts                                |
+| Repudiation            | Dispute over what was done                       | Local history, for the person only                                                                                                                 | Editable; not evidence                                        |
+| Information disclosure | Provider learns what is searched                 | Whole public list downloaded, search is local; 5 of 40 hash characters for passwords                                                               | Provider sees IP address and time                             |
+| Information disclosure | Shared device                                    | No storage by default, encryption, full reset                                                                                                      | Memory, history restoration, screenshots                      |
+| Information disclosure | Export or mail draft                             | Notice, notes and name excluded by default                                                                                                         | Categories are visible in the plan                            |
+| Denial of service      | Huge or hostile file, slow patterns              | 5 MB, 20 pages, 30,000 characters, linear HTML reader, PDF worker with timeout                                                                     | A crafted PDF can use CPU for up to 20 seconds in its worker  |
+| Elevation of privilege | Instructions hidden in a notice                  | The local model only outputs six scores per category. It writes no text, calls nothing and chooses no action; an exclusion always needs the person | A crafted text can shift a status, as it can mislead a reader |
 
 **CSRF, SSRF and SQL injection** do not apply: there is no server endpoint, session or database. **CORS** is not configured because no API is exposed.
 
@@ -33,6 +35,6 @@ The notice and its excerpts, the data categories and notes (sensitive by inferen
 
 ## Harm from wrong advice
 
-This is the main risk of the product. The engine wrongly labels some exposed data as spared ([measured rate](VALIDATION_REPORT.md)). Controls: abstention, sentence shown for every exclusion, manual correction, official sources, and wording that never clears anyone.
+This is the main risk of the product. The engine sometimes proposes to exclude exposed data ([measured rate](BENCHMARK_V4.md)). Controls: no exclusion without the person’s agreement, abstention, sentence shown, manual correction, official sources, and wording that never clears anyone.
 
-Review this document before adding a server, an account, analytics, a language model or another provider.
+Review this document before adding a server, an account, analytics, a remote or generative language model, or another provider.

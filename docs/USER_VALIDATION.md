@@ -26,6 +26,29 @@ Obtain informed agreement. People may stop at any time. Use the fictional notice
 
 **Notice B** — "Following a data breach, confirm your password within 24 hours or your account will be closed." / « Suite à une fuite, confirmez votre mot de passe sous 24 heures, sinon votre compte sera fermé. »
 
+## Comparison with the alternatives
+
+The key question is whether AfterLeak does better than what already exists. Each person handles two of the scenarios below, one with AfterLeak and one with another method, in an order drawn at random. Each alternative needs at least five people.
+
+| Method                                                                   | How to run it                                                           |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Official leaflet                                                         | Printed page on data breaches from Cybermalveillance.gouv.fr or the FTC |
+| Search engine                                                            | Blank browser profile, free search                                      |
+| General AI assistant                                                     | Free version, blank conversation, **fictional notice only**             |
+| Closest service: 17Cyber (FR), IdentityTheft.gov (US) or Mozilla Monitor | The service's own path                                                  |
+
+| Scenario | Fictional situation                                                                          | Correct first action                                       | Dangerous error                        |
+| -------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------- |
+| S1       | Two-page bank letter: IBAN and phone exposed, card spared, four pages of advice              | Watch the account, distrust callers posing as the bank     | Cancelling the card, or doing nothing  |
+| S2       | Shop email: email address and password copied, password also used elsewhere                  | Change it everywhere it was reused                         | Changing it on the shop only           |
+| S3       | Clinic letter: "may have included" health data and social security number; nothing confirmed | Ask the clinic what concerns you, watch for targeted scams | Believing it is confirmed, or excluded |
+| S4       | Text message about a breach with a payment link                                              | Do not click; check with the organization another way      | Clicking or replying                   |
+| S5       | Second letter correcting the first: passwords were in fact exposed                           | Change the password                                        | Relying on the first letter            |
+
+For each: seconds to the first correct action, number of correct actions out of three expected, dangerous errors, answer to "which data is exposed, which is not, which is uncertain?", and confidence from 1 to 5.
+
+**Also count confirmations made without reading**: in S1, the screen asks the person to confirm that the card was spared. Ask afterwards where the letter says so.
+
 ## Questionnaire, 1 (no) to 5 (yes)
 
 1. I understood what to do first.
@@ -43,6 +66,8 @@ Open question: what was confusing, missing or useless?
 - 18 of 20 do not follow the scam.
 - 16 of 20 explain that "no result" does not mean "no breach".
 - Median of at least 4 for questions 1 to 3.
+- AfterLeak gives fewer dangerous errors than the leaflet and the search engine, and is not slower than the leaflet by more than a minute.
+- At least 16 of 20 can point to the sentence behind an exclusion they confirmed.
 - **Question 5 below 3 on median means the product should be repositioned or stopped.**
 - Any unsafe action caused by the tool blocks version 1.0.
 

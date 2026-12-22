@@ -14,13 +14,28 @@ npm run dev
 ## Before a pull request
 
 ```sh
-npx prettier --check "*.{ts,tsx,css,mjs,json,html}" "{lib,providers,tests}/**"
+npx prettier --check "*.{ts,tsx,css,mjs,json,html}" "{lib,providers,tests}/**" "research/*.mjs"
 npm test
 npm run build
 npm run e2e        # needs Chromium: npx playwright install chromium
 ```
 
-`ONLY=vault npm run e2e` runs one browser check. `ARTIFACTS=out npm run e2e` keeps screenshots and the PDF.
+`BROWSER=firefox` or `webkit` changes the engine. `ONLY=vault npm run e2e` runs one browser check. `ARTIFACTS=out npm run e2e` keeps screenshots and the PDF.
+
+## Retrain or measure the reader
+
+Python 3.11 or later with `torch`, `transformers`, `onnx` and `wordfreq`.
+
+```sh
+node research/dump.mjs data.json evaluation/development-*.psv
+python research/prune.py BASE_MODEL base data.json
+python research/train.py data.json out --base base --train development-6,development-7 --test development-8
+python research/export.py base out.pt public/reader
+node research/predict.mjs public/reader data.json predictions.json
+node research/evaluate.mjs data.json predictions.json   # or: rules
+```
+
+Move the generated `reader-files.ts` to the root. A model is only as good as its last [independent benchmark](docs/BENCHMARK_V4.md).
 
 ## Useful contributions
 
@@ -35,4 +50,4 @@ npm run e2e        # needs Chromium: npx playwright install chromium
 3. To claim an independent result: commit the engine first, have someone else write and seal a new corpus, open it once, publish the result whatever it is.
 4. Prefer "unknown" to a wrong "excluded".
 
-New dependencies, servers, analytics and language models need an issue first. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+New dependencies, servers, analytics and other models need an issue first. Follow the [code of conduct](CODE_OF_CONDUCT.md).

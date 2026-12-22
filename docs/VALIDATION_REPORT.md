@@ -2,7 +2,11 @@
 
 22 December 2026. Real results, including failures.
 
-## Reading accuracy
+## Engine 4, version 0.6.0-beta.1
+
+[BENCHMARK_V4.md](BENCHMARK_V4.md) holds the current results: **94.99%** on 200 fictional notices, **85.99%** on 120 misleading ones, **78.34%** on 35 real letters. The 95% goal is missed.
+
+## Earlier engines (history)
 
 Five corpora were written by separate AI agents that could not see the code, then sealed by checksum. Each was opened **once**, on an engine already committed. All notices are fictional; the authors were models, not victims or professionals.
 
@@ -16,11 +20,9 @@ Five corpora were written by separate AI agents that could not see the code, the
 
 **The 95% target is missed.** Results have stayed around 80 to 88% since version 3.1. Finding the data type works; understanding the claim is hard. More rules gave small gains, so tuning has stopped.
 
-### What ships is 3.5, not 3.4
+### Engine 3.5
 
-Corpus 5 and further probing revealed two serious misreadings of ordinary sentences ("unauthorized access to…: name, email" and "except for your email, nothing was taken"). Shipping them knowingly would have been wrong, so they were fixed afterwards. **Engine 3.5 has no independent score.** On corpora it has now seen, it scores 83.54% on corpus 5, 84.00% on corpus 4 and 89 to 98% on the first three; it shows no exposed data as excluded in any of them. Those figures are regression checks only.
-
-Expect roughly **one status in five to be wrong** on a new notice. The app says so and asks for a review.
+Corpus 5 and further probing revealed two serious misreadings of ordinary sentences ("unauthorized access to…: name, email" and "except for your email, nothing was taken"). Shipping them knowingly would have been wrong, so they were fixed afterwards. It was then measured on new corpora: 76.48, 70.04 and 37.79% (see above). On corpora it has now seen, it scores 83.54% on corpus 5, 84.00% on corpus 4 and 89 to 98% on the first three; it shows no exposed data as excluded in any of them. Those figures are regression checks only.
 
 ### By status, corpus 5
 
@@ -40,18 +42,18 @@ No systematic count of wrong plans was made, so the target "no critical remediat
 
 ## Software checks
 
-| Check                                                                                                                | Result                                                        |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Unit, contract, privacy and security tests                                                                           | 73 of 73                                                      |
-| Browser checks: three entry points, files, vault, scam path, offline, keyboard, PDF, two languages, provider failure | 19 of 19 (Chromium only)                                      |
-| Automated accessibility (axe, WCAG 2.2 AA tags) at 320 to 1920 px                                                    | No violation reported                                         |
-| Line coverage                                                                                                        | 97%; `engine.ts` 92%, PDF reading covered only in the browser |
-| Known vulnerable packages (`npm audit`)                                                                              | 0                                                             |
-| Longest analysis found for a hostile 30,000-character text                                                           | Under 0.1 s here                                              |
-| Real call to both HIBP services                                                                                      | Passed                                                        |
+| Check                                                                                                                                | Result                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Unit, contract, privacy and security tests                                                                                           | 82 of 82                                                      |
+| Browser checks: three entry points, files, vault, scam path, offline, keyboard, PDF, two languages, provider failure, precise reader | Chromium 22 of 22, Firefox 21 of 21, WebKit 21 of 21          |
+| Automated accessibility (axe, WCAG 2.2 AA tags) at 320 to 1920 px                                                                    | No violation reported                                         |
+| Line coverage                                                                                                                        | 97%; `engine.ts` 92%, PDF reading covered only in the browser |
+| Known vulnerable packages (`npm audit`)                                                                                              | 0                                                             |
+| Longest analysis found for a hostile 30,000-character text                                                                           | Under 0.1 s here                                              |
+| Real call to both HIBP services                                                                                                      | Passed                                                        |
 
 ## Not validated
 
-People, professionals, Safari, Firefox, real screen readers, real notices, field performance. See [REMAINING_DEFECTS.md](REMAINING_DEFECTS.md).
+People, professionals, real Safari and phones, real screen readers, real French notices, field performance. See [REMAINING_DEFECTS.md](REMAINING_DEFECTS.md).
 
-Reproduce: `npm test`, `npm run build && npm run e2e`, `node benchmark.mjs --final-5`.
+Reproduce: `npm test`, `npm run build && npm run e2e`. Engine 4: see [its benchmark](BENCHMARK_V4.md#reproduce).

@@ -10,5 +10,8 @@
 - 30,000 characters, 5 MB and 20 PDF pages at most. Attachments inside emails are not opened.
 - A forgotten passphrase means a lost case.
 - Checked dates apply to the advice, not to later changes in law or procedure.
+- Real letters are longer and more varied than test notices: the engine is less accurate on them. Real letters could only be tested in English.
+- The precise reader is a 40 MB download. On an old phone, the simple analysis asks more questions.
+- The scam check misses most scams (63 of 100 in our test). Your own judgment comes first.
 - Letters are drafts, not legal advice.
-- Offline, the plan works. The company search and password check do not. The PDF reader works offline after one online use.
+- Offline, the plan works. The company search and password check do not. The PDF reader and the precise reader work offline after one online use.

@@ -1,4 +1,6 @@
-# Decision: conditional go
+# Decision for 0.5.0-beta.1: conditional go
+
+> Kept as history. The current decision is in [FINAL_GO_NO_GO.md](FINAL_GO_NO_GO.md). Figures and defect counts below are those of 0.5.0-beta.1.
 
 22 December 2026. **Go** for a public beta and a pilot. **No go** for version 1.0 or wide promotion to victims.
 

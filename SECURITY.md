@@ -14,6 +14,6 @@ In scope: data leaving the device unexpectedly, script execution, weak case encr
 
 ## Safeguards
 
-Strict Content Security Policy, no HTML rendering of imported content, bounded files, two declared network destinations, pinned dependencies and workflow actions, automatic audit and SBOM generation. Details: [threat model](docs/THREAT_MODEL.md) and [security audit](docs/SECURITY_AUDIT.md).
+Strict Content Security Policy, no HTML rendering of imported content, bounded files, two declared external destinations, a checksum on the downloaded reader, pinned dependencies and workflow actions, automatic audit and SBOM generation. Details: [threat model](docs/THREAT_MODEL.md) and [security audit](docs/SECURITY_AUDIT.md).
 
 No independent penetration test has been carried out.

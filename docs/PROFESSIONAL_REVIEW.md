@@ -25,9 +25,22 @@ For each item: agree, disagree, or cannot tell; then evidence and severity (bloc
 Use five fictional notices of your own.
 
 1. The first action is the right one in each case.
-2. No action is harmful, useless or missing.
-3. Levels and explanations are proportionate, neither alarming nor reassuring.
-4. The tool handles fraudulent notices safely.
-5. The official contacts are the right ones.
+2. The [ranking of errors](CLASSIFICATION_SAFETY.md) matches your experience.
+3. No action is harmful, useless or missing.
+4. Levels and explanations are proportionate, neither alarming nor reassuring.
+5. The tool handles fraudulent notices safely.
+6. The official contacts are the right ones.
+
+## Lawyer (privacy or consumer law)
+
+1. The four [letter templates](../lib/letters.ts) state rights correctly, in French and English, and ask for nothing excessive.
+2. The wording on compensation, complaints and deadlines is accurate and does not amount to individual legal advice.
+3. The site's limits of liability and privacy notice are sufficient for a free tool published by an individual.
+4. Reusing the Have I Been Pwned catalogue (CC BY 4.0) with the credit shown is compliant.
+5. Distributing a model derived from one trained on XNLI and MultiNLI is compatible with those datasets' terms ([details](ENGINE_V4_ARCHITECTURE.md#licence-caution)).
+
+## Review pack
+
+Send the reviewer this page, the [safety policy](CLASSIFICATION_SAFETY.md), the [benchmark](BENCHMARK_V4.md) and its critical errors, the [sample plan](media/plan-en.pdf), and the questionnaire for their field. Expect about two hours per person.
 
 One blocking answer stops version 1.0 until it is resolved and rechecked.

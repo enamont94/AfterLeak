@@ -8,33 +8,73 @@
 
 Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulent ? AfterLeak vous aide à comprendre ce qui s’est passé, ce que vous risquez et quoi faire en premier. C’est gratuit, sans compte, et tout se passe dans votre navigateur, en français ou en anglais.
 
-> **Bêta publique.** La lecture automatique se trompe sur environ un statut sur cinq. Vérifiez toujours le résultat. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu. [Résultats réels](docs/VALIDATION_REPORT.md)
+> **Bêta publique, version 0.6.0-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
 
 ## Ce que vous pouvez faire
 
 | Votre situation                   | Ce que fait AfterLeak                                                                                                                                                                          |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **J’ai reçu une notification**    | Il lit un texte collé ou un fichier TXT, PDF ou EML sur votre appareil. Il montre les données déclarées, possibles ou écartées, avec la phrase qui l’explique. Il relève les signes d’arnaque. |
+| **J’ai reçu une notification**    | Il lit un texte collé ou un fichier TXT, PDF ou EML sur votre appareil. Il montre les données déclarées, possibles ou écartées, avec la phrase qui l’explique. Vous confirmez les cas douteux. |
 | **Mes données ont-elles fuité ?** | Il renvoie vers les recherches officielles par e-mail. Il cherche un organisme dans la liste publique de Have I Been Pwned. Il vérifie un mot de passe sans l’envoyer.                         |
 | **Je souhaite me protéger**       | Il prépare un plan selon les données que vous cochez.                                                                                                                                          |
 
 Vous obtenez ensuite des actions prioritaires avec leurs sources, des risques expliqués, des modèles de courriers, des notes et, si vous le voulez, un dossier chiffré.
 
-| Accueil                                                          | Plan sur mobile                                         |
-| ---------------------------------------------------------------- | ------------------------------------------------------- |
-| ![Accueil avec trois points de départ](docs/media/home-1280.png) | ![Plan d’action sur téléphone](docs/media/plan-375.png) |
+Un organisme présent dans la liste ne signifie pas que vos données ont été prises. Les recherches par e-mail ouvrent d’autres sites : AfterLeak ne reçoit jamais votre adresse.
+
+| Accueil                                                          | Questions                                                                    | Plan sur mobile                                         |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
+| ![Accueil avec trois points de départ](docs/media/home-1280.png) | ![Page de vérification avec un point à confirmer](docs/media/review-375.png) | ![Plan d’action sur téléphone](docs/media/plan-375.png) |
+
+**Expérimental :** le lecteur précis et l’alerte sur les arnaques.
+
+## La lecture est-elle fiable ?
+
+Sur des textes que le moteur n’avait jamais vus, scellés avant le test et ouverts une seule fois :
+
+| Test                                      | Avec le lecteur précis | Sans lui | Version 0.5 |
+| ----------------------------------------- | ---------------------: | -------: | ----------: |
+| 200 notifications fictives                |            **94,99 %** |  75,99 % |     76,48 % |
+| 120 notifications conçues pour tromper    |            **85,99 %** |  70,20 % |     70,04 % |
+| 35 lettres réelles, en anglais uniquement |            **78,34 %** |  68,39 % |     37,79 % |
+
+Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint.**
+
+- **Les vraies lettres sont plus difficiles.** Un résultat sur quatre retenu sans question y était faux. Aucune vraie lettre en français n’a été testée.
+- **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait donc jamais seul : il montre la phrase et vous interroge. Il l’a tout de même proposé à tort pour 18 expositions sur 1 151.
+- **Sans réponse de votre part, une donnée n’est jamais dite « épargnée ».** Elle reste possible ou inconnue.
+- **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, des règles plus simples lisent le texte et posent plus de questions.
+- **Les réponses attendues ont été établies par des agents d’IA**, pas par des personnes.
+
+[Résultats et erreurs en détail](docs/BENCHMARK_V4.md) · [Comparaison des méthodes](docs/ENGINE_COMPARISON.md) (en anglais)
 
 ## Ce qu’il ne peut pas faire
 
-- Confirmer une fuite ou prouver qu’un message est authentique.
+- Confirmer une fuite ou prouver qu’un message est authentique. Son alerte a laissé passer 63 arnaques sur 100 dans notre test.
 - Prouver que vos données sont en sécurité. « Aucun résultat » ne veut jamais dire « aucune fuite ».
 - Remplacer votre banque, la police, un avocat ou l’organisme concerné.
 
-Les démarches concernent surtout la France. En cas de fraude, contactez votre banque et [17Cyber](https://17cyber.gouv.fr/). Voir les [limites connues](docs/KNOWN_LIMITATIONS.md) (en anglais).
+Les démarches concernent surtout la France. En cas de fraude, contactez votre banque et [17Cyber](https://17cyber.gouv.fr/). Voir les [limites connues](docs/KNOWN_LIMITATIONS.md) et les [défauts restants](docs/REMAINING_DEFECTS.md) (en anglais).
 
 ## Vie privée
 
-Votre notification reste sur votre appareil. Rien n’est enregistré sans votre demande, et les dossiers enregistrés sont chiffrés. Deux vérifications facultatives contactent Have I Been Pwned, seulement si vous cliquez. [Confidentialité](PRIVACY.md#confidentialité) · [Flux de données](docs/DATA_FLOW.md) · [Sécurité](SECURITY.md)
+Votre notification reste sur votre appareil. Rien n’est enregistré sans votre demande, et les dossiers enregistrés sont chiffrés. [Confidentialité](PRIVACY.md#confidentialité) · [Flux de données](docs/DATA_FLOW.md) · [Sécurité](SECURITY.md)
+
+| Service extérieur                                                | Quand                                      | Ce qu’il reçoit                                    |
+| ---------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
+| [Have I Been Pwned](https://haveibeenpwned.com/), liste publique | Vous cliquez pour la télécharger           | Une demande de toute la liste, pas votre recherche |
+| Pwned Passwords                                                  | Vous cliquez pour vérifier un mot de passe | 5 des 40 caractères d’une empreinte                |
+| Vercel, qui héberge le site                                      | Vous l’ouvrez ou téléchargez le lecteur    | Les données de connexion habituelles               |
+
+## Fonctionnement
+
+```mermaid
+flowchart LR
+  A[Notification] --> B[Séparer les faits des conseils] --> C[Trouver les données citées] --> D[Lire : modèle local ou règles]
+  D --> E[Retenir ou demander] --> F[Vous confirmez] --> G[Risques, plan, courriers]
+```
+
+Tout s’exécute dans le navigateur, sans serveur. [Architecture](docs/ARCHITECTURE.md) · [Moteur 4](docs/ENGINE_V4_ARCHITECTURE.md) · [Règles de sûreté](docs/CLASSIFICATION_SAFETY.md) · [Services externes](docs/API_REGISTRY.md) · [Dossiers chiffrés](docs/CASE_STORAGE.md) (en anglais)
 
 ## Installer
 
@@ -47,15 +87,14 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Lancez `npm run build`, puis servez `dist/` en HTTPS à la racine d’un domaine. Sur un autre hébergeur, reprenez les en-têtes de [vercel.json](vercel.json).
+Vérifiez avec `npm test`, puis `npm run build && npm run e2e`. Servez `dist/` en HTTPS à la racine d’un domaine. Sur un autre hébergeur, reprenez les en-têtes de [vercel.json](vercel.json).
 
 ## En savoir plus
 
-La documentation détaillée est en anglais.
-
-- **Fonctionnement :** [architecture](docs/ARCHITECTURE.md), [moteurs](docs/ENGINES.md), [services externes](docs/API_REGISTRY.md), [dossiers chiffrés](docs/CASE_STORAGE.md)
-- **Fiabilité :** [validation](docs/VALIDATION_REPORT.md), [défauts restants](docs/REMAINING_DEFECTS.md), [note](docs/QUALITY_SCORE.md), [décision](docs/GO_NO_GO.md)
-- **Raison d’être :** [comparaison](docs/COMPETITIVE_ANALYSIS.md), [audit produit](docs/PRODUCT_AUDIT.md), [feuille de route](ROADMAP.md)
+- **État du projet :** [vers la 1.0](docs/V1_READINESS.md), [décision](docs/FINAL_GO_NO_GO.md), [note](docs/QUALITY_SCORE.md), [navigateurs](docs/BROWSER_COMPATIBILITY.md), [feuille de route](ROADMAP.md)
+- **Raison d’être :** [comparaison](docs/COMPETITIVE_ANALYSIS.md), [audit produit](docs/PRODUCT_AUDIT.md)
 - **Participer :** [contribuer](CONTRIBUTING.md), [tester avec des personnes](docs/USER_VALIDATION.md), [relire en tant que professionnel](docs/PROFESSIONAL_REVIEW.md)
+
+Le code est sous licence MIT. Le lecteur dérive d’un [modèle publié sous MIT](docs/ENGINE_V4_ARCHITECTURE.md#licence-caution) ; lisez l’avertissement avant tout usage commercial.
 
 Créé par Mohamed Rami Kethiri. Données de fuites : [Have I Been Pwned](https://haveibeenpwned.com/), CC BY 4.0.

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.0-beta.1 — 22 December 2026
+
+### Added
+
+- An optional precise reader: a small language model that runs on your device, offline after a 40 MB download.
+- Questions. AfterLeak now asks you to confirm every excluded, contradictory or doubtful item. No answer never means "safe".
+- A question that reveals most scams: does this message ask you to pay, call back, send a code or fill in information?
+- Tests in Firefox and WebKit, 35 real breach letters and 320 new notices in the benchmark.
+
+### Changed
+
+- Reading engine 4. On unseen texts: 94.99% on fictional notices (76.48% before), 78.34% on real letters (37.79% before). The 95% goal is still not met.
+- Data named only in the advice pages of a letter is listed apart, no longer counted as exposed.
+- Letters are kept in the encrypted case.
+- The scam warning states how often it fails.
+
+### Fixed
+
+- The company search button overflowed the page in Firefox and Safari's engine.
+- The security policy no longer allows inline styles.
+
+### Known problems
+
+See [remaining defects](docs/REMAINING_DEFECTS.md).
+
 ## 0.5.0-beta.1 — 22 December 2026
 
 ### Added

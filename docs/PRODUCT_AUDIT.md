@@ -34,5 +34,5 @@
 1. **A checklist may be enough.** Official leaflets fit on one page. AfterLeak must prove that a tailored plan beats them.
 2. **One-time use.** People need it a few times a year and will not remember it.
 3. **Trust.** Asking an unknown site to read a breach notice resembles a scam. Open code helps experts, not most victims.
-4. **Accuracy.** About one status in five is wrong on unseen notices.
+4. **Accuracy.** Real letters are still often misread ([figures](BENCHMARK_V4.md)), so AfterLeak asks.
 5. **Maintenance.** Advice ages. One maintainer must recheck every source.

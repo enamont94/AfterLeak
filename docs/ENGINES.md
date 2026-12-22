@@ -1,8 +1,14 @@
 # How the engines work
 
-All three engines are deterministic. The same input always gives the same output.
+The same input always gives the same output. Risk and remediation are plain rules.
 
-## Exposure engine 3.5
+## Exposure engine 4
+
+See [its architecture](ENGINE_V4_ARCHITECTURE.md), [safety policy](CLASSIFICATION_SAFETY.md) and [comparison with the alternatives](ENGINE_COMPARISON.md).
+
+## Rules 3.5, used without the precise reader
+
+Frozen: no new pattern is added to decide statuses.
 
 1. **Normalization** — case, accents, line wrapping, dotted leaders, delimited tables and single-letter typing errors.
 2. **Detection** — 46 categories in seven groups (`taxonomy.ts`). The longest phrase wins, so "email address" is not a postal address.
@@ -22,7 +28,7 @@ All three engines are deterministic. The same input always gives the same output
 
 Each finding carries its category, status, passage, rule identifier (`AL3-<rule>-<category>`), date when one is attached, qualitative confidence and explanation. Everything can be corrected on the review screen. Excluded and low-confidence items show their sentence straight away.
 
-Measured accuracy and known failures: [VALIDATION_REPORT.md](VALIDATION_REPORT.md).
+Measured accuracy: [BENCHMARK_V4.md](BENCHMARK_V4.md).
 
 ## Risk engine 3.1
 

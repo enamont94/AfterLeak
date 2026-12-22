@@ -2,7 +2,7 @@
 
 Target: WCAG 2.2 AA. **No conformity is claimed**: automated tools find only part of the problems.
 
-Checked by `npm run e2e` on the production build, Chromium:
+Checked by `npm run e2e` on the production build, in Chromium, Firefox and WebKit:
 
 | Topic                                    | Check                                                                   |
 | ---------------------------------------- | ----------------------------------------------------------------------- |
@@ -15,4 +15,4 @@ Checked by `npm run e2e` on the production build, Chromium:
 
 To do by hand: NVDA, JAWS or VoiceOver reading, voice control, 200% native zoom, high contrast mode, and people with cognitive disabilities.
 
-**Performance.** 132 kB of compressed JavaScript and 5 kB of CSS at first load. The PDF reader (133 kB, plus a 1.3 MB worker before compression) loads only when a PDF is opened. Lighthouse has not been run on this version; the earlier figures no longer apply.
+**Performance.** 135 kB of compressed JavaScript and 5 kB of CSS at first load. The PDF reader (133 kB, plus a 1.3 MB worker before compression) loads only when a PDF is opened. Lighthouse has not been run on this version; the earlier figures no longer apply.
