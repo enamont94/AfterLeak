@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "2.0.0";
+export const taxonomyVersion = "2.1.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -7,7 +7,7 @@ const definitions: Definition[] = [
     0,
     "Coordonnées bancaires",
     "Bank details",
-    /rib|coordonnees bancaires?|(?:donnees|informations|references) bancaires?|(?:numeros? de )?comptes? bancaires?|releves? d identite bancaire|bank(?:ing)? (?:details|accounts?|information|data|records)|account numbers?|routing numbers?/,
+    /rib|coordonnees bancaires?|(?:donnees?|informations?|references?) bancaires?|(?:numeros? de )?comptes? bancaires?|releves? d identite bancaire|bank(?:ing)? (?:details|accounts?|information|data|records)|account numbers?|routing numbers?/,
   ],
   ["iban", 0, "IBAN", "IBAN", /ibans?/],
   ["bic", 0, "BIC", "BIC", /bics?|swift(?: codes?)?/],
@@ -94,7 +94,7 @@ const definitions: Definition[] = [
     3,
     "Date de naissance",
     "Date of birth",
-    /dates? de naissance|dates? of birth|birth ?dates?|dob|birthdays?/,
+    /dates? de naissance|dates?(?= et (?:le )?lieu de naissance)|dates?(?= and place of birth)|dates? of birth|birth ?dates?|dob|birthdays?/,
   ],
   [
     "birthplace",
@@ -145,7 +145,7 @@ const definitions: Definition[] = [
     3,
     "Identité",
     "Identity",
-    /(?:donnees|documents?|pieces?) d identite|identites?|identity(?: documents?| records?)?|etat civil/,
+    /(?:donnees|documents?|pieces?) d identite|identites?(?! (?:de |du )(?:votre |l )?(?:employeur|prestataire|fournisseur))|identity(?: documents?| records?)?|etat civil/,
   ],
   [
     "ssn",
@@ -159,7 +159,7 @@ const definitions: Definition[] = [
     4,
     "Données médicales",
     "Health records",
-    /dossiers? medicaux|dossier medical|sante|donnees medicales|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es|tics?)/,
+    /dossiers? medicaux|dossier medical|sante|donnees medicales|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
   ],
   [
     "prescription",

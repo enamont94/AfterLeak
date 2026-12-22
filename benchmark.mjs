@@ -7,7 +7,7 @@ import { analyze, taxonomy, taxonomyVersion } from "./engine.ts";
 const dev = process.argv.includes("--dev");
 const write = process.argv.includes("--write");
 assert(!(dev && write), "Only publish the held-out report");
-const split = dev ? "development" : "held-out";
+const split = dev ? "development" : process.argv.includes("--blind2") ? "blind2" : "held-out";
 const status = {
   C: "CONFIRMED_EXPOSURE",
   P: "POSSIBLE_EXPOSURE",
@@ -63,6 +63,7 @@ function parse(set) {
 }
 const datasets = {
   development: parse("development"),
+  blind2: parse("blind2"),
   "held-out": parse("held-out"),
 };
 const cases = datasets[split].map((item) => {
@@ -127,13 +128,13 @@ const overExcluded = cases.filter((x) =>
 );
 const negatives = cases.filter((x) => !x.gold.size);
 const lines = [
-  "# Notification benchmark",
+  split==="blind2"?"# Second blind evaluation":"# Regression only · data previously inspected",
   "",
-  "Run `node benchmark.mjs` with Node.js 24 from the repository root. Add `--errors` for case IDs and disagreements, `--dev` for the development split or `--write` to refresh this report. Inputs are validated against evaluation/SHA256SUMS and checked for exact normalized duplicate text.",
+  "Run `node benchmark.mjs` (regression) or `node benchmark.mjs --blind2` (second set) with Node.js 24 from the repository root. Add `--errors` for case IDs and disagreements, `--dev` for the development split or `--write` to refresh this report. Inputs are validated against evaluation/SHA256SUMS and checked for exact normalized duplicate text.",
   "",
   "## Evaluation design",
   "",
-  "The 308 individually authored synthetic records include 100 development examples (including acceptance cases and app examples) and 208 separately authored evaluation examples. Labels were frozen before scoring. The evaluation examples include original wording, indirect statements, short fragments, lists, eight longer notices, mixed-language updates, generic reminders and notices with no matching data. No machine-generated permutations were counted as additional evidence. They are fictional, AI-authored and deliberately challenging. They do not measure real-world prevalence or independent human validation. Once public, the evaluation split should be considered regression data for further tuning. Freeze a new blind set before making performance claims.",
+  "An additional 80 synthetic records were independently drafted by another AI agent from taxonomy IDs and the labeling protocol without inspecting code, previous cases or predictions. The second sample was frozen before evaluation. It is not a user study. The original 308 individually authored synthetic records include 100 development examples (including acceptance cases and app examples) and 208 separately authored evaluation examples. Labels were frozen before scoring. The evaluation examples include original wording, indirect statements, short fragments, lists, eight longer notices, mixed-language updates, generic reminders and notices with no matching data. No machine-generated permutations were counted as additional evidence. They are fictional, AI-authored and deliberately challenging. They do not measure real-world prevalence or independent human validation. Once public, the evaluation split should be considered regression data for further tuning. Freeze a new blind set before making performance claims.",
   "",
   "Each PSV record is language | space-separated id:code labels | notice. A dash means no relevant category. Literal backslash-n denotes a line break. C means the notice asserts exposure, P possible, X explicitly excluded, U mentioned without a clear exposure assertion, D contradictory statements. Labels describe the notice only. Attribute labels follow semantic targets, so a password hash alone does not label a plaintext password. Some ambiguous annotations warrant independent review.",
   "",
@@ -205,7 +206,7 @@ lines.push(
     ".",
 );
 const report = lines.join("\n") + "\n";
-if (write) writeFileSync(file("docs/BENCHMARK.md"), report);
+if (write) writeFileSync(file(split==="blind2"?"docs/BLIND2.md":"docs/REGRESSION.md"), report);
 console.log(report);
 if (process.argv.includes("--errors"))
   for (const item of errors)
