@@ -1,0 +1,100 @@
+fr|password:X|Les mots de passe n'ont pas été compromis.
+fr|bank:P|Vos coordonnées bancaires pourraient avoir été consultées.
+fr|name:C email:C|Seuls votre nom et votre adresse électronique sont concernés.
+fr|iban:C card:X|Votre IBAN a été exposé mais les données de carte bancaire ne sont pas concernées.
+fr|password:U|Par précaution, nous vous recommandons de modifier votre mot de passe.
+fr|iban:C email:C phone:C|Exemple fictif • Un accès non autorisé a exposé votre IBAN, votre adresse e-mail et votre numéro de téléphone.
+en|iban:C email:C phone:C|Fictional example • Unauthorized access exposed your IBAN, email address and phone number.
+fr|email:C password:C|Exemple fictif • Votre adresse e-mail et votre mot de passe ont été exposés lors d’un incident.
+en|email:C password:C|Fictional example • Your email address and password were exposed during an incident.
+fr|passport:C birthdate:C password:X|Exemple fictif • Une copie de votre passeport et votre date de naissance ont été consultées. Vos mots de passe restent protégés.
+en|passport:C birthdate:C password:X|Fictional example • A copy of your passport and date of birth were accessed. Your passwords remain protected.
+fr|bic:U|Vérifiez le BIC renseigné dans la facture.
+en|cvv:X|Your CVV was not exposed.
+fr|expiry:C|La date d’expiration de la carte a été divulguée.
+en|income:P|Our records indicate that income information may have leaked.
+fr|hash:C|Des empreintes de mots de passe ont été dérobées.
+en|username:C|The forum usernames were exposed.
+fr|token:P|Un jeton d'accès a potentiellement été compromis.
+en|session:X|Session cookies were unaffected.
+fr|question:U|Le service vous demande de changer votre question de récupération.
+en|firstname:C|Only your first name was disclosed.
+fr|birthplace:P|Votre lieu de naissance pourrait être concerné par la fuite.
+en|address:U|Home address
+fr|nationality:X|Votre nationalité ne figure pas parmi les données exposées.
+en|idcard:C|An ID card was stolen.
+fr|licence:X|Le permis de conduire n'est pas concerné.
+en|proof:P|Copies of proof of address may have been accessed.
+fr|signature:C|La signature a été copiée.
+en|identity:U|Remember to verify the identity of the caller.
+fr|ssn:C|Votre numéro de sécurité sociale a été compromis.
+en|health:C|The intrusion exposed medical records.
+fr|prescription:U|Ordonnance : enquête en cours.
+en|insurance:X|Health insurance data was not leaked.
+fr|mutual:P|Les informations de mutuelle sont potentiellement exposées.
+en|ip:C|IP addresses have been leaked.
+fr|history:P|L'historique de navigation pourrait avoir été copié.
+en|location:X|Geolocation was not collected.
+fr|device:C|L’identifiant d’appareil a été exposé.
+en|messages:C|Private messages were stolen.
+fr|employer:U|Employeur : inconnu.
+en|payslip:P|Several payslips could have been downloaded.
+fr|contract:X|Vos informations contractuelles ne sont pas concernées.
+en|workaddress:C|Affected data: work address.
+fr|-|Le site est en maintenance.
+en|-|Our investigation found no security incident.
+fr|iban:D|Votre IBAN a été divulgué. Votre IBAN n'a pas été divulgué.
+en|email:D|Your email address was stolen. No email address was stolen.
+fr|phone:D|Le téléphone est concerné. Or le téléphone n'est pas concerné.
+en|name:D|The surname was exposed. The surname was not exposed.
+mix|password:D|Passwords were exposed. Les mots de passe n'ont pas été exposés.
+mix|email:C phone:X|Données concernées : e-mail. Phone numbers were not affected.
+mix|iban:P|Le rapport indique "IBAN may have leaked".
+mix|name:U firstname:U|Formulaire / required fields : nom, first name.
+mix|passport:X|Travel advisory — votre passeport n'a pas été compromis.
+mix|bank:C|Bank details were exposed. Enquête en cours.
+fr|password:U|Veuillez réinitialiser votre mot de passe dès que possible.
+en|phone:U|No evidence that your phone number was accessed.
+fr|email:U|Rappel : ne répondez jamais à un e-mail inconnu.
+en|token:U|Revoke your access token.
+fr|iban:U bic:U|IBAN, BIC
+en|name:C birthdate:C|The stolen file contained full names and dates of birth.
+fr|phone:C address:C|Les numéros de téléphone et les adresses postales ont été exfiltrés.
+en|email:P password:P|Email and password might be compromised.
+fr|card:X cvv:X|Ni la carte bancaire ni le cryptogramme ne sont concernés.
+en|hash:C password:X|Password hashes leaked. Plaintext passwords were not affected.
+fr|phone:P email:X|Votre numéro de téléphone pourrait être exposé. Les courriels sont exclus.
+en|session:C token:C|Exposed data: sessions and access tokens.
+fr|iban:C|Détail de l'incident : les IBAN ont été publiés.
+en|bank:X|Banking details remain protected.
+fr|name:U|Le nom ?
+en|birthplace:C|Place of birth was among the exposed fields.
+fr|email:C|Le fichier exposé contient des adresses électroniques.
+en|card:P|An attacker might have accessed debit card numbers.
+fr|proof:C|Un justificatif de domicile a été exfiltré lundi.
+en|identity:C|Identity data was compromised.
+fr|licence:P|Le vol pourrait concerner votre permis de conduire.
+en|password:U|We have no evidence of a password leak.
+fr|username:C|Identifiants de connexion divulgués.
+en|history:U|Please clear your browsing history.
+fr|employer:C|L’employeur est concerné par l’exposition des données.
+en|device:X|No device IDs were exposed.
+fr|ssn:P|Une fuite du NIR est possible.
+en|mutual:U|Supplementary health insurance
+fr|signature:X|Nous confirmons que la signature reste protégée.
+en|location:C|Leaked fields include geolocation.
+fr|workaddress:P|L’adresse professionnelle pourrait avoir été consultée.
+en|messages:P|Private messages may be affected.
+fr|session:U|Veuillez fermer vos sessions actives.
+en|-|An incident has been reported, details to follow.
+fr|-|Votre commande est prête.
+mix|-|Bonjour, service restored.
+en|email:C|EMAIL ADDRESSES WERE DISCLOSED.
+fr|health:X|Les données de santé sont hors périmètre.
+en|bank:P|Possible exposure of bank details.
+fr|password:C|Données affectées :\n- mots de passe
+en|phone:X|Your telephone number is safe.
+fr|birthdate:C|Votre date de naissance, elle, est concernée.
+en|ip:P|The IP address could be involved.
+fr|token:X|Aucun jeton d'accès n'a été dérobé.
+en|passport:D|A passport was compromised. Correction: the passport was not compromised.

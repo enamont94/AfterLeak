@@ -1,0 +1,208 @@
+fr|name:C firstname:C|Suite à l’erreur d’envoi, vos noms et prénoms ont été communiqués à un autre client.
+fr|email:X|Le prestataire certifie qu’aucune adresse e-mail ne faisait partie de l’export.
+fr|phone:P|Un accès indu aurait pu révéler le téléphone indiqué à l’inscription.
+fr|password:U|Mesure de prudence après une panne : changez votre mot de passe lors de la prochaine connexion.
+fr|iban:C|Le fichier téléchargé sans autorisation contenait votre IBAN.
+fr|bic:C iban:C|Bilan définitif — IBAN et BIC ont été exfiltrés le 3 mai.
+fr|card:X|L’enquête écarte toute fuite des numéros de carte de paiement.
+fr|cvv:X expiry:P|Votre cryptogramme n’a pas été exposé ; la date d’expiration de la carte pourrait être touchée.
+fr|bank:X|Aucune donnée bancaire n’est compromise à la suite de l’erreur d’affichage.
+fr|hash:P|Le prestataire évoque une possible exposition des empreintes de mots de passe, sans certitude.
+fr|token:C|Alerte développeurs\nUn jeton d’accès a été publié par erreur dans un journal de diagnostic.
+fr|username:C session:X|Des noms d’utilisateur ont été copiés mais les sessions sont restées protégées.
+fr|question:C|Les questions de récupération ont fuité lors de la migration du service.
+fr|birthdate:P birthplace:P|La date et le lieu de naissance seraient visibles dans les archives dérobées.
+fr|address:C|Une adresse postale a été rendue publique pendant trois heures.
+fr|nationality:U|La nationalité du titulaire est-elle touchée ? L’examen se poursuit.
+fr|passport:C|Nous avons confirmé le vol d’une copie de votre passeport.
+fr|idcard:X|Votre carte nationale d’identité n’a jamais été stockée dans cet espace.
+fr|licence:C|Les scans de permis de conduire étaient accessibles à tous les abonnés.
+fr|proof:P|Il est possible que le justificatif de domicile ait été téléchargé.
+fr|signature:U|Si vous repérez une imitation de votre signature, prévenez-nous.
+fr|identity:C|Les données d’identité des adhérents ont été exposées par la plateforme.
+fr|ssn:P|D’après le premier relevé, le numéro de sécurité sociale a pu être consulté.
+fr|health:C|En ouvrant votre espace, un autre patient a consulté votre dossier médical.
+fr|prescription:X|Les ordonnances ne figurent pas dans le lot dérobé.
+fr|insurance:C|Les informations d’assurance maladie ont été compromises, selon la caisse.
+fr|mutual:X|Le service confirme que la mutuelle n’est pas concernée par l’incident.
+fr|ip:U|Les adresses IP font encore l’objet de vérifications.
+fr|history:P|Notre équipe vérifie si votre historique de navigation a pu être divulgué.
+fr|location:C|Le relevé de géolocalisation a été partagé avec un tiers sans accord.
+fr|device:X|Aucun identifiant d’appareil n’a été copié sur le serveur externe.
+fr|messages:C|Une erreur de permissions a rendu vos messages privés publics.
+fr|employer:P|L’identité de votre employeur pourrait avoir été communiquée.
+fr|payslip:C|Nous avons envoyé votre bulletin de salaire au mauvais destinataire.
+fr|contract:U|Une analyse complémentaire est nécessaire pour les informations contractuelles.
+fr|workaddress:X|L’adresse professionnelle a été retirée avant l’export et n’est donc pas exposée.
+fr|income:C|Le tableau des revenus a été subtilisé.
+fr|phone:C email:X|Le numéro de téléphone est concerné, à l’exception de l’adresse électronique qui reste protégée.
+fr|email:C password:X|L’adresse e-mail est compromise. Le mot de passe est resté confidentiel.
+fr|name:P address:P|Un intrus a peut-être lu vos nom et adresse postale.
+fr|passport:D|Premier avis : votre passeport est compromis. Second avis : votre passeport est exclu de la fuite.
+fr|iban:P card:X|Un doute subsiste sur l’IBAN. En revanche, la carte bancaire ne fait pas partie des données compromises.
+fr|bank:U|Il n’existe à ce jour aucune preuve d’un accès aux coordonnées bancaires.
+fr|password:X|Le fichier exposé ne contenait aucun mot de passe.
+fr|username:U password:U|Rappel de sécurité : ne donnez jamais votre identifiant ni votre mot de passe.
+fr|-|Nous vous informons du report de la maintenance mensuelle.
+fr|-|Le pirate a échoué avant d’ouvrir les archives. Aucun client n’est touché.
+fr|email:D|L’e-mail a été dérobé, indique le prestataire. Selon notre enquête, l’e-mail n’a pas été dérobé.
+fr|name:C firstname:C birthdate:C|Champs compromis :\n• NOM\n• Prénom\n• Date de naissance.
+fr|phone:U|Nous vous rappellerons par téléphone pour rétablir votre accès.
+fr|ssn:X health:C|Une partie du dossier médical a été exposée. Le NIR, lui, n’a pas été compromis.
+fr|phone:C iban:C|Les coordonnées suivantes ont été dérobées : numéro de téléphone et IBAN.
+fr|email:C|Le 9 juillet, nos équipes ont détecté une fuite d’adresses e-mail.
+fr|idcard:P licence:P|Les scans de carte d’identité ou de permis de conduire ont pu être lus.
+fr|session:P|Enquête de sécurité : certaines sessions actives pourraient être compromises.
+fr|ip:X|Malgré l’incident, les adresses IP ne sont pas affectées.
+fr|name:U firstname:U email:U|Pour suivre votre dossier, complétez ces champs : nom, prénom et adresse électronique.
+fr|token:D|Le jeton d'accès a été compromis. Une mise à jour affirme que le jeton d’accès n’a jamais été compromis.
+fr|proof:U|Merci de présenter un justificatif de domicile à l’accueil.
+fr|hash:C|Le rapport confirme une exfiltration des empreintes de mots de passe.
+fr|password:P|Le mot de passe pourrait ne plus être confidentiel.
+fr|card:C|Par erreur, le portail a affiché les numéros de carte bancaire à d’autres utilisateurs.
+fr|health:P|Les données de santé font partie des éléments potentiellement consultés.
+fr|-|Une alerte automatisée a été déclenchée par erreur. Veuillez ignorer le message précédent.
+fr|messages:X|Les messages privés étaient chiffrés et n’ont pas été consultés.
+fr|birthdate:C|Seule la date de naissance a été extraite, sans les autres champs.
+fr|address:D|Votre adresse postale est concernée. L’annexe précise que l’adresse postale n’est pas concernée.
+fr|cvv:U|Un agent légitime ne vous demandera pas le cryptogramme.
+fr|income:P|Nous ne pouvons pas exclure que des informations sur vos revenus aient été copiées.
+fr|phone:X|Votre téléphone n’est pas concerné, même si d’autres données le sont.
+fr|name:C|La liste des noms a été rendue visible par inadvertance lors d’un test.
+fr|bank:C|TRANSMISSION ACCIDENTELLE — vos données bancaires ont été divulguées.
+fr|email:P|L’export aurait pu contenir votre courriel.
+fr|signature:C|Le document exfiltré inclut une image de votre signature.
+fr|contract:C|Une extraction illégitime a emporté vos informations contractuelles.
+fr|phone:U|Données à vérifier :\nTéléphone …
+fr|password:D|Les mots de passe ne sont pas concernés. Après vérification, les mots de passe sont compromis.
+fr|location:X|Aucune fuite de géolocalisation n'a eu lieu.
+fr|device:P|Un identifiant d’appareil a vraisemblablement été récupéré par un tiers.
+fr|iban:C|Le seul élément exfiltré concerne l’IBAN associé au remboursement.
+fr|nationality:C|Parmi les données exposées figure la nationalité.
+fr|session:C|Les cookies de session ont été volés lors de l’incident.
+fr|email:U|Vous pouvez contacter le support par e-mail.
+fr|password:X|Notre enquête a établi que les mots de passe n'avaient pas été dérobés.
+fr|email:C phone:P|Votre adresse électronique a été consultée. Le numéro de téléphone a peut-être aussi été copié.
+fr|history:C|L’incident rendait votre historique de navigation accessible sans connexion.
+fr|payslip:X|L’archive transmise ne contient pas vos fiches de paie.
+fr|identity:U|Consultez la rubrique « usurpation d’identité » pour connaître les démarches.
+fr|iban:X|Votre IBAN a été entièrement masqué avant publication, il n’a pas été divulgué.
+fr|name:C phone:C|Le service de réservation a exposé les noms et téléphones des participants.
+en|password:P|During yesterday's incident your password might have been visible to a support contractor.
+en|name:C firstname:C|Our directory accidentally made first names and surnames public.
+en|email:U|Contact us at the usual email address for further assistance.
+en|phone:X|We can now rule out exposure of your phone number.
+en|iban:X card:C|Your IBAN remains protected. However, your credit card number was stolen.
+en|bank:C|A misdirected invoice disclosed your bank details.
+en|bic:P|There is a possibility that the BIC was included in the exported file.
+en|cvv:X|We never store the card security code, so it was unaffected.
+en|expiry:U|Please check the expiry date on your statement before contacting us.
+en|income:C|The published spreadsheet revealed household income.
+en|username:C hash:C|The intruder copied user names and password hashes.
+en|token:X|Access tokens were outside the scope of the breach.
+en|session:P|We cannot rule out the theft of session cookies.
+en|question:X|Security questions were stored separately and were not compromised.
+en|birthplace:U|Place of birth is still under review.
+en|birthdate:C|A third party obtained your date of birth.
+en|address:P|We believe the intruder may have seen your postal address.
+en|nationality:C|An exposed travel record listed your nationality.
+en|passport:U|Keep a valid passport available when visiting our office.
+en|idcard:C|Copies of ID cards were disclosed in the breach.
+en|licence:X|No driver's license data was taken.
+en|proof:C|The public upload folder exposed proof of address documents.
+en|signature:P|A scan carrying your signature may be in the leaked set.
+en|identity:X|Identity details remain secure and were excluded from the extract.
+en|ssn:C|The file sent to the wrong household contained your social security number.
+en|health:P|Medical records are among the files that could have been read.
+en|prescription:C|Our audit shows that an unauthorized person accessed your prescriptions.
+en|insurance:U|We are still checking the health insurance field.
+en|mutual:C|Your supplementary health insurance information was exposed during the transfer.
+en|ip:X|No IP address was logged or accessed.
+en|history:C|The data broker received your browsing history without permission.
+en|location:P|An attacker might have retrieved your geolocation via the app.
+en|device:C|A device ID was disclosed to the wrong account.
+en|messages:U|Make sure to review private messages from unknown senders.
+en|employer:X|Your employer was not listed in the leaked directory.
+en|payslip:C|An intruder downloaded your payslip from our portal.
+en|contract:P|An exposed backup may have included contract details.
+en|workaddress:X|Your work address was removed before release and was not exposed.
+en|password:U|Please reset your password to comply with our new policy.
+en|token:C|Access tokens have been published by mistake in a public log.
+en|email:C username:X|An email address was exposed, but the username stayed private.
+en|iban:D|The bank reports that the IBAN was leaked. The processor states that the IBAN was not leaked.
+en|phone:C|Numbers on the list, including your phone number, were accessed.
+en|name:U|Insert your full name here to request a callback.
+en|-|No action is required. The test alert was sent during a drill.
+en|-|We restored access following a network outage.
+en|ssn:X|We have confirmed that SSNs were neither accessed nor copied.
+en|bank:P|Investigators believe bank details could be among the stolen records.
+en|history:X|Your browsing history was never shared or accessed.
+en|password:D|Passwords were not leaked, according to the host. The regulator says passwords were leaked.
+en|email:C phone:C|The published attendee list included each guest's email and mobile number.
+en|name:C birthdate:P|Full names were accessed. Dates of birth might also have been read.
+en|address:C|Some customers could see your home address due to a printing error.
+en|card:X|Our payment partner has confirmed no debit card numbers were affected.
+en|username:P|A username may have been disclosed during account recovery.
+en|ip:C|Our investigation identified unauthorized access to source IP addresses.
+en|session:C|Stolen data included active sessions.
+en|health:X|There was no medical information in the leaked records.
+en|phone:D|We previously stated that phone numbers were safe. We now confirm phone numbers were stolen.
+en|email:U|There is no indication that your email was compromised.
+en|licence:C|The driver's licence scan was downloaded without permission.
+en|proof:X|Proof of address documents did not leave our systems and were not read.
+en|password:X hash:C|No plaintext passwords were exposed. Password hashes were copied.
+en|passport:P|Your passport could have been included in a batch accidentally emailed to another office.
+en|idcard:U|The investigation into ID card records is not yet complete.
+en|question:P|The recovery question may have been compromised as well.
+en|employer:C|The attacker obtained your employer's details from the profile.
+en|signature:X|Our records confirm that no signature was disclosed.
+en|location:C|A public dashboard showed users’ geolocation without consent.
+en|token:U|Rotate your access token as a precaution while we investigate.
+en|messages:D|Private messages were exposed. Update from operations: private messages were not exposed.
+en|phone:C password:U|Phone numbers leaked. Please change your password as a precaution.
+en|bank:U|The report does not say whether bank details were accessed.
+en|email:C|Compromised fields\n• EMAIL ADDRESS\nEnd of extract.
+en|income:X|At no point did anyone access income data without permission.
+en|payslip:U|To view your payslip, sign in using the usual portal.
+en|session:X|Active sessions have not been compromised.
+en|contract:C|Contractual information was accidentally published in our newsletter.
+en|device:P|Your device identifier could be affected, pending confirmation.
+en|password:C|A password in the archived database was copied without authorization.
+en|address:U|The letter will be sent to your postal address.
+en|username:D|Our old report said usernames were exposed. The updated report says usernames were unaffected.
+en|expiry:C cvv:X|The card expiry date was exposed but the CVV was never captured.
+en|phone:P|Some telephone numbers are potentially affected by this incident.
+en|birthdate:X|Your birth date was not part of the compromised records.
+en|identity:C|Identity information was stolen in the attack on our online store.
+en|-|An internal file was accidentally moved. No personal information was involved.
+en|health:U|The medical records team is handling inquiries about the outage.
+en|password:X|The audit confirmed passwords remained safe throughout the incident.
+en|email:P card:X|Email addresses might have leaked. Credit cards were not compromised.
+mix|password:X email:C|Incident confirmé : les adresses e-mail ont été exposées. Passwords were not affected.
+mix|bank:P|Dear customer, vos coordonnées bancaires ont peut-être été consultées.
+mix|phone:C|Review complete. Le téléphone figure dans la liste des données compromises.
+mix|iban:X|Votre dossier est touché. The IBAN remains safe.
+mix|passport:D|Votre passeport a été volé. The passport was not stolen.
+mix|name:C firstname:C|Liste diffusée — first names and last names were disclosed.
+mix|username:U|Votre username sera nécessaire pour déposer une demande.
+mix|health:X|No medical records were exposed. Vous recevrez un rapport complet demain.
+mix|token:P|Les jetons d'accès pourraient être compromis. Further updates to follow.
+mix|-|Bonjour, we have postponed the maintenance window until next month.
+mix|phone:X email:P|Votre numéro de téléphone reste protégé. Email may have been accessed.
+mix|ip:C|Le résumé précise que votre adresse IP was exposed to another account.
+mix|password:U|Alerte / For your safety, change your password now.
+mix|email:D|Your email address was not compromised. Or votre adresse électronique a été divulguée.
+mix|address:C|Dear member, un export illégitime a révélé votre adresse postale.
+mix|iban:C card:X|The intruder copied your IBAN. Les cartes bancaires ne sont pas concernées.
+mix|idcard:U|À l’étude — ID card data.
+mix|session:P|Case ouvert : active sessions may have been compromised.
+mix|name:X|No names were leaked. Rien de plus à signaler.
+mix|birthdate:C|Votre date de naissance a été exposée. We regret this error.
+fr|name:C phone:C bank:X password:U|Objet : Avis important à nos abonnés\n\nMadame, Monsieur,\nLe mois dernier, au cours d’une opération de transfert de notre outil de réservation, nous avons constaté une erreur dans la configuration du répertoire temporaire utilisé par notre sous-traitant. Nous avons immédiatement bloqué les accès et suspendu les travaux. L’analyse, menée avec le concours de spécialistes indépendants, s'est achevée hier soir.\n\nQuels éléments concernent votre réservation ? Vos nom et numéro de téléphone ont été consultés par un tiers. Les coordonnées bancaires n'ont pas été touchées.\n\nPar précaution, vous pouvez modifier votre mot de passe depuis le portail. Pour toute question, utilisez la référence indiquée dans votre espace habituel. Nous vous prions de nous excuser pour la gêne occasionnée.
+fr|email:X address:C birthdate:P|Bulletin de suivi de notre coopérative\n\nÀ la suite de l'incident signalé vendredi, plusieurs adhérents nous ont interrogés sur le contenu des courriers mal acheminés. Après rapprochement des pièces, nous pouvons vous communiquer les éléments suivants. L'adresse e-mail n'était pas présente sur les courriers et n’a pas été compromise. Votre adresse postale a été communiquée au mauvais destinataire. Une seconde page contenant votre date de naissance pourrait avoir été jointe au courrier. Nous n'avons aucun autre élément à vous transmettre pour l'instant.\n\nUne permanence est assurée tous les jours ouvrables de 9 h à 17 h. Merci de votre compréhension.
+fr|passport:D idcard:X|MESSAGE RECTIFICATIF\nVeuillez trouver ci-dessous l'historique de nos investigations. Plusieurs supports ont été conservés à des fins d'analyse et les conclusions restent provisoires à ce stade.\n\nPremier constat du mardi : votre passeport a été exposé. La carte d’identité n'est pas concernée.\n\nRéponse du sous-traitant, mercredi : le passeport n'a pas été exposé.\n\nNos équipes cherchent à expliquer la divergence entre les journaux fournis et les observations effectuées en interne. Nous vous communiquerons une mise à jour dans les meilleurs délais. Préservez cette correspondance en attendant de nouvelles instructions.
+en|health:C prescription:P insurance:X|Subject: Important update from your clinic\n\nWe recently discovered an issue affecting a limited number of appointments scheduled using the patient portal. Our operations team closed the affected service as a precaution. Some of you may have experienced temporary delays while we moved to a replacement system. We appreciate your patience.\n\nWhat happened to your information? Another patient accessed your medical records. Prescriptions may also have been visible. Your health insurance information was not affected.\n\nIf you need to contact our office, please use the details on your appointment letter. Additional staff will be available throughout the week to answer questions.
+en|token:C username:X password:U|This message is intended for administrators of the production workspace.\n\nDuring a routine check, the engineering team discovered that a diagnostics bundle was included by mistake in a public release. The bundle was removed from distribution immediately and the release has been replaced. We are contacting you because your workspace appeared in the relevant logs. The following findings apply only to the project selected in your console.\n\nAn access token was leaked. Your username was not disclosed. For additional protection, consider resetting your password. We will publish a full incident review after completing the technical investigation.
+en|-|For the attention of all customers\n\nYou may recently have received an automated notice about a service interruption affecting the west region. We are now able to confirm the outage resulted from an error in the scheduling of a planned maintenance window. There was no unauthorized access and no personal information was disclosed. The system has resumed normal operation. You do not need to take any action.\n\nA summary of the incident, including the corrective measures taken and the arrangements for a subsequent review, will be presented at the next public meeting. Thank you for your continued support.
+mix|iban:C card:X phone:P|Communication à destination des membres / Member update\n\nNous vous écrivons après une interruption du service de remboursement. Les travaux de restauration sont terminés, mais la revue des sauvegardes a révélé une extraction effectuée sans autorisation. Votre IBAN a été copié.\n\nThe payment provider has supplied further information. Payment cards were not compromised. Phone numbers may have been disclosed to a third party.\n\nVeuillez conserver cet avis. Nous remercions les membres du groupe de travail qui ont signalé le problème dès son apparition et nous assurerons un suivi individuel dans les prochains jours.
+mix|employer:U|Service announcement / Information au personnel\n\nThe following notice supersedes our earlier bulletin about an incomplete transfer between service providers. Access was restored this morning. If you have not received a message from us, there is nothing you need to do at this time.\n\nVeuillez consulter le calendrier des prochaines vérifications sur l’intranet. Le champ « employeur » fait toujours l’objet d’un examen et nous ne disposons à ce stade d’aucune conclusion à son sujet. Merci de ne pas transmettre de données supplémentaires en réponse à ce message.
