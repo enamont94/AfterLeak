@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "3.1.0";
+export const taxonomyVersion = "3.2.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -159,7 +159,7 @@ const definitions: Definition[] = [
     4,
     "Données médicales",
     "Health records",
-    /comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
+    /(?:medical|health) conditions?|(?:treatment|clinical|patient|diagnostic) (?:information|data|details|records?|notes?)|(?:lab(?:oratory)?|test) results?|examens? (?:biologiques?|medicaux)|informations? (?:medicales?|cliniques?|de sante)|comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
   ],
   [
     "prescription",
@@ -173,7 +173,7 @@ const definitions: Definition[] = [
     4,
     "Assurance maladie",
     "Health insurance",
-    /(?:numeros? de )?cartes? vitales?|assurances? maladie|health insurance|cartes? vitales?|medical insurance/,
+    /(?:numeros? de )?cartes? vitales?|assurances? maladie|health insurance|medicare(?: numbers?)?|medicaid(?: numbers?)?|cartes? vitales?|medical insurance/,
   ],
   [
     "mutual",
@@ -194,7 +194,7 @@ const definitions: Definition[] = [
     6,
     "Adresse e-mail",
     "Email",
-    /adress?e?s? (?:de )?(?:e ?mail|mail|courriel|electronique|de messagerie)s?|messageries? electroniques?|courriels?|e ?mails?(?: address(?:es)?)?|boites? mail|mails?(?! merge)/,
+    /adress?e?s? (?:de )?(?:courrier electronique|e ?mail|mail|courriel|electronique|de messagerie)s?|messageries? electroniques?|courriels?|e ?mails?(?: address(?:es)?)?|boites? mail|mails?(?! merge)/,
   ],
   [
     "ip",
@@ -236,7 +236,7 @@ const definitions: Definition[] = [
     6,
     "Employeur",
     "Employer",
-    /noms? (?:de l |de votre |du )employeur|employer names?|employeurs?|employers?/,
+    /noms? (?:de l |de votre |de leur |du )employeur|employer names?|employeurs?|employers?/,
   ],
   [
     "payslip",
@@ -257,7 +257,7 @@ const definitions: Definition[] = [
     6,
     "Adresse professionnelle",
     "Work address",
-    /adresses? (?:professionnelles?|du lieu de travail|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
+    /adresses? de (?:votre |leur |son )?lieu de travail|adresses? (?:professionnelles?|du lieu de travail|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
   ],
   [
     "biometric",
