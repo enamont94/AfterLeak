@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "3.4.0";
+export const taxonomyVersion = "3.5.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [

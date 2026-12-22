@@ -109,6 +109,10 @@ function normalize(s: string) {
         "est reste protege",
       )
       .replace(/\bn (?:a|ont|avait|avaient) pas echappe\b/g, "ont ete copie")
+      .replace(
+        /\b(?:sans|without) (?:(?:votre|vos|notre|leur|aucune?|son|l|your|our|any|proper|prior|explicit) )*(?:accord|autorisation|consentement|authentification|permission|consent|authori[sz]ation|authentication|knowledge)\b(?: (?:prealable|appropriee?))?/g,
+        "sans autorisation",
+      )
       // "An unidentified visitor", "was not recovered": no claim about the data.
       .replace(
         /\bnon (?:autorise|habilite|identifie|securise|protege|chiffre|consenti|sollicite)\w*/g,
@@ -127,7 +131,7 @@ function normalize(s: string) {
   );
 }
 const affirmative =
-  /\b(?:skimmed|capte(?:e|es|s)?|(?:left|leave) (?:our|the) (?:network|systems?|servers?|premises)|quitte\w* (?:nos|notre|le|les) (?:serveurs?|systemes?|reseau|locaux)|(?:re)?partis? avec|affecte\w*|concerne\w*|touche\w*|expos(?:e\w*|ition)|consulte(?:e|es|s)?|accede\w*|derobe\w*|copie(?:e|es|s)?|divulgu\w*|publie\w*|diffuse\w*|compromi\w*|fuites?|fuitees?|revele\w*|pirate\w*|vole\w*|soutire\w*|exfiltr\w*|partage\w*|telecharge\w*|recupere\w*|subtilise\w*|obtenu\w*|intercepte\w*|(?:port(?:e|ait|aient|ant)|ayant porte) sur|entre les mains de|mis(?:e|es|s)? en vente|en vente sur|ete (?:voler|pirater|derober|exposer|consulter|copier|divulguer|compromettre)|aspire(?:e|es|s)?|siphonne\w*|harvested|acquired|scraped|put up for sale|offered for sale|open server|unsecured (?:server|bucket|database)|at risk|en danger|mis(?:e|es)? en cause|impacte\w*|en cause|seen by|(?:was|were) seen|can now (?:see|read)|elements vus|vus? par|parvenu\w*|en libre acces|libre acces|trainai\w*|readable|traded|resurfaced|leake|l (?:a|ont|est|sont) (?:ete )?(?:aussi|egalement)|emporte\w*|ended up in|indexed by|indexe\w* par|(?:unprotected|unsecured|misconfigured|public) .{0,20}(?:bucket|server|folder|storage|database)|acquisition|obtention|(?:went|gone) missing|disparu\w*|(?:ete|was|were) (?:opened|ouvert\w*)|hijacked|hacked|dumped|pris|prise|prises|sorti(?:e|es|s)?|captured|grabbed|lifted|swiped|walked away with|made off with|got hold of|(?:now )?(?:has|have|holds?) (?:your|a copy of|copies of) .{1,60}(?:outside|attacker\w*)|(?:outside|attackers?|criminals?|hackers?|intruders?|third part(?:y|ies)|strangers?) .{0,40}(?:now )?(?:has|have|holds?|possess\w*|obtain\w*)|(?:attaquants?|pirates?|tiers|cybercriminels?|malfaiteurs?|escrocs?|inconnus?) .{0,40}(?:detien\w*|dispos\w*|posse\w*)|en possession de|in possession of|in the hands of|(?:tomb|retrouv)\w* .{0,30}(?:nature|ligne|internet|public|poubelle|benne|forum|tiers|mains|dark ?web)|dans la nature|(?:posted|surfaced|circulat\w*|appeared|found) .{0,30}(?:online|internet|forum|dark ?web|public|trash|dumpster)|circul(?:e|ent|ait|aient)|televerse\w*|uploaded|mis(?:e|es|s)? en ligne|egare(?:e|es|s)?|misplaced|lost|spilled|harponne\w*|capture(?:e|es|s)|rafle\w*|recopie\w*|detourne\w*|vendu(?:e|es|s)?|sold|revendu\w*|transmis\w*|devoile\w*|acces (?:illicite|non autorise|frauduleux)|eu acces|pris connaissance|compromission|perdu\w*|acces a vos|did not affect|didn t affect|were released|was released|publicly accessible|unauthori[sz]ed export|divulgation de|breached|leak(?:ed|s)?|compromised|accessed|disclosed|revealed|exfiltration|theft of|download of|viewed|exposed|exposure|stolen|stole|taken|copied|shared|downloaded|published|affected|involved|impacted|intercepted|obtained|read|retrieved|unauthori[sz]ed access|gained access|able to access|had access to|access to your|made public|rendu\w* (?:public|publiqu|visible)\w*)\b/;
+  /\b(?:acces (?:\w+ )?(?:sans autorisation|frauduleux|illegitime|illicite|indu) (?:a|aux?)|unauthori[sz]ed (?:\w+ )?access (?:to|of)|skimmed|capte(?:e|es|s)?|(?:left|leave) (?:our|the) (?:network|systems?|servers?|premises)|quitte\w* (?:nos|notre|le|les) (?:serveurs?|systemes?|reseau|locaux)|(?:re)?partis? avec|affecte\w*|concerne\w*|touche\w*|expos(?:e\w*|ition)|consulte(?:e|es|s)?|accede\w*|derobe\w*|copie(?:e|es|s)?|divulgu\w*|publie\w*|diffuse\w*|compromi\w*|fuites?|fuitees?|revele\w*|pirate\w*|vole\w*|soutire\w*|exfiltr\w*|partage\w*|telecharge\w*|recupere\w*|subtilise\w*|obtenu\w*|intercepte\w*|(?:port(?:e|ait|aient|ant)|ayant porte) sur|entre les mains de|mis(?:e|es|s)? en vente|en vente sur|ete (?:voler|pirater|derober|exposer|consulter|copier|divulguer|compromettre)|aspire(?:e|es|s)?|siphonne\w*|harvested|acquired|scraped|put up for sale|offered for sale|open server|unsecured (?:server|bucket|database)|at risk|en danger|mis(?:e|es)? en cause|impacte\w*|en cause|seen by|(?:was|were) seen|can now (?:see|read)|elements vus|vus? par|parvenu\w*|en libre acces|libre acces|trainai\w*|readable|traded|resurfaced|leake|l (?:a|ont|est|sont) (?:ete )?(?:aussi|egalement)|emporte\w*|ended up in|indexed by|indexe\w* par|(?:unprotected|unsecured|misconfigured|public) .{0,20}(?:bucket|server|folder|storage|database)|acquisition|obtention|(?:went|gone) missing|disparu\w*|(?:ete|was|were) (?:opened|ouvert\w*)|hijacked|hacked|dumped|pris|prise|prises|sorti(?:e|es|s)?|captured|grabbed|lifted|swiped|walked away with|made off with|got hold of|(?:now )?(?:has|have|holds?) (?:your|a copy of|copies of) .{1,60}(?:outside|attacker\w*)|(?:outside|attackers?|criminals?|hackers?|intruders?|third part(?:y|ies)|strangers?) .{0,40}(?:now )?(?:has|have|holds?|possess\w*|obtain\w*)|(?:attaquants?|pirates?|tiers|cybercriminels?|malfaiteurs?|escrocs?|inconnus?) .{0,40}(?:detien\w*|dispos\w*|posse\w*)|en possession de|in possession of|in the hands of|(?:tomb|retrouv)\w* .{0,30}(?:nature|ligne|internet|public|poubelle|benne|forum|tiers|mains|dark ?web)|dans la nature|(?:posted|surfaced|circulat\w*|appeared|found) .{0,30}(?:online|internet|forum|dark ?web|public|trash|dumpster)|circul(?:e|ent|ait|aient)|televerse\w*|uploaded|mis(?:e|es|s)? en ligne|egare(?:e|es|s)?|misplaced|lost|spilled|harponne\w*|capture(?:e|es|s)|rafle\w*|recopie\w*|detourne\w*|vendu(?:e|es|s)?|sold|revendu\w*|transmis\w*|devoile\w*|acces (?:illicite|non autorise|frauduleux)|eu acces|pris connaissance|compromission|perdu\w*|acces a vos|did not affect|didn t affect|were released|was released|publicly accessible|unauthori[sz]ed export|divulgation de|breached|leak(?:ed|s)?|compromised|accessed|disclosed|revealed|exfiltration|theft of|download of|viewed|exposed|exposure|stolen|stole|taken|copied|shared|downloaded|published|affected|involved|impacted|intercepted|obtained|read|retrieved|unauthori[sz]ed access|gained access|able to access|had access to|access to your|made public|rendu\w* (?:public|publiqu|visible)\w*)\b/;
 const unconfirmed =
   /\b(?:not (?:\w+ ){0,3}enough to (?:tell|say|know|determine|establish)|(?:ne )?(?:sait|savons) pas|not sure|don t know|aucune conclusion|no conclusion|(?:determin|verif|check|etabli|savoir|assess|confirm|investigat|examin|review|verifient)\w* (?:encore |still )?(?:if|whether|si)|aucun\w* (?:preuve|indication|indice|trace)|pas de (?:preuve|trace|confirmation)|no (?:evidence|proof|sign|indication|confirmation)|(?:cannot|can t|unable to|not able to|could not) confirm|pas (?:en mesure de )?confirmer|ignorons|ne savons pas|incertain\w*|pas de certitude|indetermine\w*|impossible de confirmer|(?:does not|doesn t|did not|didn t) (?:say|specify|clarify|state) whether|no indication|no reason to believe|yet to confirm|still investigating whether|we do not know|unable to determine|reste ouverte|remains unresolved|unknown|inconnu\w*|reste a (?:verifier|confirmer)|unclear|not confirmed|non confirme\w*|non etabli\w*|ne permet\w* pas (?:de |d )(?:trancher|savoir|determiner|preciser)|ne permet (?:pas )?d (?:affirmer|etablir|indiquer|conclure)|nothing (?:to )?(?:suggest|indicate)s?|(?:has|have) not (?:yet )?(?:determined|established))\b/;
 const advice =
@@ -234,6 +238,7 @@ function classify(
   question: boolean,
   inBreach: boolean,
 ): Verdict {
+  input = withoutAside(input);
   const rest = withoutMisuse(input);
   if (rest === input) return judge(input, question, inBreach);
   const verdict = judge(rest, question, inBreach);
@@ -241,6 +246,27 @@ function classify(
     ? [unknown, "misuse-only"]
     : verdict;
 }
+// Asides that hold a negation without clearing anything: "which was not
+// encrypted", "no other data was affected", "because our server was not secured".
+const aside =
+  /\b(?:which|that|qui) (?:was|were|is|are|n etait|n etaient|n est|ne sont) (?:not|pas) (?:\w+ )?(?:encrypted|hashed|protected|masked|chiffre\w*|hache\w*|protege\w*|crypte\w*|masque\w*)\b|\b(?:ce n est pas|this is not|it is not) (?:une?|an?) (?:erreur|blague|arnaque|exercice|mistake|joke|scam|drill)\b|\b(?:and |et |but |mais )?(?:no other|aucune? autre) (?:\w+ ){1,8}?(?:was|were|has|have|n a|n ont|n est) .{0,60}$|\b(?:because|since|as|car|parce qu\w*|puisqu\w*) (?:our|the|its|notre|nos|le|la|les|un|une) .{1,60}?\b(?:not|pas) .{0,30}?\b(?:secured?|protected|patched|updated|configured|securise\w*|protege\w*|configure\w*|a jour)\b/g;
+function withoutAside(s: string) {
+  const rest = s.replace(aside, " ").replace(/ +/g, " ").trim();
+  return rest !== s && affirmative.test(rest) && !denies(rest) ? rest : s;
+}
+// "Unauthorized", "without consent" contain a negation but deny nothing.
+const denies = (s: string) =>
+  denial.test(
+    s
+      .replace(
+        /\bsans (?:les? |nos |vos )?autres? (?:champs?|donnees?|informations?)\b/g,
+        "",
+      )
+      .replace(
+        /\b(?:sans (?:accord|autorisation|consentement|authentification|controle|protection|permission|connexion|certitude|identification)|non autorise\w*|non securise\w*|not only|non seulement)\b/g,
+        "",
+      ),
+  );
 function judge(input: string, question: boolean, inBreach: boolean): Verdict {
   // Negating a safeguard does not negate a later theft.
   let s = input
@@ -316,6 +342,14 @@ function judge(input: string, question: boolean, inBreach: boolean): Verdict {
     )
   )
     return [possible, "not-ruled-out"];
+  // "Apart from your email, nothing was taken": the exception was taken.
+  if (
+    /^(?:sauf|hormis|excepte|a l exception d\w*|en dehors d\w*|a part|mis a part|except(?: for)?|apart from|other than|aside from|with the exception of)\b.{1,120}?\b(?:aucun\w*|rien|no (?:other )?(?:data|information|details|personal)|nothing|none)\b/.test(
+      s,
+    ) &&
+    affirmative.test(s)
+  )
+    return [confirmed, "exception"];
   if (cleft.test(s) && !affirmative.test(s)) return [excluded, "contrast"];
   if (explicitScopeDenial.test(s) && !uncertainty.test(s))
     return [excluded, "scope-denial"];
@@ -348,7 +382,7 @@ function judge(input: string, question: boolean, inBreach: boolean): Verdict {
     (inBreach || affectedFile.test(s) || uncertainty.test(s)) &&
     !advice.test(s)
   ) {
-    if (denial.test(s)) return [excluded, "out-of-scope"];
+    if (denies(s)) return [excluded, "out-of-scope"];
     return uncertainty.test(s)
       ? [possible, "in-scope"]
       : [confirmed, "in-scope"];
@@ -372,21 +406,7 @@ function judge(input: string, question: boolean, inBreach: boolean): Verdict {
     !advice.test(s)
   )
     return [excluded, "exception"];
-  if (
-    denial.test(
-      s
-        .replace(
-          /\bsans (?:les? |nos |vos )?autres? (?:champs?|donnees?|informations?)\b/g,
-          "",
-        )
-        .replace(
-          /\b(?:sans (?:accord|autorisation|consentement|authentification|controle|protection|permission|connexion|certitude|identification)|non autorise\w*|non securise\w*|not only|non seulement)\b/g,
-          "",
-        ),
-    ) &&
-    (event || membership.test(s))
-  )
-    return [excluded, "denial"];
+  if (denies(s) && (event || membership.test(s))) return [excluded, "denial"];
   if (advice.test(s) && !/(?:were|been|ete|ont|sont|was|are|avons) /.test(s))
     return [unknown, "advice"];
   if (/\bcould (?:see|view|access)\b/.test(s) && disclosureContext.test(s))
@@ -595,7 +615,7 @@ function cautious(verdict: Verdict, s: string): Verdict {
   const [status, rule] = verdict;
   if (status !== excluded) return verdict;
   const plain = s.replace(
-    /\b(?:car|parce que|puisque|because|since|as) (?:nous|we|it|they|elles?|ils?|les?|la) .*|\b(?:n est pas|ne sont pas|is not|are not) (?:stock|conserv|stored|kept)\w*\b|\b(?:qui )?(?:never had|do not store|don t (?:store|hold|have)|ne (?:les |la |le )?(?:stockons|conservons|collectons|detenons) (?:pas|jamais))\b/g,
+    /\bsans autorisation\b|\b(?:car|parce que|puisque|because|since|as) (?:nous|we|it|they|elles?|ils?|les?|la) .*|\b(?:n est pas|ne sont pas|is not|are not) (?:stock|conserv|stored|kept)\w*\b|\b(?:qui )?(?:never had|do not store|don t (?:store|hold|have)|ne (?:les |la |le )?(?:stockons|conservons|collectons|detenons) (?:pas|jamais))\b/g,
     " ",
   );
   return rule === "context-denial" ||
@@ -661,15 +681,16 @@ export function analyze(text: string): Finding[] {
     inBreach = false,
     announced = false,
     previous: Claim[] = [];
-  const lines = unwrap(text.slice(0, max)).split(
-    /(?<=[.!?])(?:\s+|(?=[A-Z]))|[\r\n]+/u,
-  );
+  const lines = unwrap(
+    // Long runs of blanks would make the splitting patterns quadratic.
+    text.slice(0, max).replace(/[^\S\r\n]{2,}/g, " "),
+  ).split(/(?<=[.!?])(?:\s+|(?=[A-Z]))|[\r\n]+/u);
   // An avowed event anywhere in the notice frames the lists around it.
   inBreach = lines.some((line) => {
     const n = normalize(line).replace(emphasis, " ");
     return (
       reported.test(n) &&
-      !denial.test(n) &&
+      !denies(n) &&
       !uncertainty.test(n) &&
       !unconfirmed.test(n) &&
       !guidance.test(n) &&
@@ -780,7 +801,7 @@ export function analyze(text: string): Finding[] {
             });
         }
       }
-      inBreach ||= breachEvent.test(whole) && !denial.test(whole);
+      inBreach ||= breachEvent.test(whole) && !denies(whole);
       continue;
     }
     // "2021 breach: email address, date of birth."
@@ -875,7 +896,7 @@ export function analyze(text: string): Finding[] {
     inBreach ||= current.some(
       (c) => c.status === confirmed || c.status === possible,
     );
-    inBreach ||= breachEvent.test(whole) && !denial.test(whole);
+    inBreach ||= breachEvent.test(whole) && !denies(whole);
   }
   // Exposure in any one incident matters, whatever another incident excluded.
   return [...new Set(claims.map((c) => c.id))].map((id) => {

@@ -93,7 +93,7 @@ test("Bounded original snippets and explicit reasons", () => {
     "Votre ADRESSE ÉLECTRONIQUE a été publiée.";
   const [finding] = analyze(sample);
   assert.ok(finding.evidence.includes("ADRESSE ÉLECTRONIQUE"));
-  assert.ok(sample.includes(finding.evidence));
+  assert.ok(sample.replace(/ +/g, " ").includes(finding.evidence));
   assert.ok(finding.evidence.length <= 200);
   assert.ok(finding.reason && finding.reasonEn);
   assert.equal(finding.ruleId, "AL3-event-email");
@@ -233,4 +233,45 @@ test("service names are not data; a partial card number is not a full one", () =
     ),
     { cardpartial: C },
   );
+});
+
+test("everyday wording with a stray negation never clears exposed data", () => {
+  for (const [text, id] of [
+    [
+      "Cette attaque a entraîné un accès non autorisé à une partie des données associées à votre compte : nom.",
+      "name",
+    ],
+    [
+      "Hormis votre adresse e-mail, aucune information n’a été touchée.",
+      "email",
+    ],
+    ["Except for your email, no information was affected.", "email"],
+    [
+      "Votre IBAN figure parmi les données consultées sans votre accord.",
+      "iban",
+    ],
+    ["Votre mot de passe a été volé, ce n’est pas une erreur.", "password"],
+    ["Your password, which was not encrypted, was stolen.", "password"],
+    ["Your address was stolen, no other data was affected.", "address"],
+    [
+      "Votre adresse a été volée, aucune autre donnée n’a été touchée.",
+      "address",
+    ],
+    [
+      "Your name was exposed because our server was not properly secured.",
+      "name",
+    ],
+    [
+      "The incident resulted in unauthorized access to files containing SSNs.",
+      "ssn",
+    ],
+  ])
+    assert.deepEqual(statuses(text), { [id]: C }, text);
+  for (const [text, id] of [
+    ["Il n’y a eu aucun accès non autorisé à votre IBAN.", "iban"],
+    ["Hormis votre IBAN, toutes vos données ont été volées.", "iban"],
+    ["There was no unauthorized access to your password.", "password"],
+    ["Votre IBAN ne figure pas parmi les données volées.", "iban"],
+  ])
+    assert.deepEqual(statuses(text), { [id]: "EXPLICITLY_EXCLUDED" }, text);
 });
