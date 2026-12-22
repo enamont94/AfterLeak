@@ -1,0 +1,26 @@
+name: Detection or guidance / Détection ou conseil
+description: Suggest a correction to a rule, translation or recommendation.
+title: "[Guidance] "
+body:
+  - type: markdown
+    attributes:
+      value: "Synthetic examples only. Aucun nom, incident réel, secret ou document personnel."
+  - type: textarea
+    id: example
+    attributes:
+      label: Fictional example / Exemple fictif
+      description: Include language, country and the relevant category.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected interpretation / Interprétation attendue
+      description: Describe uncertainty, exclusions or conflicting information. Add a counterexample if possible.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official reference for proposed advice / Source officielle du conseil
+      placeholder: "https://..."

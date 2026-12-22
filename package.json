@@ -15,7 +15,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test test.mjs",
-    "build": "tsc --noEmit && vite build --base=./ && node offline.mjs"
+    "test": "node --test test.mjs *.test.mjs",
+    "build": "tsc --noEmit && vite build --base=./ && node offline.mjs",
+    "benchmark": "node benchmark.mjs",
+    "coverage": "node --experimental-test-coverage --test test.mjs *.test.mjs"
   }
 }

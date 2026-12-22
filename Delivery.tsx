@@ -43,7 +43,8 @@ export function Delivery({
               requestAnimationFrame(() =>
                 document
                   .getElementById("delivery")
-                  ?.scrollIntoView({ block: "nearest" }),
+                  ?.querySelector("input")
+                  ?.focus(),
               );
           }}
         >
@@ -60,11 +61,11 @@ export function Delivery({
         </a>
       </div>
       <div hidden={!open} id="delivery">
-        <h2>{t("Préparer mon e-mail", "Prepare my email")}</h2>
+        <h2>{t("Partager mon plan", "Share my plan")}</h2>
         <p>
           {t(
-            "Le brouillon contient les catégories sélectionnées et votre progression. La notification d’origine en est exclue. Utilisez une messagerie sûre et vérifiez le destinataire avant l’envoi.",
-            "The draft includes selected categories and progress. The original notice is excluded. Use a secure mailbox and check the recipient before sending.",
+            "Le brouillon contient les actions et votre progression. Ces éléments peuvent révéler les données concernées. La notification d’origine en est exclue. Utilisez une messagerie sûre et vérifiez le destinataire avant l’envoi.",
+            "The draft contains your actions and progress. These may reveal affected categories. The original notice is excluded. Use a secure mailbox and check the recipient before sending.",
           )}
         </p>
         <label>
@@ -96,13 +97,24 @@ export function Delivery({
               checked={include}
               onChange={() => consent(!include)}
             />
-            {t("Inclure mon prénom", "Include my first name")}
+            {t(
+              "Inclure mon prénom dans le texte partagé et le fichier TXT",
+              "Include my first name in shared text and TXT downloads",
+            )}
           </label>
         )}
         <label>
           {t("Aperçu du message", "Message preview")}
-          <textarea ref={preview} readOnly value={body} />
+          <textarea ref={preview} readOnly spellCheck={false} value={body} />
         </label>
+        {uri && uri.length > 1800 && (
+          <small>
+            {t(
+              "Le brouillon est long. Pour éviter une coupure dans votre messagerie, copiez le plan ou joignez le fichier TXT vous-même.",
+              "This draft is long. To avoid truncation in your mail app, copy the plan or attach the TXT file yourself.",
+            )}
+          </small>
+        )}
         <div className="row">
           <button onClick={copy}>{t("Copier le plan", "Copy plan")}</button>
           <button

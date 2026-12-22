@@ -143,8 +143,8 @@ export function Guide({
     [
       t("Vérifiez la sélection", "Review the matches"),
       t(
-        "Un message peut préciser que vos mots de passe sont protégés. Décochez alors cette catégorie.",
-        "A notice may say passwords were safe. If so, uncheck that category.",
+        "Un message peut préciser que vos mots de passe sont protégés. Vérifiez que cette catégorie est écartée.",
+        "A notice may say passwords were safe. Check that the result excludes them.",
       ),
     ],
     [
@@ -183,8 +183,8 @@ export function Guide({
         </h2>
         <p>
           {t(
-            "Explorez les sept catégories. Sélectionnez-en une pour voir un exemple de recommandation.",
-            "Explore the seven categories. Select one to preview an action.",
+            "Explorez les sept familles. Sélectionnez-en une pour voir un exemple de recommandation.",
+            "Explore the seven groups. Select one to preview an action.",
           )}
         </p>
         <div className="explorer">
@@ -261,8 +261,8 @@ export function Questions({ en }: { en: boolean }) {
         "What if I have no notice?",
       ),
       t(
-        "Utilisez « Choisir manuellement ». Si vous ignorez quelles données sont touchées, laissez tout décoché et ouvrez le plan général.",
-        "Choose “Select manually”. If the affected data is unknown, leave all boxes unchecked and open the general plan.",
+        "Choisissez « Je connais les données » pour les sélectionner ou « Je ne sais pas » pour ouvrir le plan général.",
+        "Choose “I know the data” to review categories or “I’m unsure” to open the general plan.",
       ),
     ],
     [

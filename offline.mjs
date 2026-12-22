@@ -1,36 +1,56 @@
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
+
+// Cache only application files, never caller-provided URLs, user input or reports.
 const files = [
-  "./",
-  "./index.html",
-  ...readdirSync("public")
-    .filter((f) => f !== "share.png")
-    .map((f) => "./" + f),
-  ...readdirSync("dist/assets").map((f) => "./assets/" + f),
-];
-const version = createHash("sha256")
-  .update(readFileSync("dist/index.html"))
-  .update(
-    files
-      .slice(2)
-      .map((f) =>
-        createHash("sha256")
-          .update(readFileSync("dist/" + f))
-          .digest("hex"),
-      )
-      .join(""),
-  )
-  .digest("hex")
-  .slice(0, 16);
+  "index.html",
+  "favicon.svg",
+  "favicon.ico",
+  "site.webmanifest",
+  ...readdirSync("dist").filter((f) => /^icon-\d+\.png$/.test(f)),
+  ...readdirSync("dist/assets")
+    .filter((f) => /\.(?:js|css|woff2|svg|png)$/.test(f))
+    .map((f) => "assets/" + f),
+].sort();
+
+const version = createHash("sha256").update(
+  readFileSync(new URL(import.meta.url)),
+);
+for (const file of files) {
+  version.update(file).update(readFileSync("dist/" + file));
+}
+
+// A new version waits for old tabs to close so an active review is never
+// interrupted. Keep the prior cache until installation actually succeeds.
 writeFileSync(
   "dist/sw.js",
   `
-const prefix='afterleak-'+self.registration.scope+'-'
-const name=prefix+'${version}'
-self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(${JSON.stringify(files)})))
-self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim()))
-self.onfetch=e=>{
-if(e.request.method==='GET')e.respondWith(caches.open(name).then(c=>c.match(e.request)).then(hit=>hit||fetch(e.request)))
-}
+const scope = self.registration.scope;
+const prefix = "afterleak-" + scope + "-";
+const name = prefix + "${version.digest("hex").slice(0, 20)}";
+const files = new Set(${JSON.stringify(files)}.map(path => new URL(path, scope).href));
+self.oninstall = event => event.waitUntil(
+  caches.open(name).then(cache => cache.addAll(
+    Array.from(files, url => new Request(url, {cache:"reload", credentials:"omit"}))
+  ))
+);
+self.onactivate = event => event.waitUntil(
+  caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(prefix) && key !== name)
+    .map(key => caches.delete(key))
+  )).then(() => self.clients.claim())
+);
+self.onfetch = event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") url.search = "";
+  url.hash = "";
+  const key = url.href === scope ? new URL("index.html", scope).href : url.href;
+  if (!files.has(key)) return;
+  event.respondWith(caches.open(name).then(cache => cache.match(key))
+    .catch(() => undefined).then(hit => hit || fetch(request)));
+};
 `,
 );

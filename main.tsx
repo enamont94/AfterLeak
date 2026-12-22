@@ -1,16 +1,16 @@
 import { Intake } from "./Intake";
 import { Current, Guide, Questions } from "./Landing";
-import { Delivery } from "./Delivery";
-import { displayName, planRows } from "./plan";
+import { Results } from "./Results";
+import { Review, initialContext, type Selections } from "./Review";
+import { analyze, type Finding, type Status } from "./engine";
+import { assess } from "./risk";
+import { displayName } from "./plan";
 import { Brand, Wave } from "./Brand";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { rules, detect } from "./rules.ts";
+
 import "./style.css";
 
-function toggle(xs: number[], id: number) {
-  return xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id];
-}
 function TypedTitle({ text }: { text: string }) {
   const ref = React.useRef<HTMLHeadingElement>(null);
   React.useLayoutEffect(() => {
@@ -91,11 +91,17 @@ function App() {
       localStorage.setItem("afterleak.language", value);
     } catch {}
     setLang(value);
+    if (!lang)
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true }),
+      );
   }
   const [step, go] = useState(0),
     [input, edit] = useState(""),
-    [ids, select] = useState<number[]>([]),
-    [done, check] = useState<number[]>([]);
+    [choices, select] = useState<Selections>({}),
+    [findings, setFindings] = useState<Finding[]>([]),
+    [context, setContext] = useState(initialContext),
+    [done, check] = useState<string[]>([]);
   const t = (fr: string, eng: string) => (en ? eng : fr);
   const [first, setFirst] = useState("");
   const name = displayName(first);
@@ -105,17 +111,62 @@ function App() {
     t("Vérification", "Review"),
     t("Plan d’action", "Action plan"),
   ];
-  const rows = planRows(en, ids, done);
-  const tasks = rows.map((r) => r.id);
+  const by = (status: Status) =>
+    Object.keys(choices).filter((k) => choices[k] === status);
+  const confirmed = by("CONFIRMED_EXPOSURE"),
+    possible = by("POSSIBLE_EXPOSURE"),
+    excluded = by("EXPLICITLY_EXCLUDED"),
+    uncertain = [...by("UNKNOWN"), ...by("CONTRADICTORY_INFORMATION")];
+  const hasWork = Boolean(
+    findings.length ||
+    done.length ||
+    first ||
+    Object.keys(choices).length ||
+    Object.values(context).some(Boolean),
+  );
+  function start(next: Finding[], preset: string[] = [], general = false) {
+    if (
+      hasWork &&
+      !confirm(
+        t(
+          "Recommencer et effacer la progression ?",
+          "Start again and clear progress?",
+        ),
+      )
+    )
+      return;
+    setFindings(next);
+    const selection: Selections = Object.fromEntries(
+      next.map((row) => [row.id, row.status]),
+    );
+    for (const id of preset)
+      if (!selection[id]) selection[id] = "POSSIBLE_EXPOSURE";
+    select(selection);
+    check([]);
+    setContext(initialContext);
+    move(general ? 2 : 1);
+  }
   function move(n: number) {
     go(n);
     window.scrollTo(0, 0);
     requestAnimationFrame(() => document.querySelector("h1")?.focus());
   }
   function clear() {
+    if (
+      (input || hasWork) &&
+      !confirm(
+        t(
+          "Effacer les réponses et le plan de cette session ?",
+          "Clear this session’s answers and plan?",
+        ),
+      )
+    )
+      return;
+    setFindings([]);
+    setContext(initialContext);
     setFirst("");
     edit("");
-    select([]);
+    select({});
     check([]);
     move(0);
   }
@@ -192,181 +243,39 @@ function App() {
                 </span>
               ))}
             </nav>
-            <h1 tabIndex={-1}>
-              {
-                [
-                  t("Vos données ont fuité ?", "Your data leaked?"),
-                  t(
-                    "Quelles données sont concernées ?",
-                    "Which data was affected?",
-                  ),
-                  name
-                    ? t("Plan pour " + name, name + "’s action plan")
-                    : t("Votre plan d’action", "Your action plan"),
-                ][step]
-              }
-            </h1>
-            <p>
-              {
-                [
-                  t(
-                    "Repérez les données concernées et découvrez quoi faire en priorité.",
-                    "Identify the affected data and decide what to do first.",
-                  ),
-                  t(
-                    "Vérifiez les suggestions. Décochez les données que le message dit protégées et ajoutez les oublis.",
-                    "Review suggestions. Uncheck data described as safe and add anything missed.",
-                  ),
-                  t(
-                    "Cochez chaque action réalisée. Conservez votre progression par e-mail ou en PDF avant de quitter la page.",
-                    "Check off completed actions. Save your progress by email or PDF before leaving.",
-                  ),
-                ][step]
-              }
-            </p>
           </>
         )}
-        <section id="start">
-          {step === 0 && (
-            <>
-              <TypedTitle
-                key={String(en)}
-                text={t("Tes données", "Your data")}
-              />
-              <p>
-                {t(
-                  "Collez un extrait anonymisé ou essayez un des trois scénarios fictifs. Vous pourrez corriger la sélection avant de créer votre plan.",
-                  "Paste a redacted excerpt or try one of three fictional scenarios. You can correct the matches before creating your plan.",
-                )}
-              </p>
-            </>
-          )}
-          {step === 0 ? (
-            <Intake
-              en={en}
-              input={input}
-              edit={edit}
-              review={(next) => {
-                select(next);
-                edit("");
-                move(1);
-              }}
-            />
-          ) : step === 1 ? (
-            <>
-              <label className="personal">
-                {t(
-                  "Prénom ou pseudo (facultatif)",
-                  "First name or nickname (optional)",
-                )}
-                <input
-                  className="field"
-                  placeholder={t("Ex. Camille", "e.g. Alex")}
-                  type="text"
-                  maxLength={32}
-                  autoComplete="off"
-                  value={first}
-                  onChange={(e) => setFirst(e.target.value)}
-                />
-              </label>
-              <small>
-                {t(
-                  "Uniquement pour le titre du plan et du PDF. Exclu de l’e-mail par défaut.",
-                  "Used in your web and PDF titles. Excluded from email by default.",
-                )}
-              </small>
-              <h2 className="categories">
-                {t("Données à retenir", "Data to include")}
-              </h2>
-              {!ids.length && (
-                <p>
-                  {t(
-                    "Aucune sélection. Si vous avez un doute, consultez le plan général.",
-                    "Nothing selected. If unsure, use the general plan.",
-                  )}
-                </p>
-              )}
-              {rules.map((r, i) => (
-                <label className="item" key={i}>
-                  <input
-                    type="checkbox"
-                    checked={ids.includes(i)}
-                    onChange={() => select(toggle(ids, i))}
-                  />
-                  {en ? r[2] : r[1]}
-                </label>
-              ))}
-              <div className="row actions">
-                <button onClick={clear}>
-                  {t("Recommencer", "Start over")}
-                </button>
-                <button
-                  className="primary"
-                  onClick={() => {
-                    check(done.filter((i) => tasks.includes(i)));
-                    move(2);
-                  }}
-                >
-                  {ids.length
-                    ? t("Créer mon plan", "Create my plan")
-                    : t("Plan général", "General plan")}{" "}
-                  →
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="row" aria-live="polite">
-                {t("Progression", "Progress")} · {done.length}/{tasks.length}
-                <progress value={done.length} max={tasks.length} />
-              </div>
-              <Delivery en={en} rows={rows} name={name} />
-              <h2 className="categories">
-                {done.length === rows.length
-                  ? t("Toutes les actions sont cochées", "All actions checked")
-                  : t("Mes prochaines actions", "My next actions")}
-              </h2>
-              {rows.map(({ id, checked, priority, title, action }) => (
-                <label key={id} className="item task">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => check(toggle(done, id))}
-                  />
-                  <div>
-                    <small>
-                      {priority} · {title}
-                    </small>
-                    {action}
-                  </div>
-                </label>
-              ))}
-              <button onClick={() => move(1)}>
-                {t("Modifier ma sélection", "Edit selection")}
-              </button>
-              <p className="sources">
-                {t("Guides officiels (France)", "Official guidance (France)")} ·{" "}
-                <a
-                  href="https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/que-faire-en-cas-de-fuite-de-donnees-personnelles"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Cybermalveillance.gouv.fr
-                </a>{" "}
-                ·{" "}
-                <a
-                  href="https://www.cnil.fr/fr/comment-reagir-face-une-usurpation-didentite"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  CNIL
-                </a>
-              </p>
-            </>
-          )}
-        </section>
         {step === 0 && (
           <>
+            {" "}
+            <section id="start">
+              {step === 0 && (
+                <>
+                  <TypedTitle
+                    key={String(en)}
+                    text={t("Tes données", "Your data")}
+                  />
+                  <p>
+                    {t(
+                      "Collez un extrait anonymisé ou essayez un des trois scénarios fictifs. Vous pourrez corriger la sélection avant de créer votre plan.",
+                      "Paste a redacted excerpt or try one of three fictional scenarios. You can correct the matches before creating your plan.",
+                    )}
+                  </p>
+                </>
+              )}
+              {hasWork && (
+                <button onClick={() => move(1)}>
+                  {t("Reprendre ma sélection", "Resume my review")} →
+                </button>
+              )}
+              <Intake
+                en={en}
+                input={input}
+                edit={edit}
+                review={start}
+                general={() => start([], [], true)}
+              />
+            </section>{" "}
             <div className="planDemo">
               <div>
                 <small>{t("EXEMPLE FICTIF", "FICTIONAL EXAMPLE")}</small>
@@ -379,7 +288,24 @@ function App() {
                 </p>
                 <button
                   onClick={() => {
-                    select([0, 5, 6]);
+                    if (
+                      (input || hasWork) &&
+                      !confirm(
+                        t(
+                          "Remplacer la session par l’exemple fictif ?",
+                          "Replace this session with the fictional example?",
+                        ),
+                      )
+                    )
+                      return;
+                    select({
+                      iban: "CONFIRMED_EXPOSURE",
+                      email: "CONFIRMED_EXPOSURE",
+                      phone: "CONFIRMED_EXPOSURE",
+                    });
+                    setFindings([]);
+                    check([]);
+                    setContext(initialContext);
                     setFirst("Camille");
                     edit("");
                     move(2);
@@ -389,8 +315,8 @@ function App() {
                 </button>
               </div>
               <ol>
-                {planRows(en, [0, 5, 6], [])
-                  .slice(0, 2)
+                {assess(en, ["iban", "email", "phone"], [], initialContext)
+                  .actions.slice(0, 2)
                   .map((row) => (
                     <li key={row.id}>
                       <small>{row.priority}</small>
@@ -403,18 +329,86 @@ function App() {
             <Guide
               en={en}
               onChoose={(id) => {
-                select([...new Set([...detect(input), id])]);
-                edit("");
-                move(1);
+                start(analyze(input), [
+                  [
+                    "iban",
+                    "password",
+                    "session",
+                    "idcard",
+                    "health",
+                    "phone",
+                    "email",
+                  ][id],
+                ]);
               }}
             />
             <aside id="faq">
               <h2>{t("Questions fréquentes", "Frequently asked questions")}</h2>
               <Questions en={en} />
+              <div className="community">
+                <h2>{t("Sous le capot", "Inside AfterLeak")}</h2>
+                <p>
+                  {t(
+                    "Votre navigateur découpe le texte, repère les données et distingue les mentions incertaines. Après votre vérification, des règles locales organisent les actions. Aucun modèle distant ne reçoit votre message.",
+                    "Your browser splits the notice into passages, identifies data and flags uncertainty. Local rules organize your actions after review. No remote model receives your notice.",
+                  )}
+                </p>
+                <a href="https://github.com/enamont94/AfterLeak#architecture">
+                  {t("Lire l’architecture", "Read about the architecture")}
+                </a>{" "}
+                ·{" "}
+                <a href="https://github.com/enamont94/AfterLeak/blob/main/CONTRIBUTING.md">
+                  {t(
+                    "Contribuer avec un exemple fictif",
+                    "Contribute a fictional example",
+                  )}
+                </a>
+              </div>
             </aside>
           </>
         )}
+        {step === 1 && (
+          <Review
+            {...{
+              en,
+              findings,
+              choices,
+              setChoices: select,
+              context,
+              setContext,
+              first,
+              setFirst,
+            }}
+            back={() => move(0)}
+            next={() => move(2)}
+          />
+        )}
+        {step === 2 && (
+          <Results
+            {...{
+              en,
+              name,
+              confirmed,
+              possible,
+              excluded,
+              uncertain,
+              context,
+              done,
+              setDone: check,
+            }}
+            back={() => move(1)}
+          />
+        )}
         <footer>
+          <a href="https://github.com/enamont94/AfterLeak/blob/main/PRIVACY.md">
+            {t("Confidentialité", "Privacy")}
+          </a>{" "}
+          ·{" "}
+          <a href="https://github.com/enamont94/AfterLeak/blob/main/SECURITY.md">
+            {t("Sécurité", "Security")}
+          </a>{" "}
+          · MIT
+          <br />
           {t(
             "Traitement local • Aucun compte • Aucune sauvegarde des réponses",
             "Local processing • No account • Answers are not saved",
@@ -425,7 +419,7 @@ function App() {
             "Keywords cannot confirm a breach.",
           )}
           <br />
-          {(step > 0 || input) && (
+          {(step > 0 || input || hasWork) && (
             <button onClick={clear}>{t("Tout effacer", "Clear all")}</button>
           )}
         </footer>

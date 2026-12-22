@@ -1,0 +1,35 @@
+name: Bug / Anomalie
+description: Report a reproducible issue using fictional data only.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Never post real data or security reports here. Consultez SECURITY.md pour les signalements confidentiels."
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, language and version or commit
+      placeholder: "Firefox, Linux, FR, local build"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Étapes
+      description: Use a built-in example or an invented message. Include online or offline mode.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and observed results / Résultat attendu et observé
+      description: Explain what the user could misunderstand or be unable to do.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Confidentialité
+      options:
+        - label: I used only fictional data. Toutes les données sont fictives.
+          required: true

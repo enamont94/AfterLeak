@@ -162,3 +162,18 @@ test("list context stops at a separate sentence, confidence never rises on a gen
   assert.deepEqual(statuses("🇫🇷\n \n.\nA\nPhone number?"), { phone: U });
   assert.deepEqual(statuses("The access token is not included."), { token: X });
 });
+test("A service name or portal adjective cannot exclude exposure", () => {
+  assert.equal(
+    analyze("Your passport is held in our secure portal.")[0].status,
+    U,
+  );
+  assert.equal(analyze("The secure portal leaked your password.")[0].status, C);
+  assert.equal(
+    analyze("Our portal did not affect phone numbers.")[0].status,
+    "EXPLICITLY_EXCLUDED",
+  );
+  assert.deepEqual(
+    analyze("Le nom de votre employeur a été divulgué.").map((x) => x.id),
+    ["employer"],
+  );
+});

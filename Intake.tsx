@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { rules, detect } from "./rules";
-import { planRows } from "./plan";
+import { analyze, type Finding } from "./engine";
+import { labels, category } from "./Review";
 
 export function Intake({
   en,
   input,
   edit,
   review,
+  general,
 }: {
   en: boolean;
   input: string;
   edit: (v: string) => void;
-  review: (ids: number[]) => void;
+  general: () => void;
+  review: (ids: Finding[]) => void;
 }) {
   const t = (fr: string, eng: string) => (en ? eng : fr);
   const samples = [
@@ -40,13 +42,8 @@ export function Intake({
   const [sample, setSample] = useState<number | null>(null);
   const demo = sample !== null;
   const value = demo ? samples[sample][1] : input;
-  const matches = detect(value);
   const showingExample = !value.trim();
-  const rows = planRows(
-    en,
-    showingExample ? detect(samples[0][1]) : matches,
-    [],
-  );
+  const matches = analyze(showingExample ? samples[0][1] : value);
   return (
     <>
       <div
@@ -99,7 +96,11 @@ export function Intake({
             {value && (
               <button
                 onClick={() => {
-                  if (!demo) edit("");
+                  if (
+                    !demo &&
+                    confirm(t("Effacer le texte ?", "Clear this text?"))
+                  )
+                    edit("");
                   setSample(null);
                 }}
               >
@@ -125,8 +126,10 @@ export function Intake({
           </h3>
           {showingExample || matches.length > 0 ? (
             <ul>
-              {rows.slice(1).map((r) => (
-                <li key={r.id}>{r.title}</li>
+              {matches.map((r) => (
+                <li key={r.id}>
+                  {category(r.id, en)} · {labels[r.status][en ? 1 : 0]}
+                </li>
               ))}
             </ul>
           ) : (
@@ -140,8 +143,8 @@ export function Intake({
           <p>
             {sample === 2
               ? t(
-                  "Le message dit que les mots de passe sont protégés. Décochez « Mots de passe » et « Accès au compte » à l’étape suivante.",
-                  "Passwords are safe in this example. Uncheck Passwords and Account access in the next step.",
+                  "Le message dit que les mots de passe sont protégés. Vérifiez que le mot de passe est indiqué comme écarté.",
+                  "Passwords are safe in this example. Check that the password is marked as excluded.",
                 )
               : showingExample
                 ? t(
@@ -154,20 +157,19 @@ export function Intake({
                   )}
           </p>
           <strong>
-            {rows.length} {t("actions proposées", "suggested actions")}
+            {matches.length}{" "}
+            {t("catégorie(s) repérée(s)", "matched categories")}
           </strong>
         </div>
       </div>
       <div className="row actions">
-        <button onClick={() => review([])}>
-          {t("Choisir manuellement", "Select manually")}
+        <button onClick={() => general()}>
+          {t("Je ne sais pas", "I’m unsure")}
         </button>
-        <button
-          className="primary"
-          onClick={() =>
-            review(showingExample ? detect(samples[0][1]) : matches)
-          }
-        >
+        <button onClick={() => review([])}>
+          {t("Je connais les données", "I know the data")}
+        </button>
+        <button className="primary" onClick={() => review(matches)}>
           {showingExample
             ? t("Essayer le cas bancaire", "Try banking example")
             : t("Vérifier la sélection", "Review matches")}{" "}

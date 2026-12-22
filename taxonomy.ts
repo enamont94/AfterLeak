@@ -236,7 +236,7 @@ const definitions: Definition[] = [
     6,
     "Employeur",
     "Employer",
-    /employer names?|employeurs?|employers?/,
+    /noms? (?:de l |de votre |du )employeur|employer names?|employeurs?|employers?/,
   ],
   [
     "payslip",

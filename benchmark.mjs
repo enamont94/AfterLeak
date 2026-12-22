@@ -7,7 +7,11 @@ import { analyze, taxonomy, taxonomyVersion } from "./engine.ts";
 const dev = process.argv.includes("--dev");
 const write = process.argv.includes("--write");
 assert(!(dev && write), "Only publish the held-out report");
-const split = dev ? "development" : process.argv.includes("--blind2") ? "blind2" : "held-out";
+const split = dev
+  ? "development"
+  : process.argv.includes("--blind2")
+    ? "blind2"
+    : "held-out";
 const status = {
   C: "CONFIRMED_EXPOSURE",
   P: "POSSIBLE_EXPOSURE",
@@ -128,7 +132,7 @@ const overExcluded = cases.filter((x) =>
 );
 const negatives = cases.filter((x) => !x.gold.size);
 const lines = [
-  split==="blind2"?"# Second blind evaluation":"# Regression only · data previously inspected",
+  "# Regression only · data previously inspected",
   "",
   "Run `node benchmark.mjs` (regression) or `node benchmark.mjs --blind2` (second set) with Node.js 24 from the repository root. Add `--errors` for case IDs and disagreements, `--dev` for the development split or `--write` to refresh this report. Inputs are validated against evaluation/SHA256SUMS and checked for exact normalized duplicate text.",
   "",
@@ -206,7 +210,11 @@ lines.push(
     ".",
 );
 const report = lines.join("\n") + "\n";
-if (write) writeFileSync(file(split==="blind2"?"docs/BLIND2.md":"docs/REGRESSION.md"), report);
+if (write)
+  writeFileSync(
+    file(split === "blind2" ? "docs/REGRESSION2.md" : "docs/REGRESSION.md"),
+    report,
+  );
 console.log(report);
 if (process.argv.includes("--errors"))
   for (const item of errors)

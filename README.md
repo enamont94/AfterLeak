@@ -1,114 +1,119 @@
 # AfterLeak
 
-[Open AfterLeak](https://afterleak.vercel.app/) · [Architecture](#architecture) · [Local setup](#local-setup) · [MIT](LICENSE)
+[Français](README.fr.md) · [Try the public beta](https://afterleak.vercel.app/) · [Sample report](docs/media/plan-en.pdf) · [MIT](LICENSE)
 
 ![AfterLeak — Fuite de données ? Reprenez le contrôle.](public/share.png)
 
-**AfterLeak turns a breach notice into a personal checklist.** This public beta runs in English or French. Guidance targets residents of France. No registration is required.
+**Turn a breach notice into a checklist you can review and keep.** AfterLeak reads a redacted excerpt in your browser and helps you decide what to check first. No registration, paid API or remote analysis service is required. English and French are available. The administrative guidance is specific to France.
 
-**En français** — AfterLeak aide à décider quoi faire après une notification de fuite. L’analyse se déroule dans le navigateur. Les suggestions doivent être vérifiées. Le site ne recherche personne dans des fichiers de données compromises et ne confirme pas une fuite.
+AfterLeak cannot authenticate a notice or look up a person in breach databases. **Never paste actual passwords, account numbers, verification codes or identity documents.** Use the manual route on a shared device.
 
-## Try it without sharing personal data
+## Try it in a minute
 
-1. Open the [live app](https://afterleak.vercel.app/), choose a language and click **Get started**.
-2. Select **Banking**. The fictional text mentions an IBAN, an email address and a telephone number. Expect three suggested categories and four actions including source verification.
-3. Review the categories. You can remove suggestions, add missing items or leave everything unchecked to get a four-action general plan. A nickname is optional.
-4. Generate the plan and check off an action. Print it, save a PDF, download text or review an email draft. Reloading clears the current session’s progress.
+1. Choose your language. Try the fictional **Banking**, **Account** or **Identity** notice. Alternatively, select known data types manually or open the general plan if you are unsure.
+2. Check each label against the notice. Expand a match to see its source passage and reasoning. Correct mistakes and add missing categories. Optionally indicate suspicious activity, password reuse or a password you have already changed.
+3. Review the first suggested action, then the timeline. Mark completed tasks and keep a copy before reloading. The counter tracks tasks completed. It cannot measure a reduction in actual risk.
 
-Try **Identity** next. The sample says passwords remain protected. The matcher still suggests Passwords and Account access. Deselect both. This example demonstrates why human review matters.
+| Desktop home | Mobile plan |
+| --- | --- |
+| ![Home page and local analysis form](docs/media/home-1280.png) | ![Action plan on a narrow screen](docs/media/plan-375.png) |
 
-Never paste a password, personal number, authentication code or full notification. Use category names or the manual path. The Camille example opens a fictional plan directly.
+[Mobile home](docs/media/home-375.png) · [Desktop plan](docs/media/plan-1280.png) · [English PDF](docs/media/plan-en.pdf) · [French PDF](docs/media/plan-fr.pdf)
+
+### A worked example
+
+> Your IBAN was exposed but your card details were not affected.
+
+The engine separates the clauses. It labels the IBAN as reported exposed and card details as explicitly excluded. If you agree and leave the context questions unchecked, the plan shows **Moderate** vigilance. It suggests checking the notice and account activity, reviewing updates and the next statement, and watching for unsolicited requests. The excluded card does not trigger a card-specific action. A suspicious transaction changes the priority.
 
 ## Architecture
 
-Vercel serves a static Vite build over HTTPS. There is no application backend, account database, LLM, breach lookup API or email server in this repository. No API keys are required. The initial request downloads HTML, JavaScript, CSS and assets. Analysis and report generation execute entirely on the visitor’s device.
+Vercel serves a static build. React holds answers in memory. A deterministic TypeScript engine performs analysis and generates recommendations on the device. There is no application backend, account database, LLM or mail server.
 
 ```mermaid
 flowchart TD
-  V[Vercel static assets] --> B[Browser]
-  B --> T[Redacted text or sample]
-  T --> D[Local keyword detection]
-  D --> R[Review categories]
-  B --> M[Manual selection]
-  M --> R
-  R --> P[Build prioritized plan]
-  P --> W[Interactive checklist]
-  W --> F[Print or download]
-  W --> S[Optional copy or share]
-  W --> E[Draft in user mail app]
+    H[Static host] --> B[Browser]
+    B --> T[Redacted notice or example]
+    T --> E[Local detection]
+    E --> R[Review labels]
+    B --> M[Manual selection]
+    M --> R
+    R --> P[Context and priorities]
+    B --> G[Unknown scope]
+    G --> C[Checklist]
+    P --> C
+    C --> F[Local print or download]
+    C --> S[Optional external sharing]
 ```
 
-| File | Responsibility |
+| Implementation | Responsibility |
 | --- | --- |
-| [index.html](index.html) | Static metadata, social cards, icons, referrer policy and content security policy |
-| [main.tsx](main.tsx) | Language choice, React state, review, checklist, reset, printing and service worker registration |
-| [Brand.tsx](Brand.tsx) | SVG wordmark and pixel geometry |
-| [Landing.tsx](Landing.tsx) | Animated canvas, motion controls, category explorer, FAQ and official references |
-| [Intake.tsx](Intake.tsx) | Three bilingual examples, 30,000-character input and live preview |
-| [rules.ts](rules.ts) | Matching expressions, labels and bilingual recommendations |
-| [plan.ts](plan.ts) | Ordered checklist, general fallback, display-name filtering, report and mail link construction |
-| [Delivery.tsx](Delivery.tsx) | Optional recipient, email preview, clipboard, text download, print and native sharing |
-| [style.css](style.css), [landing.css](landing.css) | Responsive layout, print styles and reduced motion |
-| [offline.mjs](offline.mjs) | Generates the production service worker after Vite builds the app |
-| [test.mjs](test.mjs) | Node tests for matching, ordering, report generation and draft validation |
-| [CI workflow](.github/workflows/ci.yml) | Installs locked dependencies, tests and builds on pushes and pull requests |
+| [main.tsx](main.tsx), [Brand](Brand.tsx), [Landing](Landing.tsx), [Intake](Intake.tsx) | Session state, language, animation controls, fictional examples and preview |
+| [Taxonomy](taxonomy.ts), [engine](engine.ts) | Stable category IDs, bilingual terms, normalization, segmentation, context, negation, evidence and qualitative confidence |
+| [Review](Review.tsx), [risk](risk.ts) | User corrections, context, combinations, deduplication and time windows |
+| [Results](Results.tsx), [print CSS](results.css) | Summary, unresolved categories, rationale, source links, progress and A4 printing |
+| [Delivery](Delivery.tsx), [plan helpers](plan.ts) | Text rendering, nickname filtering, clipboard, native sharing and mail draft |
+| [index.html](index.html), [offline worker generator](offline.mjs), [Vercel configuration](vercel.json) | Metadata, cache lifecycle and HTTP policies |
 
-### Detection and priorities
+### How the engine makes decisions
 
-The detector normalizes accents, case and whitespace and tests each category’s expression. It returns matching rule indexes once per category. A password mention can also suggest account access. The preview updates as the text changes. Selecting a scenario shows its sample instead of merging it with the current input. The review screen lets the person correct false positives and omissions.
+The taxonomy covers 41 categories in seven interface groups. The analyzer accepts up to 30,000 UTF-16 code units. A finding includes a stable category ID, a rule ID, a source excerpt, an explanation and a qualitative confidence label. Confidence has no calibrated probability interpretation.
 
-| Priority | Category | Example trigger |
+| Status | Meaning | Effect after review |
 | --- | --- | --- |
-| Now | Bank and card | IBAN |
-| Now | Passwords | mot de passe |
-| Now | Account access | session |
-| Monitor | Identity | passeport |
-| Monitor | Health | santé |
-| Monitor | Phone | téléphone |
-| Monitor | Name and contact details | e-mail |
+| `CONFIRMED_EXPOSURE` | Exposure asserted by the text or selected by the user | Apply relevant actions |
+| `POSSIBLE_EXPOSURE` | Exposure is plausible | Include conditional precautions |
+| `EXPLICITLY_EXCLUDED` | The data is described as unaffected | Skip targeted actions |
+| `UNKNOWN` | Missing context or a generic reminder | Clarify before relying on it |
+| `CONTRADICTORY_INFORMATION` | Incompatible statements | Review both passages |
 
-The plan always begins with checking the source. Confirmed categories follow in rule order. With no selection, the fallback covers source verification, clarifying scope, preserving evidence and suspicious messages. The progress counter measures completed tasks. It does not estimate breach probability. Negation, context, unusual spelling and unsupported categories may cause errors. Consult the affected organization to establish facts.
+Unknown and contradictory items remain unresolved and do not trigger targeted recommendations on their own. Wording, implicit references, detached lists and overlapping negations can mislead the detector. Ask the organization to clarify uncertain scope.
 
-### Data lifecycle
+The highest applicable scenario determines the vigilance level. Possible exposure lowers scenario priority by one step with a floor of Caution. The rule set accounts for combinations such as IBAN plus phone. Each action has a stable ID, rationale, completion check, source and review date. Only relevant time windows appear, from immediate action through 24 hours, seven days, 30 days and ongoing monitoring. These are editorial scheduling aids. [Methodology](docs/RISK_METHODOLOGY.md) · [Official references](docs/RECOMMENDATION_SOURCES.md)
 
-| Data | Handling |
-| --- | --- |
-| Language | The only preference the app persists in localStorage, under afterleak.language. If storage is blocked, the current session still works. |
-| Notice | Processed in React memory. The normal review transition clears the input. Raw text is excluded from reports. Reset or reload to clear the app’s current state. |
-| Nickname and progress | In memory. The title and printout can include the nickname. Text exports omit it by default. |
-| Recipient | Optional, held in the sharing panel. Draft construction rejects multiple recipients and header injection. Use an empty recipient for addresses rejected by the simple validator. |
-| Email | A mailto link opens a draft. The user must check the recipient and send it. No delivery receipt is available. If no handler opens or a long message is truncated, copy the text or download it. |
-| Offline files | Cache Storage holds the app shell and static assets. The cache name includes the worker scope and a build hash. A new worker removes stale caches for its own scope on activation. |
+## Data boundaries
 
-The hosting provider can see ordinary page requests. The production CSP disables script-initiated network connections via connect-src. External links, browser extensions, clipboard history, downloaded files, print services and mail clients have their own privacy behavior. Opening a draft can disclose the plan to the configured client even before sending. A plan reveals the selected categories. Share it deliberately. Reset does not delete copies outside the app.
+Only the language preference is written to localStorage. The service worker caches public assets. A reload clears current answers. The host can see ordinary page and update requests. The notice and matched excerpts stay out of generated reports.
 
-## Local setup
+The optional nickname appears on the page and printout. Text sharing excludes it by default. Opening a mail draft transfers the plan and optional address to the configured mail handler, which may synchronize the draft. Check it before sending. Copy or download the plan if a long draft is truncated. Reset cannot remove exported files, clipboard entries or third-party copies.
 
-Use Node.js 24 and npm. From the repository root run
+[Privacy](PRIVACY.md) · [Data flow](docs/DATA_FLOW.md) · [Threat model](docs/THREAT_MODEL.md) · [Security architecture](docs/SECURITY_ARCHITECTURE.md) · [Report a concern](SECURITY.md)
+
+## Run, test and deploy
+
+Use Node.js 24 and npm from the repository root. No API credentials are needed.
 
 ```sh
 npm ci
 npm test
+npm run coverage
+npm run benchmark
 npm run build
 npm exec vite preview
 ```
 
-Open the localhost URL printed by Vite. Use the production preview for offline tests. The development command is npm run dev. The restrictive CSP can block live reload in development. Refresh manually if needed.
+Use `npm run dev` for editing. For offline checks, open the production preview, wait for the worker to activate, disable connectivity and reload the same URL. Close old tabs to allow a waiting worker to activate. External resources and sending email require connectivity.
 
-### Verification checklist
+With the preview running, use a second terminal and an isolated Python environment for browser tests. Replace the URL if Vite chose another port.
 
-- Run tests and the build. Check the three samples and the manual fallback in both languages.
-- Use fictional markers in the input and recipient. Confirm the notice is absent from every export and the recipient is absent from the PDF.
-- Inspect the network panel while entering and reviewing a notice. No analysis request should appear.
-- Wait for service worker activation, go offline and reload the same URL. Verify analysis, reset and export. External resources and sending email require connectivity.
-- Check keyboard navigation, narrow layouts, the animation pause control and reduced motion. The canvas stops when hidden or out of view.
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/browser_checks.py http://localhost:4173/
+```
 
-### Deployment
+Set `ARTIFACTS` to a writable test directory and optionally `AXE_PATH` to a local axe-core script. See [test strategy](docs/TEST_STRATEGY.md) and [browser checks](scripts/browser_checks.py).
 
-The live deployment uses Vercel. Build with npm run build and serve dist as static files at the origin root over HTTPS. Keep sw.js at the root of that scope. Avoid third-party analytics on the analysis page. After a release, close older tabs and reopen to allow a waiting worker to activate. Forks should update absolute canonical and social URLs in index.html, links in the UI and the README.
+Build with `npm run build` and serve `dist/` over HTTPS at the site root. Keep the generated worker at `/sw.js`. For another host, reproduce the HTTP policies, replace absolute metadata and sitemap URLs, and verify offline updates. The [CI definition](.github/workflows/ci.yml) covers dependency installation, type and link checks, tests, build and dependency audit.
 
-## Sources and contributions
+## Evaluation and release status
 
-Recommendations are editorial summaries informed by [Cybermalveillance.gouv.fr](https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/que-faire-en-cas-de-fuite-de-donnees-personnelles) and [CNIL](https://www.cnil.fr/fr/comment-reagir-face-une-usurpation-didentite). AfterLeak is an independent project. Guidance does not replace professional advice.
+The [initial benchmark](docs/BENCHMARK.md) used 100 development and 208 reserved synthetic notices. The first held-out run scored 98.98% micro-F1 for categories alone and 80.24% for the exact category and status together. These historical figures explain why review is essential. After developers inspect failures, reruns on those records measure regression performance. Synthetic data cannot establish field accuracy or usability.
 
-Use synthetic data in issues, screenshots and tests. For rule changes, include an authoritative reference, French and English copy, a positive example and a counterexample. Rule indexes affect priority and fallback logic. Review plan.ts, the category explorer and tests together before changing their order.
+[Quality assessment](docs/QUALITY_SCORE.md) · [Pilot protocol](docs/USER_VALIDATION.md) · [Technical roadmap](docs/ROADMAP.md) · [Project roadmap](ROADMAP.md)
+
+Created by Mohamed Rami Kethiri. To contribute, use fictional examples only. Include expected labels, English and French wording, a counterexample and authoritative sources for any advice. Read the [contribution guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [change log](CHANGELOG.md).
+
+[Second blind run](docs/BLIND2.md) · [Reproduction and post-correction replays](docs/TEST_STRATEGY.md) · [Limits](docs/KNOWN_LIMITATIONS.md) · [Accessibility](docs/ACCESSIBILITY.md)
+
+On 80 new synthetic notices, category-plus-status F1 reached 88.37% before additional edits. The revised matcher still needs a fresh independent evaluation.

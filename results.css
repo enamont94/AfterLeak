@@ -1,0 +1,337 @@
+.results {
+  overflow-wrap: anywhere;
+  scroll-margin-top: 24px;
+}
+.results .print-only {
+  display: none;
+}
+.results p {
+  text-align: left;
+}
+.results .report-summary > p,
+.results .report-date {
+  text-align: center;
+  text-wrap: balance;
+}
+.results .report-date,
+.results .report-caption {
+  font-size: 14px;
+  color: #b8b8ba;
+}
+.results h1 {
+  margin-top: 12px;
+}
+.results h2 {
+  font-size: clamp(24px, 4vw, 32px);
+  margin: 38px 0 16px;
+}
+.results button,
+.results a {
+  min-height: 44px;
+}
+.results a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.results .report-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 14px;
+  padding: 24px 0;
+  border-block: 1px solid #444;
+}
+.report-stats > div + div {
+  padding-left: 20px;
+  border-left: 1px solid #444;
+}
+.report-stats progress {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 8px;
+  margin-top: 8px;
+}
+.report-value {
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin-top: 5px;
+}
+.results .next-action {
+  border: 1px solid #3e3e42;
+  border-radius: 20px;
+  padding: clamp(18px, 4vw, 32px);
+  background: #161618;
+  margin-top: 28px;
+}
+.results .next-action h2 {
+  margin: 10px 0;
+  letter-spacing: -0.035em;
+}
+.results .next-action a {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.results .exposure dl {
+  margin: 0;
+}
+.results .exposure dl div {
+  display: grid;
+  grid-template-columns: minmax(105px, 26%) 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #343438;
+  break-inside: avoid;
+}
+.results .exposure dt {
+  color: #bbb;
+}
+.results .exposure dd {
+  margin: 0;
+}
+.results .exposure dl + p {
+  padding: 16px 0;
+}
+.results .exposure ul {
+  padding-left: 20px;
+}
+.results .exposure li {
+  padding: 3px 0;
+}
+.results #timeline {
+  scroll-margin-top: 30px;
+}
+.results .stage h3 {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #595959;
+  margin: 36px 0 0;
+}
+.results .task-card {
+  border-bottom: 1px solid #313135;
+  padding: 16px 0 20px;
+}
+.results .task {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-size: 18px;
+}
+.results .task input {
+  margin: 0;
+}
+.results .task-text {
+  padding-left: 34px;
+}
+.results .task-text p {
+  margin: 5px 0;
+  color: #ededed;
+}
+.results .task-text .task-reason,
+.results .task-text small {
+  color: #bcbcc1;
+  font-size: 14px;
+}
+.results .task-text .task-check {
+  margin: 10px 0;
+}
+.results .task-card:has(:checked) .task-text p {
+  color: #b8b8ba;
+}
+.results .report-end {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+@media (max-width: 480px) {
+  .results .exposure dl div {
+    display: block;
+  }
+  .results .exposure dt {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .results .task-text {
+    padding: 0;
+  }
+  .results .report-stats {
+    gap: 8px;
+  }
+  .results .report-stats > div + div {
+    padding-left: 10px;
+  }
+  .results .report-stats small {
+    font-size: 13px;
+  }
+  .results .report-value {
+    font-size: 21px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 17mm 17mm;
+    @bottom-left {
+      content: "AfterLeak";
+      font: 9pt Arial;
+      color: #333;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font: 9pt Arial;
+      color: #333;
+    }
+  }
+  body:has(.results) header {
+    padding: 0 0 5mm;
+    border-bottom: 1pt solid black;
+  }
+  body:has(.results) header strong,
+  body:has(.results) header .glyph {
+    animation: none;
+  }
+  body:has(.results) main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .results {
+    font:
+      11pt/1.35 Arial,
+      sans-serif;
+  }
+  .results .print-only {
+    display: block;
+  }
+  .results .delivery,
+  .results .report-end,
+  .results .next-action a,
+  .results .task input,
+  .results progress {
+    display: none !important;
+  }
+  .results * {
+    color: #121212 !important;
+    text-shadow: none !important;
+    border-color: #aaa !important;
+  }
+  .results h1 {
+    font-size: 30pt;
+    text-align: left;
+    margin: 6mm 0 4mm;
+  }
+  .results h2 {
+    font-size: 19pt;
+    margin: 9mm 0 4mm;
+    break-after: avoid;
+  }
+  .results .report-summary > p,
+  .results .report-date {
+    text-align: left;
+  }
+  .results .report-date {
+    margin-top: 9mm;
+  }
+  .results .report-stats {
+    margin: 7mm 0 4mm;
+    padding: 7mm 0;
+  }
+  .results .report-value {
+    font-size: 23pt;
+  }
+  .results .report-caption,
+  .results small,
+  .results .report-date {
+    font-size: 10pt;
+  }
+  .results .next-action {
+    background: none;
+    border: 0;
+    border-left: 3pt solid currentColor !important;
+    padding: 2mm 0 2mm 6mm;
+    border-radius: 0;
+    margin: 10mm 0 9mm;
+  }
+  .results .next-action h2 {
+    margin: 3mm 0;
+  }
+  .results .print-only li {
+    padding: 1mm 0;
+  }
+  .results .print-only p {
+    font-size: 10pt;
+    margin-top: 7mm;
+  }
+  .results .exposure,
+  .results #timeline {
+    break-before: page;
+  }
+  .results .exposure h2:first-child,
+  .results #timeline h2:first-child {
+    margin-top: 0;
+  }
+  .results .exposure dl div {
+    display: grid;
+    padding: 3mm 0;
+  }
+  .results .exposure li {
+    break-inside: avoid;
+  }
+  .results .stage h3 {
+    break-after: avoid;
+    font-size: 13pt;
+    margin: 5mm 0 0;
+    padding: 2mm 0;
+  }
+  .results .task-card {
+    padding: 4mm 0;
+    break-inside: avoid;
+  }
+  .results .task {
+    display: block;
+    font-size: 12pt;
+    min-height: 0;
+  }
+  .results .task .print-only {
+    display: inline;
+    margin-right: 2mm;
+    font-size: 10pt;
+  }
+  .results .task-text {
+    padding: 0;
+  }
+  .results .task-text p,
+  .results .task-text .task-check {
+    margin: 1.5mm 0;
+  }
+  .results .task-text .task-reason,
+  .results .task-text small {
+    font-size: 9.5pt;
+  }
+  .results a {
+    min-height: 0;
+  }
+}
+@media print {
+  /* Protect the notice and evidence when a user invokes browser print early. */
+  body:not(:has(.results)) main {
+    display: none !important;
+  }
+  body:not(:has(.results)) header::after {
+    content: "Créez un plan avant d’imprimer.";
+  }
+  html:lang(en) body:not(:has(.results)) header::after {
+    content: "Create a plan before printing.";
+  }
+}
