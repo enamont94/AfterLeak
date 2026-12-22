@@ -275,3 +275,17 @@ test("everyday wording with a stray negation never clears exposed data", () => {
   ])
     assert.deepEqual(statuses(text), { [id]: "EXPLICITLY_EXCLUDED" }, text);
 });
+test("hostile spacing and repeated phrases stay fast", () => {
+  for (const unit of [
+    " ",
+    "\u00a0",
+    "no evidence that ",
+    "sauf votre ",
+    "a",
+    ", ",
+  ]) {
+    const start = performance.now();
+    analyze("email " + unit.repeat(30000).slice(0, 29000) + " email");
+    assert.ok(performance.now() - start < 1000, JSON.stringify(unit));
+  }
+});

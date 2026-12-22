@@ -1,4 +1,4 @@
-// Versioned remediation knowledge. Sources and scope: docs/RECOMMENDATION_SOURCES.md.
+// Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
 export const policyVersion = "3.1.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
@@ -906,6 +906,9 @@ export function recommend(
   situation: Situation,
 ): Action[] {
   const lang = en ? 1 : 0;
+  // French punctuation must not wrap to the next line.
+  const say = (pair: Pair) =>
+    pair[lang].replace(/« /g, "«\u00a0").replace(/ (?=[»:;?!])/g, "\u00a0");
   const facts: Facts = {
     ...situation,
     pending,
@@ -923,19 +926,19 @@ export function recommend(
     .filter((entry) => here(entry.jurisdiction) && entry.applies(facts))
     .sort((a, b) => a.when - b.when || first(a.id) - first(b.id))
     .map((entry) => {
-      const steps = entry.steps(facts).map((s) => s[lang]);
+      const steps = entry.steps(facts).map(say);
       const [source, checkedOn] = sources[entry.source];
       return {
         id: entry.id,
         when: entry.when,
         priority: horizons[entry.when][lang],
         category: entry.group[lang],
-        title: entry.title[lang],
+        title: say(entry.title),
         steps,
         action: steps.join(" "),
-        reason: entry.why[lang],
-        verify: entry.verify[lang],
-        limits: entry.limits[lang],
+        reason: say(entry.why),
+        verify: say(entry.verify),
+        limits: say(entry.limits),
         jurisdiction: places[entry.jurisdiction][lang],
         source,
         checkedOn,
