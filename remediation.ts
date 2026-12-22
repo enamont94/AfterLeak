@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Sources and scope: docs/RECOMMENDATION_SOURCES.md.
-export const policyVersion = "3.0.0";
+export const policyVersion = "3.1.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -65,13 +65,28 @@ export const sources = {
     "2026-12-21",
   ],
   help: ["https://17cyber.gouv.fr/", "2026-12-22"],
+  scam: [
+    "https://www.cnil.fr/fr/spam-phishing-arnaques-signaler-pour-agir",
+    "2026-12-22",
+  ],
+  freeze: [
+    "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
+    "2026-12-22",
+  ],
 } as const;
 export type Situation = {
   fraud: boolean;
   reuse: boolean;
   secured: boolean;
+  /** Clicked, replied or handed over data. */
+  phished: boolean;
+  country: Country;
   cardComplete: boolean;
+  /** The case started from a message; suspect when scam signs were found. */
+  notice: boolean;
+  suspect: boolean;
 };
+export type Country = "FR" | "EU" | "US" | "XX";
 type Facts = Situation & {
   has: (keys: string) => boolean;
   empty: boolean;
@@ -81,8 +96,8 @@ type Entry = {
   id: string;
   when: number;
   source: keyof typeof sources;
-  /** FR: the procedure exists only in France. ANY: general practice. */
-  jurisdiction: "FR" | "EU" | "ANY";
+  /** Where the procedure exists. ANY: general practice. */
+  jurisdiction: "FR" | "EU" | "US" | "ANY";
   group: Pair;
   applies: (f: Facts) => boolean;
   title: Pair;
@@ -109,7 +124,7 @@ export const catalogue: readonly Entry[] = [
     id: "respond",
     when: 0,
     source: "help",
-    jurisdiction: "FR",
+    jurisdiction: "ANY",
     group: incident,
     applies: (f) => f.fraud,
     title: [
@@ -145,41 +160,53 @@ export const catalogue: readonly Entry[] = [
     letter: "bank",
   },
   {
-    id: "scope",
+    id: "phished",
     when: 0,
-    source: "breach",
+    source: "scam",
     jurisdiction: "ANY",
     group: incident,
-    applies: () => true,
-    title: ["Vérifier l’alerte à la source", "Check the alert at its source"],
+    applies: (f) => f.phished,
+    title: [
+      "Bloquer ce que vous avez transmis",
+      "Lock down what you handed over",
+    ],
     steps: () => [
       [
-        "N’utilisez aucun lien ni numéro contenu dans le message.",
-        "Do not use any link or phone number from the message.",
+        "Carte ou compte bancaire : appelez votre banque maintenant, au numéro inscrit sur votre carte. Si vous avez donné le numéro de carte, demandez l’opposition.",
+        "Card or bank account: call your bank now, using the number on your card. If you gave the card number, ask to block the card.",
       ],
       [
-        "Tapez vous-même l’adresse du site officiel et cherchez l’annonce de l’incident.",
-        "Type the official website address yourself and look for the incident notice.",
+        "Mot de passe : changez-le partout où il sert, puis déconnectez les autres appareils.",
+        "Password: change it everywhere you use it, then sign out other devices.",
+      ],
+      [
+        "Fichier ouvert ou logiciel installé : coupez Internet sur l’appareil et lancez une analyse antivirus.",
+        "File opened or software installed: disconnect the device from the internet and run an antivirus scan.",
+      ],
+      [
+        "Gardez le message comme preuve. En France, signalez un e-mail à Signal Spam et un SMS au 33700.",
+        "Keep the message as evidence and report it. In the US, use reportfraud.ftc.gov.",
       ],
     ],
     why: [
-      "Une fausse alerte peut servir à voler vos accès.",
-      "A fake alert can be used to steal your credentials.",
+      "Les fraudeurs utilisent souvent ces informations dans l’heure.",
+      "Scammers often use these details within the hour.",
     ],
     verify: [
-      "Annonce retrouvée, ou question envoyée à l’organisme.",
-      "Notice found, or question sent to the organization.",
+      "Banque prévenue et accès changés.",
+      "Bank informed and credentials changed.",
     ],
     limits: [
-      "Une absence d’annonce publique ne prouve pas que l’alerte est fausse.",
-      "The absence of a public notice does not prove the alert is fake.",
+      "Un code de validation déjà transmis peut avoir servi. Demandez à la banque de vérifier.",
+      "A confirmation code you shared may already have been used. Ask the bank to check.",
     ],
+    letter: "bank",
   },
   {
     id: "card",
     when: 0,
     source: "card",
-    jurisdiction: "FR",
+    jurisdiction: "ANY",
     group: bank,
     applies: (f) => f.has("card cvv"),
     title: ["Sécuriser votre carte", "Secure your card"],
@@ -317,7 +344,7 @@ export const catalogue: readonly Entry[] = [
     source: "iban",
     jurisdiction: "ANY",
     group: bank,
-    applies: (f) => f.has(account),
+    applies: (f) => f.has("iban bank"),
     title: ["Vérifier vos opérations bancaires", "Review your bank activity"],
     steps: () => [
       [
@@ -340,10 +367,41 @@ export const catalogue: readonly Entry[] = [
     ],
   },
   {
+    id: "scope",
+    when: 0,
+    source: "breach",
+    jurisdiction: "ANY",
+    group: incident,
+    applies: (f) => f.notice || f.suspect,
+    title: ["Vérifier l’alerte à la source", "Check the alert at its source"],
+    steps: () => [
+      [
+        "N’utilisez aucun lien ni numéro contenu dans le message.",
+        "Do not use any link or phone number from the message.",
+      ],
+      [
+        "Tapez vous-même l’adresse du site officiel et cherchez l’annonce de l’incident.",
+        "Type the official website address yourself and look for the incident notice.",
+      ],
+    ],
+    why: [
+      "Une fausse alerte peut servir à voler vos accès.",
+      "A fake alert can be used to steal your credentials.",
+    ],
+    verify: [
+      "Annonce retrouvée, ou question envoyée à l’organisme.",
+      "Notice found, or question sent to the organization.",
+    ],
+    limits: [
+      "Une absence d’annonce publique ne prouve pas que l’alerte est fausse.",
+      "The absence of a public notice does not prove the alert is fake.",
+    ],
+  },
+  {
     id: "clarify",
     when: 1,
     source: "breach",
-    jurisdiction: "EU",
+    jurisdiction: "ANY",
     group: incident,
     applies: (f) => f.pending || f.empty,
     title: ["Lever les incertitudes", "Resolve the uncertainty"],
@@ -366,8 +424,8 @@ export const catalogue: readonly Entry[] = [
       "Reply received or request dated.",
     ],
     limits: [
-      "Au titre du RGPD, l’organisme dispose en principe d’un mois pour répondre.",
-      "Under the GDPR, the organization generally has one month to reply.",
+      "Dans l’Union européenne, l’organisme a en principe un mois pour répondre, ou trois si la demande est complexe.",
+      "In the European Union, the organization generally has one month to reply, or three for complex requests.",
     ],
     letter: "access",
   },
@@ -441,7 +499,7 @@ export const catalogue: readonly Entry[] = [
     id: "bank-list",
     when: 1,
     source: "breach",
-    jurisdiction: "FR",
+    jurisdiction: "EU",
     group: bank,
     applies: (f) => f.has("iban bank"),
     title: [
@@ -475,7 +533,7 @@ export const catalogue: readonly Entry[] = [
     id: "identity",
     when: 1,
     source: "identity",
-    jurisdiction: "FR",
+    jurisdiction: "ANY",
     group: identity,
     applies: (f) =>
       f.has(`${papers} payslip`) || (f.has("address") && f.has("birthdate")),
@@ -507,12 +565,42 @@ export const catalogue: readonly Entry[] = [
     ],
   },
   {
+    id: "freeze",
+    when: 1,
+    source: "freeze",
+    jurisdiction: "US",
+    group: identity,
+    applies: (f) =>
+      f.has("ssn tax licence passport idcard identity") ||
+      (f.has("birthdate") && f.has("address")),
+    title: ["Geler votre dossier de crédit", "Freeze your credit"],
+    steps: () => [
+      [
+        "Demandez un gel gratuit à Equifax, Experian et TransUnion.",
+        "Request a free freeze from Equifax, Experian and TransUnion.",
+      ],
+      [
+        "Relisez vos rapports de crédit et signalez tout usage inconnu sur IdentityTheft.gov.",
+        "Review your credit reports and report any misuse at IdentityTheft.gov.",
+      ],
+    ],
+    why: [
+      "Un gel complique l’ouverture d’un crédit à votre nom.",
+      "A freeze makes it harder to open credit in your name.",
+    ],
+    verify: ["Trois gels confirmés.", "Three freezes confirmed."],
+    limits: [
+      "Il faudra lever le gel avant de demander un crédit.",
+      "You must lift the freeze before applying for credit.",
+    ],
+  },
+  {
     id: "extortion",
     when: 1,
     source: "help",
-    jurisdiction: "FR",
+    jurisdiction: "ANY",
     group: privacy,
-    applies: (f) => f.has("health messages prescription"),
+    applies: (f) => f.has("health messages prescription intimate"),
     title: ["Ne pas céder à un chantage", "Do not give in to extortion"],
     steps: () => [
       [
@@ -659,7 +747,7 @@ export const catalogue: readonly Entry[] = [
     id: "statement",
     when: 3,
     source: "debit",
-    jurisdiction: "EU",
+    jurisdiction: "ANY",
     group: bank,
     applies: (f) => f.has(`${account} card cvv expiry`),
     title: ["Contrôler le relevé suivant", "Check your next statement"],
@@ -679,8 +767,8 @@ export const catalogue: readonly Entry[] = [
     ],
     verify: ["Relevé vérifié.", "Statement reviewed."],
     limits: [
-      "En France, une opération non autorisée se signale au plus tard 13 mois après le débit. N’attendez pas.",
-      "In France, unauthorized transactions must be reported within 13 months of the debit. Do not wait.",
+      "En France, vous avez 13 mois pour contester, mais souvent 70 jours si le paiement part hors de l’Espace économique européen. N’attendez pas.",
+      "Deadlines vary. In France: 13 months, but often 70 days for payments outside the European Economic Area. Do not wait.",
     ],
     letter: "bank",
   },
@@ -808,6 +896,7 @@ export const catalogue: readonly Entry[] = [
 const places: Record<Entry["jurisdiction"], Pair> = {
   FR: ["France", "France"],
   EU: ["Union européenne", "European Union"],
+  US: ["États-Unis", "United States"],
   ANY: ["Général", "General"],
 };
 export function recommend(
@@ -823,8 +912,16 @@ export function recommend(
     empty: exposed.size === 0,
     has: (keys) => keys.split(" ").some((k) => exposed.has(k)),
   };
+  const here = (where: Entry["jurisdiction"]) =>
+    where === "ANY" ||
+    where === situation.country ||
+    (where === "EU" && situation.country === "FR");
+  // A message that looks like a scam must be checked before anything it claims.
+  const first = (id: string) =>
+    situation.suspect && id === "scope" ? 0 : id === "phished" ? -1 : 1;
   return catalogue
-    .filter((entry) => entry.applies(facts))
+    .filter((entry) => here(entry.jurisdiction) && entry.applies(facts))
+    .sort((a, b) => a.when - b.when || first(a.id) - first(b.id))
     .map((entry) => {
       const steps = entry.steps(facts).map((s) => s[lang]);
       const [source, checkedOn] = sources[entry.source];

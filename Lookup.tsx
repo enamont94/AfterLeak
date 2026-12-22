@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Finding } from "./engine";
 import { breaches, passwords, type Breach, type Failure } from "./providers";
 import { breachFindings, mapClasses, searchBreaches } from "./providers/hibp";
@@ -52,6 +52,9 @@ export function Lookup({
     setState("");
     setAsked(query.trim());
   }
+  const title = useRef<HTMLHeadingElement>(null);
+  // The list disappears with the choice: keep keyboard users in place.
+  useEffect(() => title.current?.focus(), [picked]);
   const mapped = picked && mapClasses(picked);
   return (
     <div id="lookup">
@@ -140,6 +143,16 @@ export function Lookup({
         {state === "loading" && (
           <p>{t("Téléchargement de la liste…", "Downloading the list…")}</p>
         )}
+        {!state && !picked && found.length > 0 && (
+          <p>
+            {found.length === 1
+              ? t("1 fuite trouvée.", "1 breach found.")
+              : t(
+                  found.length + " fuites trouvées.",
+                  found.length + " breaches found.",
+                )}
+          </p>
+        )}
         {state && state !== "loading" && (
           <p className="problem">
             {failures[state][en ? 1 : 0]}{" "}
@@ -175,7 +188,7 @@ export function Lookup({
       )}
       {picked && mapped && (
         <article className="breach">
-          <h4 tabIndex={-1}>
+          <h4 tabIndex={-1} ref={title}>
             {picked.title} · {picked.date}
           </h4>
           {(picked.fabricated || picked.spamList || !picked.verified) && (

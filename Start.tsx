@@ -29,7 +29,10 @@ export function Start({
   edit: (v: string) => void;
   mail: Mail | undefined;
   setMail: (m: Mail | undefined) => void;
-  review: (findings: Finding[], origin: string) => void;
+  review: (
+    findings: Finding[],
+    from: { origin?: string; notice?: boolean; suspect?: boolean },
+  ) => void;
   protect: (ids: string[]) => void;
 }) {
   const t = translate(en);
@@ -76,10 +79,12 @@ export function Start({
       {door === "notice" && (
         <Intake
           {...{ en, input, edit, mail, setMail }}
-          review={(f) => review(f, "")}
+          review={(f, suspect) => review(f, { notice: true, suspect })}
         />
       )}
-      {door === "search" && <Lookup en={en} review={review} />}
+      {door === "search" && (
+        <Lookup en={en} review={(f, origin) => review(f, { origin })} />
+      )}
       {door === "protect" && (
         <div id="protect">
           <p>
@@ -107,7 +112,7 @@ export function Start({
             ))}
           </div>
           <div className="row actions">
-            <button onClick={() => review([], "")}>
+            <button onClick={() => review([], {})}>
               {t("Voir toutes les catégories", "See all categories")}
             </button>
             <button className="primary" onClick={() => protect(picked)}>

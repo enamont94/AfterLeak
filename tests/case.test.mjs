@@ -58,7 +58,13 @@ test("imported cases are rebuilt from known fields only", () => {
     __proto__: { polluted: true },
   });
   assert.deepEqual(c.choices, { iban: "CONFIRMED_EXPOSURE" });
-  assert.deepEqual(c.context, { fraud: false, reuse: true, secured: false });
+  assert.deepEqual(c.context, {
+    fraud: false,
+    reuse: true,
+    secured: false,
+    phished: false,
+    country: "FR",
+  });
   assert.deepEqual(c.done, ["bank"]);
   assert.equal(c.notes.length, 4000);
   assert.equal(c.history.length, 1);

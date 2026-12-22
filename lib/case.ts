@@ -1,5 +1,5 @@
 import { taxonomy, type Status } from "../engine.ts";
-import type { Context } from "../risk.ts";
+import type { Context, Country } from "../risk.ts";
 import { catalogue } from "../remediation.ts";
 export type Selections = Record<string, Status>;
 export type Entry = { at: string; what: string };
@@ -8,6 +8,10 @@ export type Case = {
   v: 1;
   created: string;
   origin: string;
+  /** True when the case started from a message. */
+  notice: boolean;
+  /** True when that message showed signs of a scam. */
+  suspect: boolean;
   choices: Selections;
   context: Context;
   done: string[];
@@ -20,13 +24,18 @@ export const emptyContext: Context = {
   fraud: false,
   reuse: false,
   secured: false,
+  phished: false,
+  country: "FR",
 };
-export const newCase = (): Case => ({
+export const countries: Country[] = ["FR", "EU", "US", "XX"];
+export const newCase = (country: Country = "FR"): Case => ({
   v: 1,
   created: new Date().toISOString(),
   origin: "",
+  notice: false,
+  suspect: false,
   choices: {},
-  context: emptyContext,
+  context: { ...emptyContext, country },
   done: [],
   notes: "",
   history: [],
@@ -55,6 +64,8 @@ export function restore(raw: unknown): Case {
     v: 1,
     created: date(x.created),
     origin: text(x.origin, 120),
+    notice: x.notice === true,
+    suspect: x.suspect === true,
     choices: Object.fromEntries(
       Object.entries((x.choices ?? {}) as Record<string, unknown>).filter(
         ([id, s]) => ids.has(id) && statuses.includes(s as Status),
@@ -64,6 +75,10 @@ export function restore(raw: unknown): Case {
       fraud: context.fraud === true,
       reuse: context.reuse === true,
       secured: context.secured === true,
+      phished: context.phished === true,
+      country: countries.includes(context.country as Country)
+        ? (context.country as Country)
+        : "FR",
     },
     done: Array.isArray(x.done)
       ? [...new Set(x.done)].filter((id): id is string => actions.has(id))

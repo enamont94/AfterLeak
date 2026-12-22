@@ -85,6 +85,8 @@ async function readPdf(data: Uint8Array) {
       text += "\n";
       if (text.length > maxText) break;
     }
+    // Longer than the limit, so that the caller reports the cut.
+    if (doc.numPages > maxPages) text = text.padEnd(maxText + 1);
     return text;
   } catch (e) {
     throw new FileProblem(

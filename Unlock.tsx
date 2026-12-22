@@ -58,6 +58,7 @@ export function Unlock({
                     "This file is not an AfterLeak case.",
                   ),
             );
+          } finally {
             setBusy(false);
           }
           field.value = "";

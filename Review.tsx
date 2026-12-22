@@ -156,8 +156,8 @@ export function Review({
         ) && (
           <p role="status" className="clarify">
             {t(
-              "Les mentions à préciser ou contradictoires ne déclenchent pas de mesures ciblées. Si une exposition vous paraît plausible, choisissez « Exposition possible » et demandez confirmation à l’organisme.",
-              "Unknown or contradictory items do not trigger specific actions. If exposure seems plausible, select Possible exposure and check with the organization.",
+              "Les mentions contradictoires sont traitées comme des expositions possibles. Les mentions à préciser ne déclenchent pas de mesure ciblée : le plan vous propose d’interroger l’organisme.",
+              "Contradictory items are treated as possible exposure. Unknown items trigger no specific action: the plan suggests asking the organization.",
             )}
           </p>
         )}
@@ -175,6 +175,13 @@ export function Review({
               t(
                 "Je constate une opération ou une activité suspecte.",
                 "I noticed a suspicious transaction or activity.",
+              ),
+            ],
+            [
+              "phished",
+              t(
+                "J’ai cliqué, répondu ou donné des informations à un message suspect.",
+                "I clicked, replied or gave details to a suspicious message.",
               ),
             ],
             [
@@ -228,7 +235,7 @@ export function Review({
         <div className="row actions">
           <button onClick={back}>{t("Retour", "Back")}</button>
           <button className="primary" onClick={next}>
-            {count || context.fraud
+            {count || context.fraud || context.phished
               ? t("Créer mon plan", "Create my plan")
               : t("Voir le plan général", "See general plan")}{" "}
             →

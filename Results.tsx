@@ -1,8 +1,8 @@
 import { taxonomy } from "./engine";
-import { assess, type Context } from "./risk";
+import { assess, type Context, type Country } from "./risk";
 import { Delivery } from "./Delivery";
 import { CaseFile } from "./CaseFile";
-import { Letters } from "./Letters";
+import { Letters, type Drafts } from "./Letters";
 import { advisories } from "./providers";
 import type { Case } from "./lib/case";
 import { translate } from "./ui";
@@ -14,7 +14,13 @@ type Props = {
   confirmed: string[];
   possible: string[];
   excluded: string[];
-  uncertain: string[];
+  conflicting: string[];
+  unknown: string[];
+  drafts: Drafts;
+  setDrafts: (d: Drafts) => void;
+  ours: boolean;
+  onSaved: () => void;
+  onDeleted: () => void;
   context: Context;
   file: Case;
   setFile: (c: Case) => void;
@@ -28,7 +34,13 @@ export function Results({
   confirmed,
   possible,
   excluded,
-  uncertain,
+  conflicting,
+  unknown,
+  drafts,
+  setDrafts,
+  ours,
+  onSaved,
+  onDeleted,
   context,
   file,
   setFile,
@@ -37,7 +49,18 @@ export function Results({
 }: Props) {
   const t = translate(en);
   const { done, origin } = file;
-  const { level, risks, actions } = assess(en, confirmed, possible, context);
+  const { level, risks, actions } = assess(
+    en,
+    confirmed,
+    // Contradictory claims are handled as a possible exposure.
+    [...possible, ...conflicting],
+    context,
+    {
+      unresolved: unknown.length > 0,
+      notice: file.notice,
+      suspect: file.suspect,
+    },
+  );
   const stages = [...new Set(actions.map((x) => x.priority))];
   const complete = actions.filter((x) => done.includes(x.id)).length;
   const todo = actions.filter((x) => !done.includes(x.id));
@@ -49,7 +72,10 @@ export function Results({
     { label: t("Déclarées", "Reported"), ids: confirmed },
     { label: t("Possibles", "Possible"), ids: possible },
     { label: t("Écartées", "Excluded"), ids: excluded },
-    { label: t("À clarifier", "Unresolved"), ids: uncertain },
+    {
+      label: t("À clarifier", "Unresolved"),
+      ids: [...conflicting, ...unknown],
+    },
   ];
   const names = (ids: string[]) =>
     taxonomy
@@ -74,6 +100,14 @@ export function Results({
             "This plan follows your answers. It does not confirm the breach or estimate its probability.",
           )}
         </p>
+        {file.suspect && (
+          <p className="problem" role="note">
+            {t(
+              "Le message d’origine présente des signes d’arnaque. Ne le suivez pas avant d’avoir vérifié auprès de l’organisme.",
+              "The original message shows signs of a scam. Do not follow it until you have checked with the organization.",
+            )}
+          </p>
+        )}
         <div className="next-action" aria-live="polite">
           {todo.length ? (
             <>
@@ -113,6 +147,34 @@ export function Results({
             />
           </div>
         </div>
+        <label className="scope country">
+          {t("Pays où vous vivez", "Country you live in")}
+          <select
+            id="country"
+            value={context.country}
+            onChange={(e) =>
+              setFile({
+                ...file,
+                context: { ...context, country: e.target.value as Country },
+              })
+            }
+          >
+            <option value="FR">France</option>
+            <option value="EU">
+              {t("Autre pays de l’Union européenne", "Another EU country")}
+            </option>
+            <option value="US">{t("États-Unis", "United States")}</option>
+            <option value="XX">{t("Autre pays", "Elsewhere")}</option>
+          </select>
+        </label>
+        {context.country !== "FR" && context.country !== "US" && (
+          <p className="report-caption">
+            {t(
+              "AfterLeak connaît surtout les démarches françaises. Cherchez aussi le site officiel d’aide aux victimes de votre pays.",
+              "AfterLeak mostly covers French procedures. Also look for your country’s official victim support site.",
+            )}
+          </p>
+        )}
         <p className="report-caption">
           {t(
             "Cocher une action suit vos démarches. Cela ne garantit pas que le risque a baissé.",
@@ -160,6 +222,14 @@ export function Results({
                           <li key={s}>{s}</li>
                         ))}
                       </ul>
+                      {x.id === "clarify" &&
+                        [...possible, ...conflicting, ...unknown].length >
+                          0 && (
+                          <p>
+                            {t("À faire préciser : ", "Ask about: ")}
+                            {names([...possible, ...conflicting, ...unknown])}
+                          </p>
+                        )}
                       {x.letter && (
                         <a href="#letters" className="screen-only">
                           {t(
@@ -269,12 +339,12 @@ export function Results({
           {t("Modifier mes réponses", "Edit answers")}
         </button>
       </div>
-      <Letters en={en} />
-      <CaseFile en={en} file={file} setFile={setFile} />
+      <Letters en={en} edited={drafts} edit={setDrafts} />
+      <CaseFile {...{ en, file, setFile, ours, onSaved, onDeleted }} />
       <div className="contacts">
         <h2>{t("Besoin d’aide ?", "Need help?")}</h2>
         <ul>
-          {advisories.list().map((a) => (
+          {advisories.list(context.country).map((a) => (
             <li key={a.id}>
               <a href={a.url} target="_blank" rel="noreferrer">
                 {a.name}

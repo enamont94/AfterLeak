@@ -47,7 +47,8 @@ export type Advisory = {
   purpose: readonly [fr: string, en: string];
 };
 export interface AdvisoryProvider extends ProviderInfo {
-  list(): Advisory[];
+  /** Contacts for a country code: FR, US, or anything else. */
+  list(country: string): Advisory[];
 }
 export interface RemediationKnowledgeProvider extends ProviderInfo {
   version: string;

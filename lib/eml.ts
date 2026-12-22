@@ -10,6 +10,10 @@ export type Mail = {
   /** Link targets found in the HTML part, with their visible text. */
   links: { href: string; label: string }[];
   attachments: string[];
+  /** Text of the HTML part when it differs from the plain part. */
+  hidden: string;
+  /** Sender checks that failed, as recorded by the receiving server. */
+  failed: string[];
 };
 type Part = { headers: Map<string, string>; body: string };
 const maxDepth = 6;
@@ -104,7 +108,8 @@ const unescape = (s: string) =>
  * The output is rendered by React as text, never as markup. */
 export function htmlToText(html: string) {
   const links: Mail["links"] = [];
-  const lower = html.toLowerCase();
+  // Folding case must not change the length: "İ".toLowerCase() has two units.
+  const lower = html.replace(/[A-Z]/g, (c) => c.toLowerCase());
   let out = "",
     at = 0,
     link: { href: string; from: number } | undefined;
@@ -223,7 +228,18 @@ export function parseEml(data: ArrayBuffer | Uint8Array): Mail {
   const from = header("from");
   const address = (s: string) =>
     (/<([^<>]*)>\s*$/.exec(s)?.[1] ?? s).trim().toLowerCase();
+  const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  const checks = (
+    root.headers.get("authentication-results") ?? ""
+  ).toLowerCase();
   return {
+    failed: ["spf", "dkim", "dmarc"].filter((x) =>
+      new RegExp("\\b" + x + "=(?:fail|softfail|permerror)\\b").test(checks),
+    ),
+    hidden:
+      plain.trim() && rich.text && !squash(plain).includes(squash(rich.text))
+        ? rich.text
+        : "",
     from: address(from),
     fromName: from
       .replace(/<[^<>]*>\s*$/, "")

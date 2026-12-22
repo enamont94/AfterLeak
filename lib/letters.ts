@@ -16,21 +16,22 @@ const letters: Record<LetterId, { source: string; fr: Texts; en: Texts }> = {
       title: "Demander quelles données sont touchées",
       when: "L’avis est vague, ou certaines données restent à préciser.",
       subject:
-        "Violation de données — demande d’information et d’accès (articles 15 et 34 du RGPD)",
+        "Violation de données — demande d’accès et d’information (article 15 du RGPD)",
       body: `À l’attention du délégué à la protection des données de [ORGANISME]
 
 Madame, Monsieur,
 
 J’ai été informé(e) le [DATE] d’une violation de données concernant votre organisme. Mon compte ou dossier porte la référence [RÉFÉRENCE CLIENT].
 
-En application des articles 15 et 34 du règlement (UE) 2016/679, je vous remercie de m’indiquer :
+En application de l’article 15 du règlement (UE) 2016/679 (RGPD), je vous demande une copie des données personnelles que vous détenez à mon sujet et la liste de leurs destinataires.
+
+En lien avec cette violation, je vous remercie aussi de m’indiquer :
 - si mes données personnelles ont été touchées et lesquelles précisément ;
 - la date de l’incident et sa nature (consultation, copie, publication) ;
 - la forme des mots de passe éventuellement concernés (en clair, chiffrés, hachés) ;
-- les mesures prises et celles que vous me recommandez ;
-- une copie des données que vous détenez à mon sujet.
+- les mesures prises et celles que vous me recommandez.
 
-Je vous rappelle qu’une réponse est due dans un délai d’un mois à compter de la réception de cette demande.
+Je vous remercie de me répondre dans les meilleurs délais et au plus tard un mois après réception (article 12.3 du RGPD).
 
 Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
 
@@ -41,21 +42,22 @@ Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
       title: "Ask which data was affected",
       when: "The notice is vague or some data remains unclear.",
       subject:
-        "Personal data breach — information and access request (GDPR Articles 15 and 34)",
+        "Personal data breach — access and information request (GDPR Article 15)",
       body: `To the Data Protection Officer of [ORGANIZATION]
 
 Dear Sir or Madam,
 
 On [DATE] I learned of a personal data breach at your organization. My account or file reference is [CUSTOMER REFERENCE].
 
-Under Articles 15 and 34 of Regulation (EU) 2016/679, please tell me:
+Under Article 15 of Regulation (EU) 2016/679 (GDPR), please send me a copy of the personal data you hold about me and the list of its recipients.
+
+Regarding this breach, please also tell me:
 - whether my personal data was affected, and exactly which data;
 - the date and nature of the incident (viewed, copied, published);
 - how any affected passwords were stored (plain text, encrypted, hashed);
-- the measures you have taken and those you recommend to me;
-- and provide a copy of the personal data you hold about me.
+- the measures you have taken and those you recommend to me.
 
-A reply is due within one month of receiving this request.
+Please reply without undue delay and within one month of receipt (Article 12(3) GDPR).
 
 Yours faithfully,
 
@@ -79,11 +81,11 @@ En application de l’article 17 du règlement (UE) 2016/679, je vous demande d�
 
 [SI PUBLICATION : elles sont accessibles à l’adresse suivante : ADRESSE DE LA PAGE]
 
-Motif : [EXEMPLE : je ne suis plus client ; ces données ont été publiées sans mon accord].
+Motif (article 17.1) : [EXEMPLE : je ne suis plus client et ces données ne sont plus nécessaires ; elles sont publiées de façon illicite].
 
-Merci de me confirmer l’effacement et d’en informer les destinataires auxquels vous les avez transmises. Si vous estimez devoir en conserver une partie, précisez lesquelles et pour quelle obligation.
+Merci de me confirmer l’effacement et d’en informer les destinataires auxquels vous les avez transmises (article 19). Si vous estimez devoir en conserver une partie, précisez lesquelles et pour quelle obligation.
 
-Une réponse est due dans un délai d’un mois.
+Je vous remercie de me répondre au plus tard un mois après réception (article 12.3).
 
 Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
 
@@ -102,9 +104,9 @@ Under Article 17 of Regulation (EU) 2016/679, please erase the following persona
 
 [IF PUBLISHED: it can be found at PAGE ADDRESS]
 
-Reason: [EXAMPLE: I am no longer a customer; this data was published without my consent].
+Reason (Article 17(1)): [EXAMPLE: I am no longer a customer and this data is no longer needed; it was published unlawfully].
 
-Please confirm the erasure and inform any recipients to whom you disclosed it. If you believe you must keep some of it, specify which data and under what obligation.
+Please confirm the erasure and inform any recipients to whom you disclosed it (Article 19). If you believe you must keep some of it, specify which data and under what obligation.
 
 A reply is due within one month.
 
@@ -130,7 +132,7 @@ Je constate sur mon compte [QUATRE DERNIERS CARACTÈRES SEULEMENT] l’opératio
 - montant : [MONTANT]
 - bénéficiaire ou créancier : [NOM AFFICHÉ]
 
-Conformément aux articles L. 133-18 et L. 133-24 du code monétaire et financier, je vous demande de me rembourser cette opération et de bloquer tout nouveau prélèvement de ce créancier.
+Conformément aux articles L. 133-18 et L. 133-24 du code monétaire et financier, je vous demande de me rembourser cette opération immédiatement, au plus tard à la fin du premier jour ouvrable suivant ce signalement, et de bloquer tout nouveau prélèvement de ce créancier.
 
 Mes coordonnées ont été concernées par une violation de données annoncée le [DATE] par [ORGANISME]. Je joins une copie de cet avis.
 
@@ -168,7 +170,7 @@ Yours faithfully,
     source: "https://www.cnil.fr/fr/plaintes",
     fr: {
       title: "Préparer une plainte à la CNIL",
-      when: "L’organisme n’a pas répondu après un mois, ou sa réponse est insuffisante.",
+      when: "L’organisme n’a pas répondu à votre demande après un mois, ou il protège mal vos données. Dans ce second cas, inutile d’attendre.",
       subject: "Éléments pour une plainte en ligne auprès de la CNIL",
       body: `Organisme concerné : [ORGANISME]
 Date à laquelle j’ai appris la violation : [DATE]
@@ -185,7 +187,7 @@ La plainte se dépose sur le site cnil.fr. Une plainte pénale (police, gendarme
     },
     en: {
       title: "Prepare a complaint to the regulator",
-      when: "The organization has not replied after one month, or its reply is inadequate.",
+      when: "The organization has not replied to your request after one month, or it protects data poorly. In the second case, there is no need to wait.",
       subject: "Notes for a data protection complaint",
       body: `Organization: [ORGANIZATION]
 Date I learned of the breach: [DATE]

@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { allLetters, type LetterId } from "./lib/letters";
 import { download, translate } from "./ui";
-export function Letters({ en }: { en: boolean }) {
+export type Drafts = Record<string, string>;
+export function Letters({
+  en,
+  edited,
+  edit,
+}: {
+  en: boolean;
+  edited: Drafts;
+  edit: (d: Drafts) => void;
+}) {
   const t = translate(en);
   const letters = allLetters(en);
   const [id, pick] = useState<LetterId | "">("");
-  const [edited, edit] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
   const letter = letters.find((l) => l.id === id);
   const key = id + (en ? "-en" : "-fr");
@@ -16,8 +24,8 @@ export function Letters({ en }: { en: boolean }) {
       <h2>{t("Modèles de courriers", "Letter templates")}</h2>
       <p>
         {t(
-          "Complétez les crochets, puis envoyez vous-même. AfterLeak n’envoie rien.",
-          "Fill in the brackets, then send it yourself. AfterLeak sends nothing.",
+          "Complétez les crochets, puis envoyez vous-même. AfterLeak n’envoie rien. Les courriers ne sont pas gardés avec le dossier : copiez-les ou téléchargez-les.",
+          "Fill in the brackets, then send it yourself. AfterLeak sends nothing. Letters are not kept with the case: copy or download them.",
         )}
       </p>
       <label className="scope">

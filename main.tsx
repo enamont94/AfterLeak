@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand } from "./Brand";
 import { hasSavedCase } from "./CaseFile";
+import type { Drafts } from "./Letters";
 import { Current, How, Questions } from "./Landing";
 import { Results } from "./Results";
 import { Review } from "./Review";
@@ -17,7 +18,7 @@ import {
 } from "./lib/case";
 import type { Mail } from "./lib/eml";
 import { displayName } from "./plan";
-import { assess } from "./risk";
+import { assess, type Country } from "./risk";
 import { translate } from "./ui";
 import "./style.css";
 
@@ -29,24 +30,46 @@ function initialLanguage(): Language {
   } catch {}
   return navigator.language.toLowerCase().startsWith("fr") ? "fr" : "en";
 }
+/** A first guess, corrected on the plan. Nothing is looked up. */
+function likelyCountry(): Country {
+  const region = /-([a-z]{2})$/i.exec(navigator.language)?.[1].toUpperCase();
+  if (/^fr/i.test(navigator.language) && (!region || region === "FR"))
+    return "FR";
+  if (region === "US") return "US";
+  return region &&
+    "AT BE BG CY CZ DE DK EE ES FI GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".includes(
+      region,
+    )
+    ? "EU"
+    : "XX";
+}
 function App() {
   const [lang, setLang] = useState(initialLanguage);
   const en = lang === "en";
   const t = translate(en);
   React.useLayoutEffect(() => {
     document.documentElement.lang = lang;
-    document.title = en
-      ? "AfterLeak — What to do after a data breach"
-      : "AfterLeak — Que faire après une fuite de données ?";
-  }, [lang]);
+    const page = [
+      t(
+        "Que faire après une fuite de données ?",
+        "What to do after a data breach",
+      ),
+      t("Vérifiez les données", "Review the data"),
+      t("Votre plan d’action", "Your action plan"),
+    ];
+    document.title = "AfterLeak — " + page[step];
+  });
   const [step, go] = useState(0),
     [door, setDoor] = useState<Door>("notice"),
     [input, edit] = useState(""),
     [mail, setMail] = useState<Mail>(),
     [findings, setFindings] = useState<Finding[]>([]),
-    [file, setFile] = useState<Case>(newCase),
+    [file, setFile] = useState<Case>(() => newCase(likelyCountry())),
     [first, setFirst] = useState(""),
-    [saved, setSaved] = useState(hasSavedCase);
+    [saved, setSaved] = useState(hasSavedCase),
+    // The stored case this session comes from, and its last saved state.
+    [kept, setKept] = useState<Case>(),
+    [drafts, setDrafts] = useState<Drafts>({});
   const { choices, context } = file;
   const by = (...wanted: Status[]) =>
     Object.keys(choices).filter((k) => wanted.includes(choices[k]));
@@ -56,13 +79,32 @@ function App() {
     file.notes ||
     first ||
     Object.keys(choices).length ||
-    Object.values(context).some(Boolean),
+    Object.values(context).some((x) => x === true) ||
+    Object.keys(drafts).length,
   );
   const note = (c: Case, what: string): Case => ({
     ...c,
     history: [...c.history, { at: new Date().toISOString(), what }].slice(-200),
   });
+  const unsaved = kept !== file && Boolean(hasWork || input.trim());
+  React.useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [unsaved]);
+  // The browser's Back button moves between steps instead of leaving.
+  React.useEffect(() => {
+    history.replaceState({ step: 0 }, "");
+    const back = (e: PopStateEvent) => show(e.state?.step ?? 0);
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
   function move(n: number) {
+    if (n !== step) history.pushState({ step: n }, "");
+    show(n);
+  }
+  function show(n: number) {
     go(n);
     window.scrollTo(0, 0);
     requestAnimationFrame(() => document.querySelector("h1")?.focus());
@@ -77,11 +119,13 @@ function App() {
     );
   function begin(
     next: Finding[],
-    origin: string,
+    from: { origin?: string; notice?: boolean; suspect?: boolean },
     preset: string[],
     target: number,
   ) {
     if (!replaceAllowed()) return;
+    setKept(undefined);
+    setDrafts({});
     setFindings(next);
     const selection: Selections = Object.fromEntries([
       ...preset.map((id) => [id, "POSSIBLE_EXPOSURE"]),
@@ -89,7 +133,7 @@ function App() {
     ]);
     setFile(
       note(
-        { ...newCase(), origin, choices: selection },
+        { ...newCase(context.country), ...from, choices: selection },
         t("Dossier ouvert", "Case opened"),
       ),
     );
@@ -97,9 +141,9 @@ function App() {
   }
   function clear() {
     if (
-      (input || hasWork) &&
+      (input || hasWork || hasSavedCase()) &&
       !confirm(
-        saved || hasSavedCase()
+        hasSavedCase()
           ? t(
               "Effacer la session et le dossier chiffré enregistré sur cet appareil ?",
               "Clear this session and the encrypted case saved on this device?",
@@ -116,7 +160,9 @@ function App() {
     } catch {}
     setSaved(false);
     setFindings([]);
-    setFile(newCase());
+    setFile(newCase(context.country));
+    setKept(undefined);
+    setDrafts({});
     setFirst("");
     edit("");
     setMail(undefined);
@@ -189,8 +235,8 @@ function App() {
             )}
             <Start
               {...{ en, door, setDoor, input, edit, mail, setMail }}
-              review={(f, origin) => begin(f, origin, [], 1)}
-              protect={(ids) => begin([], "", ids, 2)}
+              review={(f, from) => begin(f, from, [], 1)}
+              protect={(ids) => begin([], {}, ids, 2)}
             />
             <Unlock
               key={String(saved)}
@@ -200,7 +246,10 @@ function App() {
                 if (!replaceAllowed()) return;
                 setFindings([]);
                 setFirst("");
-                setFile(note(c, t("Dossier rouvert", "Case reopened")));
+                const reopened = note(c, t("Dossier rouvert", "Case reopened"));
+                setFile(reopened);
+                setKept(reopened);
+                setDrafts({});
                 move(2);
               }}
               forget={() => {
@@ -239,12 +288,22 @@ function App() {
         )}
         {step === 2 && (
           <Results
-            {...{ en, context, file, setFile }}
+            {...{ en, context, file, setFile, drafts, setDrafts }}
+            ours={kept?.created === file.created}
+            onSaved={() => {
+              setKept(file);
+              setSaved(true);
+            }}
+            onDeleted={() => {
+              setKept(undefined);
+              setSaved(false);
+            }}
             name={displayName(first)}
             confirmed={by("CONFIRMED_EXPOSURE")}
             possible={by("POSSIBLE_EXPOSURE")}
+            conflicting={by("CONTRADICTORY_INFORMATION")}
             excluded={by("EXPLICITLY_EXCLUDED")}
-            uncertain={by("UNKNOWN", "CONTRADICTORY_INFORMATION")}
+            unknown={by("UNKNOWN")}
             toggle={(id, title) => {
               const was = file.done.includes(id);
               setFile(
@@ -265,11 +324,19 @@ function App() {
           />
         )}
         <footer>
-          <a href="https://github.com/enamont94/AfterLeak/blob/main/PRIVACY.md">
+          <a
+            href="https://github.com/enamont94/AfterLeak/blob/main/PRIVACY.md"
+            target="_blank"
+            rel="noreferrer"
+          >
             {t("Confidentialité", "Privacy")}
           </a>{" "}
           ·{" "}
-          <a href="https://github.com/enamont94/AfterLeak/blob/main/SECURITY.md">
+          <a
+            href="https://github.com/enamont94/AfterLeak/blob/main/SECURITY.md"
+            target="_blank"
+            rel="noreferrer"
+          >
             {t("Sécurité", "Security")}
           </a>{" "}
           · MIT
@@ -279,7 +346,7 @@ function App() {
               "AfterLeak helps you get organized. It does not replace the organization, the police or a lawyer.",
             )}
           </p>
-          {(step > 0 || input || hasWork) && (
+          {(step > 0 || input || hasWork || saved) && (
             <button onClick={clear}>{t("Tout effacer", "Clear all")}</button>
           )}
         </footer>

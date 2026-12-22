@@ -1,8 +1,14 @@
 import { taxonomy } from "./taxonomy.ts";
-import { recommend, type Action } from "./remediation.ts";
-export type { Action } from "./remediation.ts";
-export type Context = { fraud: boolean; reuse: boolean; secured: boolean };
-export const riskVersion = "3.0.0";
+import { recommend, type Action, type Country } from "./remediation.ts";
+export type { Action, Country } from "./remediation.ts";
+export type Context = {
+  fraud: boolean;
+  reuse: boolean;
+  secured: boolean;
+  phished: boolean;
+  country: Country;
+};
+export const riskVersion = "3.1.0";
 
 type Pair = readonly [fr: string, en: string];
 export const levels: readonly Pair[] = [
@@ -37,7 +43,7 @@ const groups = {
   account: set("iban bank bic"),
   admin: set("ssn tax insurance mutual payslip income proof"),
   work: set("employer workaddress payslip contract"),
-  intimate: set("health messages prescription"),
+  intimate: set("health messages prescription intimate"),
   context: set(
     "contract employer payslip income health messages iban bank card history family insurance mutual",
   ),
@@ -97,16 +103,19 @@ const rules: Rule[] = [
         "Was it a full copy of the document or only its number?",
       ],
     ],
-    actions: set("identity ficoba watch90 scope"),
+    actions: set("identity freeze ficoba watch90 phishing"),
   },
   {
     id: "bank-fraud",
     title: ["Fraude bancaire", "Bank fraud"],
     why: [
-      "Un IBAN seul ne permet pas de consulter votre compte. Il peut faciliter un prélèvement que vous n’avez pas autorisé.",
-      "An IBAN alone does not open your account. It can help someone set up a direct debit you never approved.",
+      "Ces références ne donnent pas accès à votre compte. Un IBAN peut toutefois faciliter un prélèvement que vous n’avez pas autorisé.",
+      "These references do not open your account. An IBAN can still help someone set up a direct debit you never approved.",
     ],
-    data: [[g.account, 2]],
+    data: [
+      [set("iban bank"), 2],
+      [set("bic"), 1],
+    ],
     more: [
       [
         [...g.person, "address"],
@@ -125,7 +134,7 @@ const rules: Rule[] = [
         ],
       ],
     ],
-    actions: set("bank bank-list statement"),
+    actions: set("bank bank-list statement phishing"),
   },
   {
     id: "card-fraud",
@@ -135,8 +144,8 @@ const rules: Rule[] = [
       "A card number can be used for remote purchases, above all with its expiry date and security code.",
     ],
     data: [
-      [g.card, 3],
-      [set("expiry"), 1],
+      [set("card"), 3],
+      [set("cvv expiry"), 1],
     ],
     combos: [[[set("card"), set("cvv")], 4]],
     more: [
@@ -152,7 +161,7 @@ const rules: Rule[] = [
     unknown: [
       ["Numéro complet ou partiel ?", "Was the number complete or truncated?"],
     ],
-    actions: set("card statement"),
+    actions: set("card statement phishing"),
   },
   {
     id: "account-takeover",
@@ -238,10 +247,10 @@ const rules: Rule[] = [
     id: "vishing",
     title: ["Faux conseiller au téléphone", "Phone impersonation"],
     why: [
-      "Un appelant peut se faire passer pour votre banque ou un service public.",
-      "A caller can pose as your bank or a public service.",
+      "Un appelant peut se faire passer pour votre banque et citer des détails exacts pour vous convaincre.",
+      "A caller can pose as your bank and quote accurate details to convince you.",
     ],
-    data: [[set("phone"), 1]],
+    data: [[set("phone cardpartial"), 1]],
     combos: [[[set("phone"), [...g.account, ...g.card]], 3]],
     more: [
       [
@@ -346,6 +355,8 @@ export function assess(
   confirmed: string[],
   possible: string[],
   context: Context,
+  /** Anything still unknown or contradictory calls for a question. */
+  origin = { unresolved: false, notice: true, suspect: false },
 ): { rank: number; level: string; risks: Risk[]; actions: Action[] } {
   const lang = en ? 1 : 0;
   const certain = new Set(confirmed);
@@ -439,14 +450,33 @@ export function assess(
       uncertain: false,
       actions: ["respond"],
     });
+  if (context.phished)
+    risks.push({
+      id: "answered-scam",
+      rank: 4,
+      level: levels[4][lang],
+      title: en
+        ? "Data you gave to a suspicious message"
+        : "Données transmises à un message suspect",
+      why: en
+        ? "Whatever you typed, sent or installed may already be in use."
+        : "Ce que vous avez saisi, envoyé ou installé peut déjà être utilisé.",
+      triggers: [],
+      aggravators: [],
+      unknowns: [],
+      uncertain: false,
+      actions: ["phished"],
+    });
   risks.sort((a, b) => b.rank - a.rank);
   const rank = Math.max(0, ...risks.map((r) => r.rank));
   const actions = recommend(
     en,
     all,
-    possible.some((k) => !certain.has(k)),
+    origin.unresolved || possible.some((k) => !certain.has(k)),
     {
       ...context,
+      notice: origin.notice,
+      suspect: origin.suspect,
       // The full card, with its code, justifies replacement without waiting.
       cardComplete: certain.has("card") && certain.has("cvv"),
     },

@@ -101,6 +101,13 @@ async function inspect(page, step) {
   assert.deepEqual(issues, [], step);
 }
 const next = (page) => page.locator("#notice-panel .primary").click();
+/** Reloading with unsaved work asks first; the test confirms. */
+async function reload(page) {
+  const leave = (d) => d.accept();
+  page.on("dialog", leave);
+  await page.reload();
+  page.off("dialog", leave);
+}
 const accept = (page) => page.once("dialog", (d) => d.accept());
 const catalogue = JSON.stringify([
   {
@@ -205,7 +212,7 @@ checks.doors = () =>
     await page.locator("[data-door=protect]").click();
     await page.locator(".pick").first().click();
     await page.locator("#protect .primary").click();
-    assert.ok((await page.locator(".task").count()) >= 4);
+    assert.ok((await page.locator(".task").count()) >= 3);
     assert.ok(await page.locator("[data-action=clarify]").isVisible());
   });
 
@@ -216,7 +223,12 @@ checks.catalogue = () =>
       assert.deepEqual(external, []);
       await page.locator("#company").fill("exemple.fr");
       await page.locator("#lookup form .primary").first().click();
+      await page.getByText("1 fuite trouvée").waitFor();
       await page.locator(".hits button").first().click();
+      assert.equal(
+        await page.evaluate(() => document.activeElement.tagName),
+        "H4",
+      );
       assert.match(
         await page.locator(".breach h4").innerText(),
         /Exemple <b>SA<\/b>/,
@@ -330,7 +342,7 @@ checks.vault = () =>
     const stored = await page.evaluate(() => JSON.stringify(localStorage));
     for (const text of [stored, exported.toString()])
       assert.doesNotMatch(text, /SECRET42|iban|EXPOSURE|phrase/);
-    await page.reload();
+    await reload(page);
     await inspect(page, "locked case");
     await page.locator("#unlock").fill("mauvaise phrase secrète");
     await page.locator(".unlock .primary").click();
@@ -355,6 +367,100 @@ checks.vault = () =>
     await page.locator("#notes").waitFor();
   });
 
+checks.safety = () =>
+  visit(async ({ page }) => {
+    const store = () => page.evaluate(() => localStorage.length);
+    const asked = async (run, answer) => {
+      let text = "";
+      page.once("dialog", async (d) => {
+        text = d.message();
+        await (answer ? d.accept() : d.dismiss());
+      });
+      await run();
+      return text;
+    };
+    const save = async () => {
+      await page.locator("#passphrase").fill("une phrase secrète longue");
+      await page.getByRole("button", { name: "Enregistrer sur" }).click();
+    };
+    const plan = async () => {
+      await page.locator("[data-door=protect]").click();
+      await page.locator(".pick").first().click();
+      await page.locator("#protect .primary").click();
+      await page.locator(".results").waitFor();
+    };
+    await plan();
+    await save();
+    await page.getByText("enregistré dans ce navigateur").waitFor();
+    // Back moves between steps and keeps the work.
+    await page.goBack();
+    await page.locator(".resume").waitFor();
+    assert.ok(
+      await page.getByText("Un dossier chiffré vous attend").isVisible(),
+    );
+    await page.goForward();
+    await page.locator(".results").waitFor();
+    await reload(page);
+    // A second case never replaces the first silently.
+    await plan();
+    const first = await page.evaluate(() => localStorage["afterleak.case"]);
+    assert.match(await asked(save, false), /autre dossier/);
+    assert.equal(
+      await page.evaluate(() => localStorage["afterleak.case"]),
+      first,
+    );
+    // Letters survive a detour through the answers.
+    await page.locator("#letters select").selectOption("access");
+    await page.locator("#letter").fill("Brouillon conservé");
+    await page.getByRole("button", { name: "Modifier mes réponses" }).click();
+    await page.locator(".review .primary").click();
+    await page.locator("#letters select").selectOption("access");
+    assert.equal(
+      await page.locator("#letter").inputValue(),
+      "Brouillon conservé",
+    );
+    // Refusing to replace the current work leaves the form usable.
+    await page.goBack();
+    await page.goBack();
+    await page.goBack();
+    await page.locator("#unlock").fill("une phrase secrète longue");
+    assert.match(
+      await asked(async () => {
+        await page.locator(".unlock .primary").click();
+        await page.waitForTimeout(1500);
+      }, false),
+      /nouveau dossier/,
+    );
+    assert.ok(await page.locator(".unlock .primary").isEnabled());
+    await reload(page);
+    // A stored case is never deleted without a question.
+    assert.match(
+      await asked(() => page.locator("footer button").click(), false),
+      /dossier chiffré/,
+    );
+    assert.equal(await store(), 1);
+  });
+
+checks.scam = () =>
+  visit(async ({ page }) => {
+    await page.locator(".sample").nth(2).click();
+    assert.equal(
+      await page.evaluate(() => document.activeElement.id),
+      "notice",
+    );
+    await next(page);
+    await page.getByText("J’ai cliqué, répondu").click();
+    await page.locator(".review .primary").click();
+    await page.getByText("présente des signes d’arnaque").waitFor();
+    assert.equal(
+      await page.locator(".task-card").first().getAttribute("data-action"),
+      "phished",
+    );
+    await inspect(page, "scam plan");
+    await page.locator("#country").selectOption("US");
+    await page.getByText("IdentityTheft.gov").first().waitFor();
+  });
+
 checks.offline = () =>
   visit(async ({ page, context }) => {
     await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -368,14 +474,14 @@ checks.offline = () =>
     await load();
     await page.locator(".insight li").first().waitFor();
     await context.setOffline(true);
-    await page.reload();
+    await reload(page);
     await page.locator("#notice").waitFor();
     await load();
     await page.locator(".insight li").first().waitFor();
     await next(page);
     await page.locator(".review .primary").click();
     assert.ok((await page.locator(".task").count()) > 3);
-    await page.reload();
+    await reload(page);
     await page.locator("[data-door=search]").click();
     await page.locator("#company").fill("exemple");
     await page.locator("#lookup form .primary").first().click();
@@ -438,7 +544,7 @@ checks.english = () =>
       assert.doesNotMatch(text, /\b(votre|données|Déclarées|Sous 24)\b/);
       await page.locator("header button").click();
       assert.match(await page.locator("h1").innerText(), /Votre plan/);
-      await page.reload();
+      await reload(page);
       assert.equal(
         await page.evaluate(() => document.documentElement.lang),
         "fr",

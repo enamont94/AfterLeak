@@ -30,6 +30,26 @@ const signalText: Record<Signal["id"], [string, string]> = {
     "Un lien utilise une adresse IP ou un nom de site trompeur.",
     "A link uses an IP address or a misleading site name.",
   ],
+  "link-lookalike": [
+    "Une adresse imite le nom d’un service connu.",
+    "An address imitates a well-known service.",
+  ],
+  "link-short": [
+    "Un lien raccourci cache sa destination.",
+    "A shortened link hides its destination.",
+  ],
+  click: [
+    "Le message vous invite à cliquer ou à scanner un code. Passez plutôt par le site officiel.",
+    "The message invites you to click or scan a code. Use the official site instead.",
+  ],
+  "sender-name": [
+    "Le nom affiché contient une autre adresse que celle de l’expéditeur.",
+    "The displayed name shows a different address from the sender’s.",
+  ],
+  "sender-checks": [
+    "Votre messagerie n’a pas pu valider l’expéditeur.",
+    "Your mail service could not validate the sender.",
+  ],
   "reply-to": [
     "Les réponses partiraient vers un autre domaine que celui de l’expéditeur.",
     "Replies would go to a different domain from the sender’s.",
@@ -82,7 +102,7 @@ export function Intake({
   edit: (v: string) => void;
   mail: Mail | undefined;
   setMail: (m: Mail | undefined) => void;
-  review: (ids: Finding[]) => void;
+  review: (ids: Finding[], suspect: boolean) => void;
 }) {
   const t = translate(en);
   const file = useRef<HTMLInputElement>(null);
@@ -198,6 +218,7 @@ export function Intake({
                 setMail(undefined);
                 setState("");
                 edit(text);
+                document.getElementById("notice")?.focus();
               }}
             >
               {t("Exemple : ", "Example: ")}
@@ -226,8 +247,8 @@ export function Intake({
               )
             : state === "cut"
               ? t(
-                  "Document long : seuls les 30 000 premiers caractères sont analysés.",
-                  "Long document: only the first 30,000 characters are analyzed.",
+                  "Document long : seul le début est analysé (30 000 caractères ou 20 pages).",
+                  "Long document: only the beginning is analyzed (30,000 characters or 20 pages).",
                 )
               : state
                 ? problems[state][en ? 1 : 0]
@@ -261,7 +282,7 @@ export function Intake({
               )}
             </p>
           )}
-          <details className="authenticity" open={warnings > 0}>
+          <details className="authenticity" open>
             <summary>
               {warnings
                 ? t(
@@ -273,6 +294,14 @@ export function Intake({
                     "Is this message genuine?",
                   )}
             </summary>
+            {!warnings && (
+              <p>
+                {t(
+                  "Aucun signe d’arnaque repéré. Cela ne prouve pas que le message est vrai : beaucoup d’arnaques passent inaperçues.",
+                  "No scam sign found. That does not prove the message is real: many scams go unnoticed.",
+                )}
+              </p>
+            )}
             {signals.length > 0 && (
               <ul className="signals">
                 {signals.map((s) => (
@@ -293,13 +322,13 @@ export function Intake({
         </div>
       )}
       <div className="row actions">
-        <button onClick={() => review([])}>
+        <button onClick={() => review([], warnings > 0)}>
           {t("Choisir les données à la main", "Pick the data by hand")}
         </button>
         <button
           className="primary"
           onClick={() => {
-            if (input.trim()) review(found);
+            if (input.trim()) review(found, warnings > 0);
             else document.getElementById("notice")?.focus();
           }}
         >

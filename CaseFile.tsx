@@ -13,10 +13,17 @@ export function CaseFile({
   en,
   file,
   setFile,
+  ours,
+  onSaved,
+  onDeleted,
 }: {
   en: boolean;
   file: Case;
   setFile: (c: Case) => void;
+  /** False when the copy already stored belongs to another case. */
+  ours: boolean;
+  onSaved: () => void;
+  onDeleted: () => void;
 }) {
   const t = translate(en);
   const [pass, setPass] = useState("");
@@ -117,18 +124,30 @@ export function CaseFile({
         </button>
         <button
           disabled={busy}
-          onClick={() =>
-            encrypt(
+          onClick={() => {
+            if (
+              hasSavedCase() &&
+              !ours &&
+              !confirm(
+                t(
+                  "Un autre dossier est déjà enregistré ici. Le remplacer définitivement ?",
+                  "Another case is already saved here. Replace it permanently?",
+                ),
+              )
+            )
+              return;
+            void encrypt(
               (sealed) => {
                 localStorage.setItem(storageKey, sealed);
                 setSaved(true);
+                onSaved();
               },
               t(
                 "Dossier chiffré enregistré dans ce navigateur. Enregistrez à nouveau après chaque changement.",
                 "Encrypted case saved in this browser. Save again after each change.",
               ),
-            )
-          }
+            );
+          }}
         >
           {t("Enregistrer sur cet appareil", "Save on this device")}
         </button>
@@ -146,6 +165,7 @@ export function CaseFile({
                 return;
               localStorage.removeItem(storageKey);
               setSaved(false);
+              onDeleted();
               setStatus(t("Dossier supprimé.", "Saved case deleted."));
             }}
           >
