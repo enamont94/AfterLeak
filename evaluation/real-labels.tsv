@@ -1,0 +1,52 @@
+corpus	line	language	labels
+real-1	1	en	name:P birthdate:P ssn:P passport:P bank:U insurance:U phone:U email:U address:U proof:U licence:U idcard:U
+real-1	2	en	name:C ssn:C address:P phone:P email:P birthdate:P tax:P bank:P insurance:P health:P idcard:U proof:U
+real-1	3	en	name:P ssn:P birthdate:P bank:P card:P expiry:X cvv:X income:P address:U phone:U password:U
+real-1	4	en	name:P health:C ssn:X address:X birthdate:U insurance:U phone:U bank:U identity:U
+real-1	5	en	email:C messages:C password:U
+real-1	6	en	name:C address:C password:U card:U bank:U insurance:U phone:U
+real-1	7	en	firstname:P name:P email:P phone:P card:X bank:X password:X address:U birthdate:U ssn:U proof:U licence:U idcard:U
+real-1	8	en	name:P address:P phone:P email:P birthdate:P insurance:P prescription:P health:P
+real-1	9	en	name:C ssn:C bank:U address:U birthdate:U password:U phone:U
+real-1	10	en	name:P email:P address:P phone:P hash:P password:U cardpartial:P expiry:P employer:P ip:P card:X cvv:X token:C bank:U
+real-1	11	en	name:P address:P email:P phone:P password:U card:X bank:X session:U
+real-1	12	en	name:P licence:P birthdate:P bank:X address:U ssn:U proof:U phone:U email:U
+real-1	13	en	name:P username:P password:P bank:U ssn:U birthdate:U address:U proof:U licence:U idcard:U phone:U
+real-1	14	en	name:C idcard:C birthdate:C ssn:U card:U bank:U username:U password:U token:U address:U phone:U email:U
+real-1	15	en	name:P ssn:X bank:X health:X email:U phone:U birthdate:U address:U proof:U licence:U idcard:U card:U
+real-1	16	en	firstname:P name:P birthdate:P health:P email:P phone:P bank:U insurance:U
+real-2	1	en	card:P cvv:P expiry:P address:P email:P name:X firstname:X identity:X ssn:X bank:U birthdate:U health:U licence:U passport:U phone:U idcard:U proof:U employer:U
+real-2	2	en	name:P ssn:P birthdate:P identity:P bank:U card:U phone:U address:U password:U health:U
+real-2	3	en	name:P ssn:P birthdate:U address:U proof:U licence:U idcard:U bank:U phone:U
+real-2	4	en	name:C ssn:C address:C birthdate:C health:C prescription:C insurance:C card:C bank:C email:U phone:U password:U username:U idcard:U
+real-2	5	en	name:P address:P phone:P email:P health:P insurance:P bank:P ssn:P licence:P identity:P birthdate:U proof:U idcard:U
+real-2	6	en	name:P licence:P idcard:P address:P email:P ssn:P identity:P health:P card:U phone:U
+real-2	7	en	name:P address:P birthdate:P health:P insurance:P ssn:X bank:X idcard:U proof:U password:U phone:U
+real-2	8	en	card:C password:C name:X address:X email:X bank:U phone:U
+real-2	9	en	username:P email:P card:X
+real-2	10	en	name:P health:C ssn:X address:X insurance:U bank:U birthdate:U phone:U
+real-2	11	en	ssn:P identity:P name:P bank:P tax:U password:U username:U question:U phone:U address:U
+real-2	12	en	name:C birthdate:C ssn:C bank:C card:U phone:U
+real-2	13	en	name:C birthdate:C ssn:C bank:U card:U phone:U
+real-2	14	en	name:C ssn:C bank:C birthdate:U address:U email:U phone:U licence:U passport:U card:U health:U username:U idcard:U
+real-2	15	en	name:P ssn:P birthdate:P licence:P idcard:P bank:P password:X address:U phone:U proof:U
+real-2	16	en	name:C birthdate:C health:C insurance:C ssn:X licence:X address:U proof:U idcard:U bank:U phone:U email:U
+real-2	17	en	name:C ssn:C bank:C phone:C email:C address:U birthdate:U card:U health:U
+real-2	18	en	name:P address:P ssn:P bank:U card:U email:U phone:U
+real-2	19	en	name:P email:P phone:P ip:P location:P password:X messages:X card:X ssn:X licence:X identity:X
+real-2	20	en	name:C address:C ssn:U birthdate:U password:U bank:U phone:U email:U
+real-2	21	en	username:P password:P email:P card:U bank:U phone:U
+real-2	22	en	name:P address:P email:P phone:P birthdate:P ssn:P income:P employer:P idcard:U proof:U bank:U
+real-2	23	en	name:P address:P birthdate:P phone:P ssn:P health:P insurance:P prescription:P bank:X card:X password:U email:U
+real-2	24	en	firstname:C name:C ssn:C bank:U card:U phone:U email:U
+real-2	25	en	name:C address:C birthdate:C ssn:C bank:C email:C phone:C passport:C identity:C family:C proof:U password:U
+real-2	26	en	ssn:P licence:P bank:P birthdate:P name:P password:U address:U proof:U idcard:U card:U phone:U
+real-2	27	en	name:C card:C password:U cvv:U bank:U email:U phone:U ssn:U birthdate:U address:U proof:U idcard:U
+real-2	28	en	name:P address:P ssn:P card:U bank:U password:U phone:U
+real-4	1	en	birthdate:C ssn:C idcard:C licence:C passport:C health:C bank:C identity:C address:C phone:C email:C name:U proof:U password:U
+real-4	2	en	name:C ssn:C licence:C idcard:C passport:C health:C bank:C password:X address:U birthdate:U identity:U card:U phone:U
+real-4	3	en	name:P insurance:P birthdate:P health:P ssn:X card:X bank:X password:U phone:U email:U
+real-4	4	en	name:C address:C phone:C email:C insurance:C prescription:C birthdate:P health:P ssn:X card:X bank:X password:U
+real-4	5	en	name:C ssn:C bank:U birthdate:U address:U proof:U licence:U idcard:U card:U phone:U
+real-4	6	en	name:P health:P insurance:P ssn:X licence:X card:X bank:U address:U birthdate:U idcard:U proof:U password:U phone:U email:U
+real-4	7	en	name:P birthdate:P address:P username:P intimate:P nationality:P health:P ssn:X licence:X passport:X bank:X card:X password:X phone:U email:U idcard:U proof:U

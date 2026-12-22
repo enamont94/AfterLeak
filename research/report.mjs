@@ -45,7 +45,7 @@ for (const spec of sets) {
     "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ...results.map(
       ([k, m, i]) =>
-        `| ${k} | **${p(m.microF1)}** | ${p(i[0])}–${p(i[1])} | ${p(m.precision)} | ${p(m.recall)} | ${p(m.macroF1Status)} | ${p(m.macroF1Category)} | ${p(m.decisionF1)} | ${p(m.exposureF1)} | ${p(m.noticesFullyRight)} |`,
+        `| ${k} | **${m.microF1.toFixed(2)}** | ${p(i[0])}–${p(i[1])} | ${p(m.precision)} | ${p(m.recall)} | ${p(m.macroF1Status)} | ${p(m.macroF1Category)} | ${p(m.decisionF1)} | ${p(m.exposureF1)} | ${p(m.noticesFullyRight)} |`,
     ),
     "",
     "| Engine | Exposures proposed as excluded | Exposures not shown | Wrongly assumed exposures | Questions per notice | Decided without a question | Right when decided alone |",
