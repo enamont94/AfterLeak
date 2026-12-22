@@ -74,8 +74,9 @@ function parse(set) {
         }
       if (!legacy && overrides.has(key)) {
         const [id, code] = overrides.get(key);
-        assert.equal(gold.get(id), status.D, key);
-        gold.set(id, status[code]);
+        assert(gold.has(id), key);
+        if (code === "-") gold.delete(id);
+        else gold.set(id, status[code]);
       }
       return { key, language, gold, text: text.replaceAll("\\n", "\n") };
     });

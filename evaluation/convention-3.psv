@@ -7,3 +7,6 @@ held-out:172|username:X|Updated report replaces an old one
 blind2:6|passport:C|Rectificatif
 blind2:55|phone:X|Second review replaces an initial report
 blind2:73|iban:C|Dated update confirms exposure
+held-out:88|identity:-|"Usurpation d’identité" names a crime, not a data item
+blind2:51|identity:-|"Verify your identity" is an instruction, not a data item
+development-3:13|identity:-|Same idiom

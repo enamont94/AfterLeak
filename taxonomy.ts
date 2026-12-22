@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "3.0.0";
+export const taxonomyVersion = "3.1.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -7,7 +7,7 @@ const definitions: Definition[] = [
     0,
     "Coordonnées bancaires",
     "Bank details",
-    /rib|coordonnees bancaires?|(?:donnees?|informations?|references?) bancaires?|(?:numeros? de )?comptes? bancaires?|releves? d identite bancaire|bank(?:ing)? (?:details|accounts?|information|data|records)|account numbers?|routing numbers?/,
+    /rib|coordonnees? bancaires?|(?:donnees?|informations?|references?) bancaires?|(?:numeros? de )?comptes? bancaires?|releves? d identite bancaire|bank(?:ing)? (?:details|accounts?|information|data|records)|account numbers?|routing numbers?/,
   ],
   ["iban", 0, "IBAN", "IBAN", /ibans?/],
   ["bic", 0, "BIC", "BIC", /bics?|swift(?: codes?)?/],
@@ -58,7 +58,7 @@ const definitions: Definition[] = [
     2,
     "Identifiant",
     "Username",
-    /identifiants?(?: de connexion| de compte)?(?! (?:fiscal|fiscaux|unique d appareil))|noms? d utilisateur|user ?names?|login(?: ids?| names?)?|user ids?|account ids?|credentials|pseudonymes?/,
+    /identifiants?(?: de connexion| de compte)?(?! (?:fiscal|fiscaux|unique|publicitaires?|(?:d |de l |de votre )(?:appareil|telephone)))|noms? d utilisateur|user ?names?|login(?: ids?| names?)?|user ids?|account ids?|credentials|pseudonymes?/,
   ],
   ["session", 2, "Session", "Session", /sessions?|cookies? de session/],
   [
@@ -80,7 +80,7 @@ const definitions: Definition[] = [
     3,
     "Nom",
     "Surname or full name",
-    /noms?(?: de famille| complets?)?|(?:last |full |family |sur)?names?/,
+    /(?<!(?:a|en|au) (?:votre |notre )?)noms?(?! de votre premier)(?: de famille| complets?)?|(?<!in (?:your|our) )(?:last |full |family |sur)?names?/,
   ],
   [
     "firstname",
@@ -145,21 +145,21 @@ const definitions: Definition[] = [
     3,
     "Identité",
     "Identity",
-    /(?:donnees|documents?|pieces?) d identite|identites?(?! (?:de |du )(?:votre |l )?(?:employeur|prestataire|fournisseur))|identity(?: documents?| records?)?|etat civil/,
+    /(?:donnees|documents?|pieces?) d identite|(?<!(?:usurpation|vol|usurper|confirmer|verifier|justifier) (?:de |d )?(?:votre |l )?)identites?(?! (?:de |du )(?:votre |l )?(?:employeur|prestataire|fournisseur))|(?<!(?:confirm|verify|prove) your )identity(?! (?:theft|fraud|protection|monitoring))(?: documents?| records?)?|etat civil/,
   ],
   [
     "ssn",
     4,
     "Numéro de sécurité sociale",
     "Social security number",
-    /nirs?|ssns?|(?:numeros? de )?securite sociale|social security(?: numbers?)?/,
+    /nirs?|numeros? de secu|ssns?|(?:numeros? de )?securite sociale|social security(?: numbers?)?/,
   ],
   [
     "health",
     4,
     "Données médicales",
     "Health records",
-    /dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
+    /comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
   ],
   [
     "prescription",
@@ -215,21 +215,21 @@ const definitions: Definition[] = [
     6,
     "Géolocalisation",
     "Location",
-    /geolocalisations?|localisations?|coordonnees gps|gps|geolocations?|(?<!(?:de|en|la|du) )locations?(?: data)?/,
+    /geolocalisations?|localisations?|coordonnees gps|positions? (?:gps|geographiques?)|gps|geolocations?|(?<!(?:de|en|la|du) )locations?(?: data)?/,
   ],
   [
     "device",
     6,
     "Identifiant d’appareil",
     "Device identifier",
-    /identifiants? (?:d |de l |de votre )appareils?|device (?:ids?|identifiers?)|imei/,
+    /identifiants? (?:unique )?(?:publicitaires?(?: de votre appareil)?|(?:d |de l |de votre )(?:appareils?|telephones?(?: mobiles?)?))|advertising (?:device )?ids?|device (?:ids?|identifiers?)|imei/,
   ],
   [
     "messages",
     6,
     "Messages privés",
     "Private messages",
-    /messages? priv(?:e|es)|(?:private|direct|personal) messages?|correspondance privee|conversations? privees?/,
+    /messages? priv(?:e|es)|(?:private|direct|personal) messages?|correspondance privee|echanges prives|conversations? privees?/,
   ],
   [
     "employer",
@@ -257,7 +257,7 @@ const definitions: Definition[] = [
     6,
     "Adresse professionnelle",
     "Work address",
-    /adresses? (?:professionnelles?|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
+    /adresses? (?:professionnelles?|du lieu de travail|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
   ],
   [
     "biometric",
