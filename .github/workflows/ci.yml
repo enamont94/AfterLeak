@@ -13,7 +13,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -23,10 +23,23 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-fund --no-audit
-      - name: Type check and static lint
+      - name: Types, formatting and links
         run: |
           npm exec -- tsc --noEmit --noFallthroughCasesInSwitch --noImplicitReturns
+          npm exec -- prettier --check "*.{ts,tsx,css,mjs,json,html}" "{lib,providers,tests}/**"
           node .github/workflows/check-links.mjs
       - run: npm test
+      - name: Regression corpora
+        run: |
+          for split in dev blind2 development-3 final final-2 final-3 final-4; do
+            node benchmark.mjs --$split > /dev/null
+          done
       - run: npm run build
+      - name: Browser, accessibility, offline and PDF checks
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run e2e
       - run: npm audit --audit-level=high
+      - name: Software bill of materials
+        run: npm run --silent sbom > "$RUNNER_TEMP/afterleak-sbom.json"
+      - run: node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1]));if(!b.components?.length)process.exit(1);console.log(b.components.length+" components")' "$RUNNER_TEMP/afterleak-sbom.json"
