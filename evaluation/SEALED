@@ -2,3 +2,6 @@ fe3efbadf8f771723a0ee23d92f39dca7edce3d7575edcfb36c421c0bd16470e  evaluation/val
 e1cd87872f5b06f7893745bc2b2d44ca1f8635cbd49014af6288fc10fb652919  evaluation/final-6.psv
 2a983e0a3902f0533832b0c9e0e1da575b2a1c5b2fd91054b823e1133a62931f  evaluation/adversarial-1.psv
 6b1f31b2597c233c29dd4077f53979d18a9ad25dbefb982eca705918120fd11f  real-1.psv (16 public letters, text not redistributed)
+7d42acebef8101890346e3b65420da36e8e0c3939df9ee5596a4471534da6fdc  final-6-second-labels.txt (blind second annotation)
+6b16361ba3d1c598a10194fddeba960b0af393e0e2a3397d16f083708a5461a7  real-2.psv (28 public letters, FINAL, text not redistributed; real-1 becomes a validation set)
+2f9fafccf5a9f2f9b130143d5f3fb9bae41de1587da503e76b358c0a4fc64cfe  real-4.psv (7 public letters, FINAL with real-2, text not redistributed)
