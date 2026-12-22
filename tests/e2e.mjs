@@ -98,12 +98,28 @@ async function visit(run, { mocks = true, base = main.url, ...options } = {}) {
     const seen = await page
       .evaluate(() => document.querySelector("main")?.innerText.slice(0, 600))
       .catch(() => "");
+    const state = await page
+      .evaluate(() =>
+        JSON.stringify({
+          status: [...document.querySelectorAll("[role=status]")].map(
+            (n) => n.innerText,
+          ),
+          busy: [...document.querySelectorAll("button:disabled")].map(
+            (n) => n.innerText,
+          ),
+          focus: document.activeElement?.outerHTML.slice(0, 80),
+          scroll: scrollY,
+        }),
+      )
+      .catch(() => "");
     throw new Error(
       (e.message ?? e) +
         "\nproblems: " +
         problems +
         "\nexternal: " +
         external +
+        "\nstate: " +
+        state +
         "\nseen: " +
         seen,
     );
