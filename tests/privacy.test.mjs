@@ -66,3 +66,13 @@ test("build variables are read one by one, never published as a whole", () => {
 test("no inline style needs a weaker policy", () => {
   assert.doesNotMatch(read("index.html"), /<style|\sstyle=/);
 });
+
+test("only the development server lifts the page policy", async () => {
+  const { default: config } = await import("../vite.config.ts");
+  const [plugin] = config.plugins;
+  const { handler } = plugin.transformIndexHtml;
+  const page = read("index.html");
+  assert.equal(plugin.apply, "serve");
+  assert.equal(handler(page, {}), page);
+  assert.doesNotMatch(handler(page, { server: {} }), /Content-Security-Policy/);
+});
