@@ -9,7 +9,7 @@ const write = process.argv.includes("--write");
 assert(!(dev && write), "Only publish the held-out report");
 const split = dev
   ? "development"
-  : (["blind2", "development-3", "final-2", "final"].find((x) =>
+  : (["blind2", "development-3", "final-3", "final-2", "final"].find((x) =>
       process.argv.includes("--" + x),
     ) ?? "held-out");
 const status = {
@@ -87,6 +87,7 @@ const datasets = {
   "development-3": parse("development-3"),
   final: existsSync(file("evaluation/final.psv")) ? parse("final") : [],
   "final-2": parse("final-2"),
+  "final-3": parse("final-3"),
   "held-out": parse("held-out"),
 };
 const cases = datasets[split].map((item) => {
@@ -250,6 +251,7 @@ if (write)
           blind2: "REGRESSION2",
           "development-3": "REGRESSION3",
           "final-2": "FINAL_BENCHMARK_2",
+          "final-3": "FINAL_BENCHMARK_3",
         }[split] ?? "FINAL_BENCHMARK") +
         ".md",
     ),
