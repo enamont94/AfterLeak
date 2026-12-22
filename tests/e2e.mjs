@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const vercel = JSON.parse(
@@ -42,7 +42,8 @@ await new Promise((ready) => server.once("listening", ready));
 const base = "http://localhost:" + server.address().port + "/";
 const folder = process.env.ARTIFACTS;
 if (folder) mkdirSync(folder, { recursive: true });
-const browser = await chromium.launch();
+const engine = process.env.BROWSER ?? "chromium";
+const browser = await playwright[engine].launch();
 
 async function visit(run, { mocks = true, ...options } = {}) {
   const context = await browser.newContext({
@@ -327,6 +328,8 @@ checks.vault = () =>
     await page.locator("#protect .primary").click();
     await page.locator(".task input").first().check();
     await page.locator("#notes").fill("Appel du 3, dossier SECRET42");
+    await page.locator("#letters select").selectOption("access");
+    await page.locator("#letter").fill("Courrier SECRET42");
     await page.locator("#passphrase").fill("court");
     await page.getByRole("button", { name: "Enregistrer sur" }).click();
     await page.getByText("au moins 12 caractères").waitFor();
@@ -351,6 +354,11 @@ checks.vault = () =>
     await page.locator(".unlock .primary").click();
     await page.locator("#notes").waitFor();
     assert.match(await page.locator("#notes").inputValue(), /SECRET42/);
+    await page.locator("#letters select").selectOption("access");
+    assert.equal(
+      await page.locator("#letter").inputValue(),
+      "Courrier SECRET42",
+    );
     assert.ok(await page.locator(".task input").first().isChecked());
     accept(page);
     await page.locator("footer button").click();
@@ -553,37 +561,39 @@ checks.english = () =>
     { locale: "en-GB" },
   );
 
-checks.pdf = () =>
-  visit(async ({ page }) => {
-    const secret = "MarqueurPrive";
-    await page.locator("#notice").fill(secret + " : votre IBAN a été volé.");
-    const early = await page.pdf({ preferCSSPageSize: true });
-    await next(page);
-    await page.locator(".review .primary").click();
-    await page.locator("#notes").fill(secret);
-    const plan = await page.pdf({
-      preferCSSPageSize: true,
-      ...(folder ? { path: folder + "/plan-fr.pdf" } : {}),
+// Only Chromium can print to PDF from a script.
+if (engine === "chromium")
+  checks.pdf = () =>
+    visit(async ({ page }) => {
+      const secret = "MarqueurPrive";
+      await page.locator("#notice").fill(secret + " : votre IBAN a été volé.");
+      const early = await page.pdf({ preferCSSPageSize: true });
+      await next(page);
+      await page.locator(".review .primary").click();
+      await page.locator("#notes").fill(secret);
+      const plan = await page.pdf({
+        preferCSSPageSize: true,
+        ...(folder ? { path: folder + "/plan-fr.pdf" } : {}),
+      });
+      const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+      const read = async (data) => {
+        const doc = await getDocument({ data: new Uint8Array(data) }).promise;
+        let text = "";
+        for (let i = 1; i <= doc.numPages; i++)
+          for (const item of (await (await doc.getPage(i)).getTextContent())
+            .items)
+            text += item.str + " ";
+        return [text, doc.numPages];
+      };
+      const [body, pages] = await read(plan);
+      assert.ok(pages >= 2 && pages <= 8, "pages " + pages);
+      assert.match(body, /Votre plan d’action/);
+      assert.match(body, /Vérifier vos opérations bancaires/);
+      assert.match(body, /Fraude bancaire/);
+      // Notice text and private notes stay out of the printed plan.
+      assert.ok(!body.includes(secret));
+      assert.ok(!(await read(early))[0].includes(secret));
     });
-    const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const read = async (data) => {
-      const doc = await getDocument({ data: new Uint8Array(data) }).promise;
-      let text = "";
-      for (let i = 1; i <= doc.numPages; i++)
-        for (const item of (await (await doc.getPage(i)).getTextContent())
-          .items)
-          text += item.str + " ";
-      return [text, doc.numPages];
-    };
-    const [body, pages] = await read(plan);
-    assert.ok(pages >= 2 && pages <= 8, "pages " + pages);
-    assert.match(body, /Votre plan d’action/);
-    assert.match(body, /Vérifier vos opérations bancaires/);
-    assert.match(body, /Fraude bancaire/);
-    // Notice text and private notes stay out of the printed plan.
-    assert.ok(!body.includes(secret));
-    assert.ok(!(await read(early))[0].includes(secret));
-  });
 
 checks.speed = () =>
   visit(async ({ page }) => {

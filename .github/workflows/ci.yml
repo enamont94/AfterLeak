@@ -1,7 +1,7 @@
 name: Check
 on:
   push:
-    branches: [main]
+    branches-ignore: ["dependabot/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -43,3 +43,24 @@ jobs:
       - name: Software bill of materials
         run: npm run --silent sbom > "$RUNNER_TEMP/afterleak-sbom.json"
       - run: node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1]));if(!b.components?.length)process.exit(1);console.log(b.components.length+" components")' "$RUNNER_TEMP/afterleak-sbom.json"
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e
+        env:
+          BROWSER: ${{ matrix.browser }}

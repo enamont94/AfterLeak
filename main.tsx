@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand } from "./Brand";
 import { hasSavedCase } from "./CaseFile";
-import type { Drafts } from "./Letters";
 import { Current, How, Questions } from "./Landing";
 import { Results } from "./Results";
 import { Review } from "./Review";
@@ -68,8 +67,7 @@ function App() {
     [first, setFirst] = useState(""),
     [saved, setSaved] = useState(hasSavedCase),
     // The stored case this session comes from, and its last saved state.
-    [kept, setKept] = useState<Case>(),
-    [drafts, setDrafts] = useState<Drafts>({});
+    [kept, setKept] = useState<Case>();
   const { choices, context } = file;
   const by = (...wanted: Status[]) =>
     Object.keys(choices).filter((k) => wanted.includes(choices[k]));
@@ -80,7 +78,7 @@ function App() {
     first ||
     Object.keys(choices).length ||
     Object.values(context).some((x) => x === true) ||
-    Object.keys(drafts).length,
+    Object.keys(file.letters).length,
   );
   const note = (c: Case, what: string): Case => ({
     ...c,
@@ -125,7 +123,6 @@ function App() {
   ) {
     if (!replaceAllowed()) return;
     setKept(undefined);
-    setDrafts({});
     setFindings(next);
     const selection: Selections = Object.fromEntries([
       ...preset.map((id) => [id, "POSSIBLE_EXPOSURE"]),
@@ -162,7 +159,6 @@ function App() {
     setFindings([]);
     setFile(newCase(context.country));
     setKept(undefined);
-    setDrafts({});
     setFirst("");
     edit("");
     setMail(undefined);
@@ -249,7 +245,6 @@ function App() {
                 const reopened = note(c, t("Dossier rouvert", "Case reopened"));
                 setFile(reopened);
                 setKept(reopened);
-                setDrafts({});
                 move(2);
               }}
               forget={() => {
@@ -288,7 +283,7 @@ function App() {
         )}
         {step === 2 && (
           <Results
-            {...{ en, context, file, setFile, drafts, setDrafts }}
+            {...{ en, context, file, setFile }}
             ours={kept?.created === file.created}
             onSaved={() => {
               setKept(file);

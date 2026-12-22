@@ -71,3 +71,18 @@ test("imported cases are rebuilt from known fields only", () => {
   assert.ok(!("extra" in c) && !("polluted" in c));
   for (const bad of [null, 3, {}, { v: 2 }]) assert.throws(() => restore(bad));
 });
+test("edited letters are kept, bounded and filtered", () => {
+  const c = restore({
+    v: 1,
+    letters: {
+      "access-fr": "x".repeat(9000),
+      __proto__: "a",
+      "bad key": "b",
+      "erasure-en": 5,
+    },
+  });
+  assert.deepEqual(Object.keys(c.letters), ["access-fr", "erasure-en"]);
+  assert.equal(c.letters["access-fr"].length, 8000);
+  assert.equal(c.letters["erasure-en"], "");
+  assert.deepEqual(restore({ v: 1 }).letters, {});
+});

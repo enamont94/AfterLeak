@@ -19,8 +19,10 @@ const connect = (csp) =>
 test("CSP allows exactly the declared provider origins", () => {
   assert.deepEqual(connect(read("index.html")), origins);
   assert.deepEqual(connect(read("vercel.json")), origins);
-  for (const f of ["index.html", "vercel.json"])
+  for (const f of ["index.html", "vercel.json"]) {
     assert.match(read(f), /script-src 'self'[;"]/);
+    assert.match(read(f), /style-src 'self'[;"]/);
+  }
 });
 test("one module performs network requests", () => {
   const users = sources.filter((f) =>
@@ -56,4 +58,7 @@ test("build variables are read one by one, never published as a whole", () => {
       /import\.meta(?! ?\.env\??\.[A-Z])/,
       file,
     );
+});
+test("no inline style needs a weaker policy", () => {
+  assert.doesNotMatch(read("index.html"), /<style|\sstyle=/);
 });

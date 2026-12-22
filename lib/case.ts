@@ -16,6 +16,8 @@ export type Case = {
   context: Context;
   done: string[];
   notes: string;
+  /** Edited letters, by template and language. */
+  letters: Record<string, string>;
   history: Entry[];
 };
 export const storageKey = "afterleak.case";
@@ -38,6 +40,7 @@ export const newCase = (country: Country = "FR"): Case => ({
   context: { ...emptyContext, country },
   done: [],
   notes: "",
+  letters: {},
   history: [],
 });
 const statuses: Status[] = [
@@ -84,6 +87,12 @@ export function restore(raw: unknown): Case {
       ? [...new Set(x.done)].filter((id): id is string => actions.has(id))
       : [],
     notes: text(x.notes, maxNotes),
+    letters: Object.fromEntries(
+      Object.entries((x.letters ?? {}) as Record<string, unknown>)
+        .filter(([k]) => /^[a-z]{2,20}-(?:fr|en)$/.test(k))
+        .slice(0, 20)
+        .map(([k, v]) => [k, text(v, 8000)]),
+    ),
     history: Array.isArray(x.history)
       ? x.history
           .slice(-200)

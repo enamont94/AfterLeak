@@ -2,7 +2,7 @@ import { taxonomy } from "./engine";
 import { assess, type Context, type Country } from "./risk";
 import { Delivery } from "./Delivery";
 import { CaseFile } from "./CaseFile";
-import { Letters, type Drafts } from "./Letters";
+import { Letters } from "./Letters";
 import { advisories } from "./providers";
 import type { Case } from "./lib/case";
 import { translate } from "./ui";
@@ -16,8 +16,6 @@ type Props = {
   excluded: string[];
   conflicting: string[];
   unknown: string[];
-  drafts: Drafts;
-  setDrafts: (d: Drafts) => void;
   ours: boolean;
   onSaved: () => void;
   onDeleted: () => void;
@@ -36,8 +34,6 @@ export function Results({
   excluded,
   conflicting,
   unknown,
-  drafts,
-  setDrafts,
   ours,
   onSaved,
   onDeleted,
@@ -339,7 +335,11 @@ export function Results({
           {t("Modifier mes réponses", "Edit answers")}
         </button>
       </div>
-      <Letters en={en} edited={drafts} edit={setDrafts} />
+      <Letters
+        en={en}
+        edited={file.letters}
+        edit={(letters) => setFile({ ...file, letters })}
+      />
       <CaseFile {...{ en, file, setFile, ours, onSaved, onDeleted }} />
       <div className="contacts">
         <h2>{t("Besoin d’aide ?", "Need help?")}</h2>

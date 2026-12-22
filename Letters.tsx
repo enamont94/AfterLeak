@@ -24,8 +24,8 @@ export function Letters({
       <h2>{t("Modèles de courriers", "Letter templates")}</h2>
       <p>
         {t(
-          "Complétez les crochets, puis envoyez vous-même. AfterLeak n’envoie rien. Les courriers ne sont pas gardés avec le dossier : copiez-les ou téléchargez-les.",
-          "Fill in the brackets, then send it yourself. AfterLeak sends nothing. Letters are not kept with the case: copy or download them.",
+          "Complétez les crochets, puis envoyez vous-même. AfterLeak n’envoie rien. Vos modifications restent dans le dossier.",
+          "Fill in the brackets, then send it yourself. AfterLeak sends nothing. Your changes stay in the case.",
         )}
       </p>
       <label className="scope">
