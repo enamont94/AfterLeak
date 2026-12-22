@@ -108,3 +108,21 @@ nav span {
 .waiting .mention p {
   text-align: left;
 }
+.waiting .mention button {
+  border-radius: 10px;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #0b0b0d;
+  padding: 12px 18px;
+  margin: 10px 0 16px;
+}
+.waiting .mention .proposal {
+  color: #fff;
+  font-style: normal;
+  font-weight: 650;
+}
+#reader button {
+  border: 1px solid #77777d;
+  border-radius: 10px;
+  padding: 12px 18px;
+}

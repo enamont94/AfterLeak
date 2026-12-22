@@ -94,7 +94,10 @@ export function Review({
                     <blockquote>{f.evidence}</blockquote>
                     <p>
                       {t("L’analyse comprend : ", "The analysis reads: ")}
-                      <b>{labels[f.status][en ? 1 : 0]}</b>.
+                      <em className="proposal">
+                        {labels[f.status][en ? 1 : 0]}
+                      </em>
+                      .
                     </p>
                     <button
                       onClick={() => update(f.id, f.status)}
