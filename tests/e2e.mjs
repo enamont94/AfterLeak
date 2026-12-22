@@ -638,6 +638,30 @@ checks.scam = () =>
     await page.getByText("IdentityTheft.gov").first().waitFor();
   });
 
+// Slow devices: nothing may take the keyboard once a screen is shown.
+checks.typing = () =>
+  visit(async ({ page }) => {
+    await page.addInitScript(() => {
+      const frame = requestAnimationFrame;
+      window.requestAnimationFrame = (f) => setTimeout(() => frame(f), 150);
+    });
+    await reload(page);
+    await page.locator("[data-door=protect]").click();
+    await page.locator(".pick").first().click();
+    await page.locator("#protect .primary").click();
+    await page.locator(".results").waitFor();
+    assert.equal(
+      await page.evaluate(() => document.activeElement.tagName),
+      "H1",
+    );
+    await page.locator("#passphrase").click();
+    await page.keyboard.type("une phrase secrète longue", { delay: 15 });
+    assert.equal(
+      await page.locator("#passphrase").inputValue(),
+      "une phrase secrète longue",
+    );
+  });
+
 // The logo opens the home page, never blocks a click, and the waves move.
 checks.animation = () =>
   visit(

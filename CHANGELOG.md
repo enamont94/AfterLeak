@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- On a slow device, the cursor could leave the passphrase field while you typed. The case was then saved with a shortened passphrase and could not be reopened.
 - The company search button overflowed the page in Firefox and Safari's engine.
 - The security policy no longer allows inline styles.
 

@@ -60,6 +60,7 @@ function App() {
     document.title = "AfterLeak — " + page[step];
   });
   const [step, go] = useState(0),
+    [turns, turn] = useState(0),
     [door, setDoor] = useState<Door>("notice"),
     [input, edit] = useState(""),
     [mail, setMail] = useState<Mail>(),
@@ -105,9 +106,17 @@ function App() {
   }
   function show(n: number) {
     go(n);
-    window.scrollTo(0, 0);
-    requestAnimationFrame(() => document.querySelector("h1")?.focus());
+    turn((x) => x + 1);
   }
+  // With the new screen, never a frame later: a late focus would take the
+  // keyboard from someone already typing, and cut their passphrase short.
+  React.useLayoutEffect(() => {
+    if (!turns) return;
+    window.scrollTo(0, 0);
+    document.querySelector<HTMLElement>("main h1")?.focus({
+      preventScroll: true,
+    });
+  }, [turns]);
   const replaceAllowed = () =>
     !hasWork ||
     confirm(
