@@ -1,23 +1,32 @@
 # Changelog
 
-## Unreleased — contextual beta candidate
+## 0.5.0-beta.1 — 22 December 2026
 
-- A contextual rules engine distinguishes reported exposure, possibility, explicit exclusion, unknown context and contradictory statements. Each finding can be reviewed and corrected.
-- The action plan incorporates the selected categories, uncertainty and self-reported context. Recommendations include sources and completion criteria.
-- The results view separates task progress from vigilance, with a print layout for local PDF export.
+### Added
 
-- Project governance now covers bilingual contributions, synthetic examples and handling of sensitive reports.
-- An independent usability protocol defines the timing task, privacy checks and evidence needed before a stable release.
-- The launch kit includes a French demonstration script and feedback invitation.
+- Three entry points: a notice, a leak search, or simple prevention.
+- Import of TXT, PDF and EML files, read on the device.
+- Search in the public Have I Been Pwned list, and a private password check. Both are optional.
+- Warning signs for scam messages, and a path for people who already replied.
+- Explained risks: cause, data involved, unknowns and matching actions.
+- Advice by country, with limits, sources and time frames up to 90 days.
+- Four letter templates, notes, history, and an optional encrypted case.
+- Browser, accessibility, offline and PDF tests in CI, and a software bill of materials.
 
-Before tagging, reconcile the detection, recommendation and export changes against the exact candidate commit. Publish the tested versions, limitations and any open release blockers.
+### Changed
 
-## Public beta baseline
+- New reading engine. It scored 81.93% on an unseen corpus (version 3.4), against 60.07% for the old one. The 95% goal is not met.
+- The language follows the browser. The full-screen language question is gone.
+- Unclear exclusions become "unknown" instead of "safe".
 
-[Snapshot 5f46a0d](https://github.com/enamont94/AfterLeak/commit/5f46a0d200386fcdf70781f1701bbfea4273a0f7)
+### Removed
 
-- Local English and French analysis with three fictional scenarios, manual category review and a sample plan.
-- Interactive checklist, browser print, text export and optional email draft.
-- Offline app shell, language preference, reduced-motion support and open-source documentation.
+- Typing effect, category gallery and the old rule set.
 
-The initial keyword matcher could suggest protected categories. Results depended on careful human review.
+### Known problems
+
+See [remaining defects](docs/REMAINING_DEFECTS.md).
+
+## Earlier public beta — 21 December 2026
+
+Local analysis in two languages, manual review, checklist, print and text export, offline use.
