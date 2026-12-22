@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "3.3.0";
+export const taxonomyVersion = "3.4.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -17,6 +17,14 @@ const definitions: Definition[] = [
     "Carte ou numéro de carte",
     "Card or card number",
     /(?:numeros? de )?cartes? (?:de (?:credit|debit|paiement)|bancaires?|bleues?)|numeros? de cartes?|(?:credit|debit|payment|bank) cards?|card (?:numbers?|details|data|information)|cb/,
+  ],
+  // A truncated number cannot pay for anything: it must not trigger a card block.
+  [
+    "cardpartial",
+    0,
+    "Numéro partiel de carte",
+    "Partial card number",
+    /(?:(?:4|four|quatre) )?(?:derniers? chiffres?|last (?:4|four)(?: digits?)?|final (?:4|four) digits) (?:de |du |des |of )?(?:(?:votre|vos|la|le|your|the|numero) (?:de )?)*(?:(?:credit |debit |payment |bank )?cards?(?: numbers?)?|cartes?(?: (?:bancaires?|de (?:paiement|credit)))?)|(?:truncated|partial|masked) (?:(?:credit|debit|payment|bank) )?card (?:numbers?|details|data)|numeros? (?:partiels?|tronques?|masques?) de (?:votre |la )?cartes?(?: bancaires?)?|numeros? de cartes?(?: bancaires?)? (?:partiels?|tronques?)/,
   ],
   [
     "cvv",
@@ -44,7 +52,7 @@ const definitions: Definition[] = [
     1,
     "Mot de passe",
     "Password",
-    /mots? de pass(?:e|es)?|mdp|codes? secrets?|passwords?|passcodes?|passphrases?/,
+    /(?<!(?:gestionnaires?|coffre) de )mots? de pass(?:e|es)?|mdp|codes? secrets?|passwords?(?! (?:managers?|vaults?))|passcodes?|passphrases?/,
   ],
   [
     "hash",
@@ -187,7 +195,7 @@ const definitions: Definition[] = [
     5,
     "Téléphone",
     "Phone",
-    /telefones?|telephones?(?: portables?| mobiles?)?|mobiles?|(?<!ordinateurs? )portables?|(?:cell ?|smart)?phones?|numeros? de portable/,
+    /telefones?|telephones?(?: portables?| mobiles?)?|(?<!(?:t|free|sfr|orange|bouygues|virgin|boost|metro|cricket|mint|lyca|lebara|nrj|poste|telecom|us|application|applications|appli|site|version) )mobiles?(?! (?:apps?|applications?|banking|sites?|money))|(?<!ordinateurs? )portables?|(?:cell ?|smart)?phones?|numeros? de portable/,
   ],
   [
     "email",
@@ -258,6 +266,13 @@ const definitions: Definition[] = [
     "Adresse professionnelle",
     "Work address",
     /adresses? de (?:votre |leur |son )?lieu de travail|adresses? (?:professionnelles?|du lieu de travail|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
+  ],
+  [
+    "intimate",
+    4,
+    "Orientation sexuelle, opinions, origine",
+    "Sexual orientation, beliefs, origin",
+    /orientations? sexuelles? opinions origine|sexual orientations? beliefs origin|orientations? sexuelles?|vie sexuelle|preferences? (?:sexuelles?|intimes?)|(?:convictions?|croyances?|opinions?|appartenances?) (?:religieuses?|politiques?|philosophiques?|syndicales?)|origines? (?:ethniques?|raciales?)|sexual (?:orientations?|preferences?|fetishes)|(?:religious|political) (?:beliefs?|views?|opinions?|affiliations?)|(?:ethnic|racial) origins?|ethnicit(?:y|ies)/,
   ],
   [
     "biometric",

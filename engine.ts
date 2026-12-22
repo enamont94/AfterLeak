@@ -133,9 +133,9 @@ const unconfirmed =
 const advice =
   /\b(?:consider (?:re)?(?:setting|changing)|par precaution|(?:change|changer|modifiez|modifier|verifiez|renouvelez|renouveler|reinitialisez|reinitialiser|changez|surveillez|update|reset|rotate|check|monitor|replace) (?:tous |all )?(?:votre|vos|le|les|la|your|the)|as a precaution|revoke your|recommend\w*|recommand\w*|conseillons|do not share|never share|avoid sharing|ne communiquez|ne partagez|contactez nous|contact us|will never|vous invitons|(?:saisir|saisissez|renseignez|communiquez|confirmez|entrez|enter|provide|confirm|submit|type) (?:your|votre|vos))\b/;
 const uncertainty =
-  /\b(?:peut etre|se peut|serai\w*|vraisemblablement|doute\w* (?:sur|subsiste\w*|persiste\w*|demeure\w*|plane\w*)|sans certitude|pourrai\w*|aurai\w*|susceptible\w*|eventuel\w*|ont pu|a pu|peuvent|potentiel\w*|possib\w*|n excluons pas|ne peut etre exclu\w*|(?:pas|plus) en mesure d (?:exclure|ecarter)|pas exclu|pas ecarte\w*|ne pouvons exclure|risque de|probabl\w*|peut avoir|auraient|semble\w*|may|might|potentially|could|potential\w*|suspect\w*|likely|cannot be (?:ruled out|excluded)|cannot rule out|can t rule out|can t exclude|cannot exclude|not ruled out|perhaps|if|si)\b/;
+  /\b(?:peut etre|se peut|serai\w*|vraisemblablement|doute\w* (?:sur|subsiste\w*|persiste\w*|demeure\w*|plane\w*)|sans certitude|pourrai\w*|aurai\w*|susceptible\w*|eventuel\w*|ont pu|a pu|peuvent|potentiel\w*|possib\w*|n excluons pas|ne (?:peut|saurait)(?: \w+){0,3} etre exclu\w*|(?:pas|plus) en mesure d (?:exclure|ecarter)|pas exclu|pas ecarte\w*|ne pouvons exclure|risque de|probabl\w*|peut avoir|auraient|semble\w*|may|might|potentially|could|potential\w*|suspect\w*|likely|cannot be (?:ruled out|excluded)|cannot rule out|can t rule out|can t exclude|cannot exclude|not ruled out|perhaps|if|si)\b/;
 const protectedTerms =
-  /\b(?:non (?:extrait|copie|transmis|envoye)\w*|stayed out of|exclude|excludes|unaffected|uncompromised|unexposed|untouched|unimpacted|spared|unharmed|hidden|masque\w*|truncated|redacted|(?:est|sont|reste\w*|demeure\w*) (?:bien |toujours |parfaitement )?en (?:securite|surete)|(?:remain\w*|stay\w*|is|are|were|was) (?:fully )?(?:safe|secure)|excluded|epargne\w*|hors (?:de |du )?perimetre|exclu(?:s|e|es)?|intact\w*|a l abri|a l ecart|a l abri|(?:remain\w*|stay\w*|are|were) (?:fully )?(?:protected|private|confidential)|outside (?:the )?scope|(?:est |sont )?(?:reste|demeure)\w* confidentiel\w*|(?:rest\w*|demeur\w*|sont|est) (?:bien )?protege\w*)\b/;
+  /\b(?:non (?:extrait|copie|transmis|envoye)\w*|escaped|(?:a|ont) echappe|stayed out of|exclude|excludes|unaffected|uncompromised|unexposed|untouched|unimpacted|spared|unharmed|hidden|masque\w*|truncated|redacted|(?:est|sont|reste\w*|demeure\w*) (?:bien |toujours |parfaitement )?en (?:securite|surete)|(?:remain\w*|stay\w*|is|are|were|was) (?:fully )?(?:safe|secure)|excluded|epargne\w*|hors (?:de |du )?perimetre|exclu(?:s|e|es)?|intact\w*|a l abri|a l ecart|a l abri|(?:remain\w*|stay\w*|are|were) (?:fully )?(?:protected|private|confidential)|outside (?:the )?scope|(?:est |sont )?(?:reste|demeure)\w* confidentiel\w*|(?:rest\w*|demeur\w*|sont|est) (?:bien )?protege\w*)\b/;
 const denial =
   /\b(?:n (?:ont|a|avaient|avait|est|etaient|etait|auraient|aurait|ait|aient|apparai\w*|etant|incluai\w*|inclu\w*|y)|ne (?:sont|seraient|seront|figurent|font|contient|concerne|comprend|touche|s agi\w*|faisaient|figure|figurai\w*|contenai\w*|comport\w*|sembl\w*|fait)) (?:\w+ ){0,3}(?:pas|jamais|nullement|aucun\w*)\b|\b(?:pas de|aucun\w*|jamais|non|sans|pas d|nullement|not|never|no|weren t|wasn t|didn t|haven t|hasn t|hadn t|isn t|aren t|neither|none|except|sauf|pas (?:du tout )?(?:impacte|touche|concerne|affecte|compromis|vole|expose|derobe)\w*|excluding|hormis|excepte\w*)\b/;
 // Distinguish exposure predicates from the property of being public by design.
@@ -143,7 +143,7 @@ const denial =
 const disclosure =
   /\b(?:(?:ete|ete aussi|avons|a|ont|seraient|etre|sont|est) (?:communique[es]*|extrait[es]*)|extraction (?:frauduleuse|illegitime|non autorisee)|(?:a|ont|ete|etre|aurait|avons|pu) (?:lu[es]*)|(?:a|ont) (?:peut etre )?lu[es]*|(?:have|had|has) seen|captured|(?:at no point|never) .{0,80}access)\b/;
 const disclosureContext =
-  /\b(?:sans (?:accord|autorisation|consentement|permission|connexion|identification)|without (?:consent|permission|authorization|authorisation)|(?:wrong|unintended|unauthori[sz]ed) (?:address|party|household|recipient|person|customer)|mauvais(?:e)? (?:destinataire|adresse|client)|par erreur|by mistake|accidental\w*|par inadvertance|a (?:tous|d autres|un autre|un homonyme|des tiers|n importe qui)|(?:to|let|allowed|allowing|enabled) (?:anyone|everyone|any|other|strangers|all)|permis a|public (?:site|dashboard|page)|another (?:policy ?holder|household|customer|client|patient|member|user|person|company)|printing error)\b/;
+  /\b(?:sans (?:accord|authentification|controle|protection|autorisation|consentement|authentification|controle|protection|permission|connexion|identification)|without (?:consent|permission|authorization|authorisation)|(?:wrong|unintended|unauthori[sz]ed) (?:address|party|household|recipient|person|customer)|mauvais(?:e)? (?:destinataire|adresse|client)|par erreur|by mistake|accidental\w*|par inadvertance|a (?:tous|d autres|un autre|un homonyme|des tiers|n importe qui)|(?:to|let|allowed|allowing|enabled) (?:anyone|everyone|any|other|strangers|all)|permis a|public (?:site|dashboard|page)|another (?:policy ?holder|household|customer|client|patient|member|user|person|company)|printing error)\b/;
 const visibility =
   /\b(?:sent|received|joint[es]*|showed|shown|see|seen|view|viewable|voir|apercevoir|readable|displayed|envoye\w*|affiche\w*|visible\w*|accessible\w*|publics?|publiques?|consultable\w*)\b/;
 const possibilityOfExposure =
@@ -153,13 +153,13 @@ const explicitScopeDenial =
 const safeguard =
   /\b(?:n (?:a|ont|avait|avaient|etait|etaient|est)|ne (?:sont|seront)|was|were) (?:pas|not) (?:ete )?(?:chiffr\w*|protege\w*|encrypted|protected) (?:and|et) /g;
 const notExcluded =
-  /\b(?:(?:pas|plus) en mesure d (?:exclure|ecarter)|n excluons pas|ne peut etre exclu\w*|pas exclu|pas ecarte\w*|ne pouvons exclure|cannot be ruled out|cannot rule out|can t rule out|can t exclude|cannot exclude|not ruled out)\b/;
+  /\b(?:(?:pas|plus) en mesure d (?:exclure|ecarter)|n excluons pas|ne (?:peut|saurait)(?: \w+){0,3} etre exclu\w*|pas exclu|pas ecarte\w*|ne pouvons exclure|cannot be ruled out|cannot rule out|can t rule out|can t exclude|cannot exclude|not ruled out)\b/;
 const notImpossible =
   /\b(?:pas (?:du tout )?(?:impossible|improbable|invraisemblable)|not (?:impossible|unlikely|inconceivable))\b/;
 // "It is not accurate that X was not exposed" asserts exposure. Without the
 // inner negation the same frame rejects the claim that follows.
 const falseClaim =
-  /\b(?:(?:n est pas|n etait pas|serait) (?:exact|vrai|correct|inexact|faux|errone)|(?:est|etait) (?:inexact|faux|errone)|(?:isn|wasn) t (?:true|accurate|correct|the case)|(?:is|was|would be|be) (?:not (?:true|accurate|correct|the case)|wrong|untrue|inaccurate|incorrect|false)) (?:de (?:dire|penser|croire|pretendre)|to (?:say|claim|think|suggest|believe))? ?(?:que|qu|that)\b/;
+  /\b(?:(?:n est pas|n etait pas|serait) (?:exact|vrai|correct|inexact|faux|errone)|(?:est|etait) (?:inexact|faux|errone)|(?:isn|wasn) t (?:true|accurate|correct|the case)|(?:is|was|would be|be) (?:not (?:true|accurate|correct|the case)|wrong|untrue|inaccurate|incorrect|false)) (?:de (?:dire|penser|croire|pretendre)|d affirmer|to (?:say|claim|think|suggest|believe))? ?(?:que|qu|that)\b/;
 const emphasis =
   /\b(?:sans (?:aucun |nul )?doute|(?:il n y a )?aucun doute|nul doute|(?:there is |there s )?no doubt|without (?:a |any )?doubt|undoubtedly|sans changement|sans motif\w*(?: legitime)?|(?:ce )?qui n aurait jamais du(?: arriver| etre| se produire)?|(?:which |this )?should never have happened|(?:not only|non seulement|pas seulement))\b(?: (?:que|qu|that))?/g;
 // "The records were left visible for two days" needs no verb of theft.
@@ -202,16 +202,46 @@ const wrongPerson =
 const likely =
   /\b(?:probabl\w*|(?:more than |quite |very )?likely|(?:may|might|could) (?:\w+ )?have|(?:a|ont) pu (?:etre|avoir))\b/;
 const cannotGuarantee =
-  /\b(?:ne (?:pouvons|peut|pouvez|sommes) (?:pas |plus )(?:en mesure de )?(?:affirmer|garantir|certifier|assurer)|(?:cannot|can t|can no longer|unable to) (?:guarantee|assure|promise|be sure|say))\b/;
+  /\b(?:ne (?:pouvons|peut|pouvez|sommes) (?:pas |plus )(?:en mesure de )?(?:affirmer|garantir|certifier|assurer|dire|promettre)|(?:cannot|can t|can no longer|unable to) (?:guarantee|assure|promise|be sure|say))\b/;
 // Elliptic follow-up: "Your phone number may also have been."
 const ellipsis =
   /\b(?:(?:may|might|could) (?:also |well )?(?:have been|be)(?: as well| too)?|pourrai\w* (?:aussi |egalement )?(?:l )?(?:etre|avoir ete)(?: aussi| egalement)?)$/;
+// "No evidence of misuse", "not readable": usual notice wording that says nothing
+// about exposure. Reading it as "not exposed" would clear stolen data.
+const noEvidence =
+  /\b(?:rien n (?:indique|laisse (?:penser|supposer)|suggere|montre)|nothing (?:to )?(?:indicates?|suggests?)|(?:(?:we|nous|il|there|there s)(?: \w+){0,4} )?(?:no|not (?:\w+ )?any|aucun\w*|pas d|pas de|pas (?:connaissance|constate|observe|detecte|identifie|releve) d\w*|not aware of(?: any)?)(?: \w+)? (?:evidence|proof|indications?|signs?|reason to believe|reports?|instances?|cas|preuves?|indices?|traces?|elements?|signes?|raison de (?:croire|penser)))\b(?: (?:that|que|qu|of|d|de|to suggest|suggesting|laissant penser|indiquant|at this (?:time|point)|a ce (?:stade|jour)))*/g;
+const misused =
+  /\b(?:(?:(?:has|have|had|was|were|is|are|be|been|being|ait|aient|a|ont|soit|soient|ete|etre) )+(?:actually |fraudulently |improperly |effectivement |frauduleusement )?(?:misused|abused|used|utilise\w*|exploite\w*|detourne\w*)|(?:any |une? |d |l )?(?:(?:actual|fraudulent|improper|attempted) )?(?:misuse|fraud|fraudulent use|utilisation|usage|exploitation)(?: (?:frauduleu\w+|abusi\w+|malveillante?|illicite|detournee?))?(?: (?:of|involving|de|d|des|du))?)\b(?: (?:fraudulently|improperly|maliciously|frauduleusement|de (?:maniere|facon) \w+|a des fins \w+|for (?:fraud|identity theft|\w+ purposes)))?/g;
+const notMisused =
+  /\b(?:(?:have|has|had|were|was) not (?:yet )?(?:been )?|(?:n (?:a|ont|avait|avaient) )(?:pas|jamais) (?:encore )?ete )(?:misused|abused|(?:fraudulently )?used|utilise\w*|exploite\w*|detourne\w*)\b(?: a des fins \w+| frauduleusement| fraudulently)?|\b(?:(?:and|et|is|are|was|were|ne sont|n est|n etaient|n etait|donc|therefore|thus|so|hence|ils|elles|they) )*(?:(?:not|pas|non|cannot be|can t be) (?:directly |directement |easily |facilement )?(?:readable|legible|lisibles?|exploitables?|usable|utilisables?|dechiffr\w+|decrypted|read in clear|(?:stockes? |conserves? |stored )?(?:en clair|in (?:clear|plain) ?text))|unreadable|illisibles?|inexploitables?)\b/g;
+const observed =
+  /\b(?:n (?:a|ont) (?:a ce (?:jour|stade) )?ete (?:constate|observe|signale|detecte|releve|identifie)\w*|(?:has|have) been (?:reported|detected|observed|identified))\b/g;
+function withoutMisuse(s: string) {
+  let out = s.replace(notMisused, " ");
+  const claimless = out.replace(noEvidence, " ");
+  if (claimless !== out && claimless.replace(misused, " ") !== claimless)
+    out = claimless.replace(misused, " ").replace(observed, " ");
+  else
+    out = out.replace(
+      /\b(?:aucun\w*|no) (?:known |fraudulent )?(?:misuse|usage|utilisation|exploitation|use)(?: (?:frauduleu\w+|abusi\w+|malveillante?|illicite))?(?: (?:of|de|d|des|du))?\b/g,
+      " ",
+    );
+  return out === s ? s : out.replace(/ +/g, " ").trim();
+}
 type Verdict = [Status, string];
 function classify(
   input: string,
   question: boolean,
   inBreach: boolean,
 ): Verdict {
+  const rest = withoutMisuse(input);
+  if (rest === input) return judge(input, question, inBreach);
+  const verdict = judge(rest, question, inBreach);
+  return /^(?:context|scope-list|mention|protected)/.test(verdict[1])
+    ? [unknown, "misuse-only"]
+    : verdict;
+}
+function judge(input: string, question: boolean, inBreach: boolean): Verdict {
   // Negating a safeguard does not negate a later theft.
   let s = input
     .replace(
@@ -220,6 +250,10 @@ function classify(
     )
     .replace(safeguard, " ")
     .replace(emphasis, " ")
+    .replace(
+      /^.{0,80}?\b(?:ce n (?:est|etait) pas (?:exact|vrai|correct)|(?:this|that|it) (?:is|was) (?:not (?:accurate|true|correct)|wrong|incorrect)) (?=(?:votre|vos|your|the|les?|la) )/,
+      "",
+    )
     .replace(
       /\b(?:an? |un |une )?(?:unknown|inconnue?) (?:person|party|third|individual|actor|user|personne|tiers)\b/g,
       " intruder ",
@@ -346,7 +380,7 @@ function classify(
           "",
         )
         .replace(
-          /\b(?:sans (?:accord|autorisation|consentement|permission|connexion|certitude|identification)|non autorise\w*|non securise\w*|not only|non seulement)\b/g,
+          /\b(?:sans (?:accord|autorisation|consentement|authentification|controle|protection|permission|connexion|certitude|identification)|non autorise\w*|non securise\w*|not only|non seulement)\b/g,
           "",
         ),
     ) &&
@@ -812,6 +846,28 @@ export function analyze(text: string): Finding[] {
             (heading ? heading.slice(0, 100) + "\n" : "") +
             part.slice(start, start + 200).trim(),
         });
+      }
+    }
+    // "…encrypted and not readable, but the file was taken": the theft wins.
+    if (current.some((c) => c.rule === "misuse-only")) {
+      const rest = withoutMisuse(whole);
+      if (
+        affirmative.test(rest) &&
+        !denial.test(rest) &&
+        !uncertainty.test(rest) &&
+        !unconfirmed.test(rest) &&
+        !advice.test(rest)
+      ) {
+        const [reason, reasonEn] = explanation(confirmed, rest);
+        for (const c of current)
+          if (c.rule === "misuse-only")
+            Object.assign(c, {
+              status: confirmed,
+              rule: "event",
+              reason,
+              reasonEn,
+              evidence: raw.slice(0, 200),
+            });
       }
     }
     claims.push(...current);

@@ -91,10 +91,14 @@ const datasets = {
   "final-4": parse("final-4"),
   "held-out": parse("held-out"),
 };
+const dated = split !== "final-5";
 const cases = datasets[split].map((item) => {
   const matches = analyze(item.text);
   const actual = new Map();
-  for (const { id, status: s } of matches) {
+  for (const { id: found, status: s } of matches) {
+    // Corpora labelled before 3.4 have one card category and no intimate one.
+    const id = dated && found === "cardpartial" ? "card" : found;
+    if (dated && (found === "intimate" || actual.has(id))) continue;
     assert(
       ids.includes(id) && Object.values(status).includes(s) && !actual.has(id),
       item.key + " invalid prediction " + id,

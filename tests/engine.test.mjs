@@ -177,3 +177,60 @@ test("A service name or portal adjective cannot exclude exposure", () => {
     ["employer"],
   );
 });
+test("denying misuse never clears data that was taken", () => {
+  for (const [text, expected] of [
+    [
+      "Nous n’avons pas d’indication que votre numéro de sécurité sociale, présent dans le fichier dérobé, ait été utilisé.",
+      { ssn: C },
+    ],
+    [
+      "Your passwords were encrypted and therefore not readable, but the encrypted file was taken.",
+      { password: C },
+    ],
+    [
+      "We have no evidence that your SSN or bank account number has been misused, although both were contained in files copied by the attacker.",
+      { ssn: C, bank: C },
+    ],
+    [
+      "Nous n’avons aucune preuve d’une utilisation frauduleuse de votre IBAN, qui figurait dans les fichiers volés.",
+      { iban: C },
+    ],
+    [
+      "À ce jour, aucune utilisation frauduleuse de votre IBAN n’a été constatée.",
+      { iban: U },
+    ],
+    [
+      "A hacker stole your email. Your password was not used.",
+      { email: C, password: U },
+    ],
+    [
+      "Vos trajets et leur géolocalisation ont été exposés sur un serveur accessible sans authentification.",
+      { location: C },
+    ],
+    [
+      "It is not the case that your phone number escaped this incident.",
+      { phone: C },
+    ],
+  ])
+    assert.deepEqual(statuses(text), expected, text);
+});
+test("service names are not data; a partial card number is not a full one", () => {
+  assert.deepEqual(
+    statuses(
+      "Following the T-Mobile data breach, your email address was stolen.",
+    ),
+    { email: C },
+  );
+  assert.deepEqual(
+    statuses("Free Mobile a été victime d’une cyberattaque."),
+    {},
+  );
+  assert.deepEqual(statuses("Password Manager Inc. was hacked."), {});
+  assert.deepEqual(statuses("Your mobile was leaked."), { phone: C });
+  assert.deepEqual(
+    statuses(
+      "Seuls les quatre derniers chiffres de votre carte bancaire ont été exposés.",
+    ),
+    { cardpartial: C },
+  );
+});
