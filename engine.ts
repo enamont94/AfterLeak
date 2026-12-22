@@ -53,7 +53,7 @@ const vocabulary =
   );
 // Real words one letter away from the vocabulary must survive.
 const genuine =
-  "adresser adressee adressees adressez adressent adressait addressed addressee bancaires".split(
+  "medicare adresser adressee adressees adressez adressent adressait addressed addressee bancaires".split(
     " ",
   );
 const repaired = new Map<string, string>(
@@ -109,6 +109,15 @@ function normalize(s: string) {
         "est reste protege",
       )
       .replace(/\bn (?:a|ont|avait|avaient) pas echappe\b/g, "ont ete copie")
+      // "An unidentified visitor", "was not recovered": no claim about the data.
+      .replace(
+        /\bnon (?:autorise|habilite|identifie|securise|protege|chiffre|consenti|sollicite)\w*/g,
+        "sans autorisation",
+      )
+      .replace(
+        /\b(?:et )?(?:n (?:a|ont) (?:pas|jamais) (?:encore )?(?:ete )?retrouve\w*|(?:has|have|was|were) (?:not|never) (?:yet )?(?:been )?(?:recovered|found|returned))\b/g,
+        " ",
+      )
       .replace(
         /\b(?:not (?:one|a single) .{1,30} (?:was|were) left|left no .{1,30}) un(copied|touched|read|opened)\b/g,
         "were copied",
@@ -120,7 +129,7 @@ function normalize(s: string) {
 const affirmative =
   /\b(?:skimmed|capte(?:e|es|s)?|(?:left|leave) (?:our|the) (?:network|systems?|servers?|premises)|quitte\w* (?:nos|notre|le|les) (?:serveurs?|systemes?|reseau|locaux)|(?:re)?partis? avec|affecte\w*|concerne\w*|touche\w*|expos(?:e\w*|ition)|consulte(?:e|es|s)?|accede\w*|derobe\w*|copie(?:e|es|s)?|divulgu\w*|publie\w*|diffuse\w*|compromi\w*|fuites?|fuitees?|revele\w*|pirate\w*|vole\w*|soutire\w*|exfiltr\w*|partage\w*|telecharge\w*|recupere\w*|subtilise\w*|obtenu\w*|intercepte\w*|(?:port(?:e|ait|aient|ant)|ayant porte) sur|entre les mains de|mis(?:e|es|s)? en vente|en vente sur|ete (?:voler|pirater|derober|exposer|consulter|copier|divulguer|compromettre)|aspire(?:e|es|s)?|siphonne\w*|harvested|acquired|scraped|put up for sale|offered for sale|open server|unsecured (?:server|bucket|database)|at risk|en danger|mis(?:e|es)? en cause|impacte\w*|en cause|seen by|(?:was|were) seen|can now (?:see|read)|elements vus|vus? par|parvenu\w*|en libre acces|libre acces|trainai\w*|readable|traded|resurfaced|leake|l (?:a|ont|est|sont) (?:ete )?(?:aussi|egalement)|emporte\w*|ended up in|indexed by|indexe\w* par|(?:unprotected|unsecured|misconfigured|public) .{0,20}(?:bucket|server|folder|storage|database)|acquisition|obtention|(?:went|gone) missing|disparu\w*|(?:ete|was|were) (?:opened|ouvert\w*)|hijacked|hacked|dumped|pris|prise|prises|sorti(?:e|es|s)?|captured|grabbed|lifted|swiped|walked away with|made off with|got hold of|(?:now )?(?:has|have|holds?) (?:your|a copy of|copies of) .{1,60}(?:outside|attacker\w*)|(?:outside|attackers?|criminals?|hackers?|intruders?|third part(?:y|ies)|strangers?) .{0,40}(?:now )?(?:has|have|holds?|possess\w*|obtain\w*)|(?:attaquants?|pirates?|tiers|cybercriminels?|malfaiteurs?|escrocs?|inconnus?) .{0,40}(?:detien\w*|dispos\w*|posse\w*)|en possession de|in possession of|in the hands of|(?:tomb|retrouv)\w* .{0,30}(?:nature|ligne|internet|public|poubelle|benne|forum|tiers|mains|dark ?web)|dans la nature|(?:posted|surfaced|circulat\w*|appeared|found) .{0,30}(?:online|internet|forum|dark ?web|public|trash|dumpster)|circul(?:e|ent|ait|aient)|televerse\w*|uploaded|mis(?:e|es|s)? en ligne|egare(?:e|es|s)?|misplaced|lost|spilled|harponne\w*|capture(?:e|es|s)|rafle\w*|recopie\w*|detourne\w*|vendu(?:e|es|s)?|sold|revendu\w*|transmis\w*|devoile\w*|acces (?:illicite|non autorise|frauduleux)|eu acces|pris connaissance|compromission|perdu\w*|acces a vos|did not affect|didn t affect|were released|was released|publicly accessible|unauthori[sz]ed export|divulgation de|breached|leak(?:ed|s)?|compromised|accessed|disclosed|revealed|exfiltration|theft of|download of|viewed|exposed|exposure|stolen|stole|taken|copied|shared|downloaded|published|affected|involved|impacted|intercepted|obtained|read|retrieved|unauthori[sz]ed access|gained access|able to access|had access to|access to your|made public|rendu\w* (?:public|publiqu|visible)\w*)\b/;
 const unconfirmed =
-  /\b(?:not (?:\w+ ){0,3}enough to (?:tell|say|know|determine|establish)|(?:ne )?(?:sait|savons) pas|not sure|don t know|aucune conclusion|no conclusion|(?:determin|verif|check|etabli|savoir|assess|confirm|investigat|examin|review|verifient)\w* (?:encore |still )?(?:if|whether|si)|aucun\w* (?:preuve|indication|indice|trace)|pas de (?:preuve|trace|confirmation)|no (?:evidence|proof|sign|indication|confirmation)|(?:cannot|can t|unable to|not able to|could not) confirm|pas (?:en mesure de )?confirmer|ignorons|ne savons pas|incertain\w*|pas de certitude|indetermine\w*|impossible de confirmer|(?:does not|doesn t|did not|didn t) (?:say|specify|clarify|state) whether|no indication|no reason to believe|yet to confirm|still investigating whether|we do not know|unable to determine|reste ouverte|remains unresolved|unknown|inconnu\w*|reste a (?:verifier|confirmer)|unclear|not confirmed|non confirme\w*|non etabli\w*|ne permet (?:pas )?d (?:affirmer|etablir|indiquer|conclure)|nothing (?:to )?(?:suggest|indicate)s?|(?:has|have) not (?:yet )?(?:determined|established))\b/;
+  /\b(?:not (?:\w+ ){0,3}enough to (?:tell|say|know|determine|establish)|(?:ne )?(?:sait|savons) pas|not sure|don t know|aucune conclusion|no conclusion|(?:determin|verif|check|etabli|savoir|assess|confirm|investigat|examin|review|verifient)\w* (?:encore |still )?(?:if|whether|si)|aucun\w* (?:preuve|indication|indice|trace)|pas de (?:preuve|trace|confirmation)|no (?:evidence|proof|sign|indication|confirmation)|(?:cannot|can t|unable to|not able to|could not) confirm|pas (?:en mesure de )?confirmer|ignorons|ne savons pas|incertain\w*|pas de certitude|indetermine\w*|impossible de confirmer|(?:does not|doesn t|did not|didn t) (?:say|specify|clarify|state) whether|no indication|no reason to believe|yet to confirm|still investigating whether|we do not know|unable to determine|reste ouverte|remains unresolved|unknown|inconnu\w*|reste a (?:verifier|confirmer)|unclear|not confirmed|non confirme\w*|non etabli\w*|ne permet\w* pas (?:de |d )(?:trancher|savoir|determiner|preciser)|ne permet (?:pas )?d (?:affirmer|etablir|indiquer|conclure)|nothing (?:to )?(?:suggest|indicate)s?|(?:has|have) not (?:yet )?(?:determined|established))\b/;
 const advice =
   /\b(?:consider (?:re)?(?:setting|changing)|par precaution|(?:change|changer|modifiez|modifier|verifiez|renouvelez|renouveler|reinitialisez|reinitialiser|changez|surveillez|update|reset|rotate|check|monitor|replace) (?:tous |all )?(?:votre|vos|le|les|la|your|the)|as a precaution|revoke your|recommend\w*|recommand\w*|conseillons|do not share|never share|avoid sharing|ne communiquez|ne partagez|contactez nous|contact us|will never|vous invitons|(?:saisir|saisissez|renseignez|communiquez|confirmez|entrez|enter|provide|confirm|submit|type) (?:your|votre|vos))\b/;
 const uncertainty =
@@ -157,6 +166,8 @@ const emphasis =
 const leftOpen =
   /\b(?:(?:laisse\w*|reste\w*|restai\w*|demeure\w*|left|remained|stayed) (?:\w+ )?(?:accessible|visible|consultable|public|readable|exposed|open|viewable)\w*|(?:accessible|visible|consultable)s? (?:publiquement|en ligne|par tous|sur internet)|publicly (?:visible|viewable))\b/;
 const ellipticPossibility = /\b(?:a|ont) (?:egalement |aussi )?pu l etre\b/;
+const onlyThese =
+  /^(?:seule?s?|only) .{1,100}?\b(?:ont|a|sont|est|was|were|have been|has been)\b(?! (?:not|pas|jamais))|\b(?:held|contained|contenait|showed) .{1,80} only$/;
 const cleft =
   /^(?:ce (?:n est|n etait|ne sont|n etaient) pas|it (?:is|was) not|it (?:isn|wasn) t)\b/;
 const misdirected =
@@ -223,6 +234,12 @@ function classify(
   if (!s || question) return [unknown, "question"];
   if (solicitation.test(s) && !/\b(?:never|jamais)\b/.test(s))
     return [unknown, "requested"];
+  if (
+    onlyThese.test(s) &&
+    !/\bni\b/.test(s) &&
+    (affirmative.test(s) || membership.test(s))
+  )
+    return [confirmed, "only"];
   const frame = falseClaim.exec(s);
   if (frame) {
     const rest = s.slice(frame.index + frame[0].length);
@@ -422,6 +439,7 @@ function split(raw: string): string[] {
       if (
         affirmative.test(clean) ||
         / (?:non|not)$/.test(clean) ||
+        / only$/.test(clean) ||
         disclosure.test(clean) ||
         explicitScopeDenial.test(clean) ||
         protectedTerms.test(clean) ||
@@ -482,12 +500,14 @@ function unwrap(text: string) {
     return text;
   return text
     .replace(/\u00ad/g, "")
-    .replace(/(?<!\p{L})(\p{L}{1,40})-[ \t]*\r?\n[ \t]*(?=\p{Ll})/gu, (_, left: string) =>
-      /^(?:e|peut|vous|nous|celui|celle|ceux|celles|mot|porte|sous|non)$/iu.test(
-        left,
-      )
-        ? left + "-"
-        : left,
+    .replace(
+      /(?<!\p{L})(\p{L}{1,40})-[ \t]*\r?\n[ \t]*(?=\p{Ll})/gu,
+      (_, left: string) =>
+        /^(?:e|peut|vous|nous|celui|celle|ceux|celles|mot|porte|sous|non)$/iu.test(
+          left,
+        )
+          ? left + "-"
+          : left,
     )
     .replace(
       /([\p{L}\p{N},’'()])[ \t]*\r?\n[ \t]*(?=\p{Ll}[\p{L}’']*(?:[ \t]|[.:,;]|\r?\n))/gu,
@@ -498,7 +518,7 @@ function unwrap(text: string) {
 const breachEvent =
   /\b(?:(?:acces|access|accede\w*|accessed|intrusion|exfiltr\w*|derobe\w*|vol|vole\w*|stolen|theft|breach\w*|leak\w*|fuite|violation|cyberattaque|cyberattack|ransomware|rancongiciel|attaque|attack\w*|pirat\w*|hack\w*|compromi\w*|expos\w*|divulg\w*|incident|unauthori[sz]ed|malveillant\w*|copied|copie\w*|downloaded))\b/;
 const reported =
-  /\b(?:data (?:breach|leak|incident)|violation de donnees|fuite de donnees|(?:security|privacy|cyber) ?incident|incident de (?:securite|livraison)|breach of security|cyberattaque|cyberattack|rancongiciel|ransomware|exfiltr\w*|derobe\w*|(?:ete|a|ont) vole\w*|stolen|vol d|leaked|fuite|hacked|pirate\w*|intru(?:s|der|sion)\w*|attaque|attack\w*|skimm(?:er|ed)|mis\w* en vente|for sale|script malveillant|unauthori[sz]ed|non autorise\w*|sans motif|sans autorisation|consulte\w* sans|acces (?:illegitime|illicite)|by mistake|par erreur|mauvais destinataire|wrong (?:company|person|recipient|address)|misconfigured|made public|went missing|perte d|lost|dumped|(?:indexed|opened) by|extrait\w*|(?:was|were|been) (?:accessed|copied|taken|exposed|published|disclosed|downloaded))\b/;
+  /\b(?:librement (?:consultable|accessible)\w*|(?:mauvaise|wrong) (?:liste|adresse|property|list|household|patient)|(?:another|autre) (?:patient|customer|client|household|salarie|employee|assure)|mistakenly (?:shared|sent|posted)|surfaced online|bad actor|aspire\w* par|permis a (?:un|d|des)|defaut de cloisonnement|proposes a la vente|pirate|perdue?s?|data (?:breach|leak|incident)|violation de donnees|fuite de donnees|(?:security|privacy|cyber) ?incident|incident de (?:securite|livraison)|breach of security|cyberattaque|cyberattack|rancongiciel|ransomware|exfiltr\w*|derobe\w*|(?:ete|a|ont) vole\w*|stolen|vol d|leaked|fuite|hacked|pirate\w*|intru(?:s|der|sion)\w*|attaque|attack\w*|skimm(?:er|ed)|mis\w* en vente|for sale|script malveillant|unauthori[sz]ed|non autorise\w*|sans motif|sans autorisation|consulte\w* sans|acces (?:illegitime|illicite)|by mistake|par erreur|mauvais destinataire|wrong (?:company|person|recipient|address)|misconfigured|made public|went missing|perte d|lost|dumped|(?:indexed|opened) by|extrait\w*|(?:was|were|been) (?:accessed|copied|taken|exposed|published|disclosed|downloaded))\b/;
 const restated =
   /\b(?:(?:our|the) (?:\w+ )?(?:notice|letter|message|email|statement) (?:of|dated|sent) .{1,30}(?:stated|said|told|indicated|reported)|(?:nous|on) (?:vous )?(?:avions|disait|disions|annoncait|annoncions|indiquions) .{0,20}(?:indique\w*|alerte\w*|que|qu|sur|informe\w*))\b/;
 const prior =
@@ -533,6 +553,24 @@ type Claim = {
   epoch: "prior" | "plain" | "update";
   date?: string;
 };
+// Telling someone that exposed data is safe is the worst possible mistake. An
+// exclusion therefore needs one plain denial; anything twisted is left open.
+const twisted =
+  /\b(?:possib\w*|pourrai\w*|aurai\w*|may|might|could|pas sur\w*|not sure|sans que|certitude|nul ne|(?:wrong|incorrect|untrue|false|faux|inexact|errone) (?:to|de|that|que)|pretendre|semble\w*|a priori|en principe|should|devrai\w*|normalement|(?:not|pas|jamais|never|aucun\w*|no) .{0,60}\b(?:not|jamais|never|sans|without|un(?:affected|touched|copied)|rien|nothing))\b/;
+function cautious(verdict: Verdict, s: string): Verdict {
+  const [status, rule] = verdict;
+  if (status !== excluded) return verdict;
+  const plain = s.replace(
+    /\b(?:car|parce que|puisque|because|since|as) (?:nous|we|it|they|elles?|ils?|les?|la) .*|\b(?:n est pas|ne sont pas|is not|are not) (?:stock|conserv|stored|kept)\w*\b|\b(?:qui )?(?:never had|do not store|don t (?:store|hold|have)|ne (?:les |la |le )?(?:stockons|conservons|collectons|detenons) (?:pas|jamais))\b/g,
+    " ",
+  );
+  return rule === "context-denial" ||
+    ((rule === "denial" || rule === "contrast" || rule === "out-of-scope") &&
+      twisted.test(plain) &&
+      !/\b(?:ni|neither|nor)\b/.test(plain))
+    ? [unknown, "unsure-denial"]
+    : verdict;
+}
 /** Resolve all claims about one category in one incident. */
 function resolve(claims: Claim[]): Claim {
   const asserted = claims.filter((c) => c.status !== unknown);
@@ -561,6 +599,15 @@ function resolve(claims: Claim[]): Claim {
   }
   const winner =
     live.find((c) => c.status === confirmed) ?? live[live.length - 1];
+  // An early all-clear, in a notice written to correct it, proves nothing.
+  if (winner.status === excluded && live.every((c) => c.epoch === "prior"))
+    return {
+      ...winner,
+      status: unknown,
+      rule: "outdated-denial",
+      reason: explanations[unknown][0],
+      reasonEn: explanations[unknown][1],
+    };
   return live.length < asserted.length
     ? {
         ...winner,
@@ -731,13 +778,16 @@ export function analyze(text: string): Finding[] {
           ? [confirmed, "exception"]
           : exception && previousStatus === confirmed
             ? [excluded, "exception"]
-            : classify(
+            : cautious(
+                classify(
+                  context,
+                  part.trim().endsWith("?"),
+                  inBreach ||
+                    current.some(
+                      (c) => c.status === confirmed || c.status === possible,
+                    ),
+                ),
                 context,
-                part.trim().endsWith("?"),
-                inBreach ||
-                  current.some(
-                    (c) => c.status === confirmed || c.status === possible,
-                  ),
               );
       previousStatus = status;
       const [reason, reasonEn] = explanation(status, context);

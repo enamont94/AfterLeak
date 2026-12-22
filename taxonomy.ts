@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "3.2.0";
+export const taxonomyVersion = "3.3.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -23,7 +23,7 @@ const definitions: Definition[] = [
     0,
     "Cryptogramme de carte",
     "Card security code",
-    /cryptogrammes?(?: visuels?)?|cvv2?|cvc2?|card security codes?|codes? de securite de (?:la )?carte/,
+    /cryptogrammes?(?: visuels?)?|cvv2?|cvc2?|card security codes?|codes? de securite de (?:la )?carte|code a trois chiffres/,
   ],
   [
     "expiry",
@@ -51,7 +51,7 @@ const definitions: Definition[] = [
     1,
     "Empreinte de mot de passe",
     "Password hash",
-    /(?:empreintes?|hashs?|hachages?) (?:des? |du |de vos |de votre )?mots? de passe|mots? de passe (?:haches?|hashes?)|hashed passwords?|passwords? hashes|hash de mot de passe|password (?:hash(?:es)?|digests?)|hash(?:es)? of (?:your )?passwords?/,
+    /(?:empreintes?|hashs?|hachages?) (?:des? |du |de vos |de votre )?mots? de passe|mots? de passe (?:sous forme )?(?:hache[es]*|hashe[es]*)|(?:version|forme|empreintes?) hachee?s?(?: et salee?s?)? (?:de |des |du )(?:votre |vos )?mots? de passe|hash de (?:votre )?password|hashed passwords?|passwords? hashes|hash de mot de passe|password (?:hash(?:es)?|digests?)|hash(?:es)? of (?:your )?passwords?/,
   ],
   [
     "username",
@@ -152,14 +152,14 @@ const definitions: Definition[] = [
     4,
     "Numéro de sécurité sociale",
     "Social security number",
-    /nirs?|numeros? de secu|ssns?|(?:numeros? de )?securite sociale|social security(?: numbers?)?/,
+    /nirs?|numeros? de secu|ssns?|(?:numeros? de )?securite sociale|social (?:security|insurance)(?: numbers?)?|numeros? d assurance sociale/,
   ],
   [
     "health",
     4,
     "Données médicales",
     "Health records",
-    /(?:medical|health) conditions?|(?:treatment|clinical|patient|diagnostic) (?:information|data|details|records?|notes?)|(?:lab(?:oratory)?|test) results?|examens? (?:biologiques?|medicaux)|informations? (?:medicales?|cliniques?|de sante)|comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
+    /(?:medical|health) conditions?|notes? (?:about|on) your treatment|treatments?|traitements? medicaux|allergies|comptes? rendus? de consultation|documents? medicaux|(?:treatment|clinical|patient|diagnostic) (?:information|data|details|records?|notes?)|(?:lab(?:oratory)?|test) results?|examens? (?:biologiques?|medicaux)|informations? (?:medicales?|cliniques?|de sante)|comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
   ],
   [
     "prescription",
@@ -194,7 +194,7 @@ const definitions: Definition[] = [
     6,
     "Adresse e-mail",
     "Email",
-    /adress?e?s? (?:de )?(?:courrier electronique|e ?mail|mail|courriel|electronique|de messagerie)s?|messageries? electroniques?|courriels?|e ?mails?(?: address(?:es)?)?|boites? mail|mails?(?! merge)/,
+    /adress?e?s? (?:de )?(?:courrier electronique|e ?mail|mail|courriel|electronique|de messagerie)s?|messageries? electroniques?|courriels?|electronic mail(?: address(?:es)?)?|e ?mails?(?: address(?:es)?)?|boites? mail|mails?(?! merge)/,
   ],
   [
     "ip",
@@ -215,7 +215,7 @@ const definitions: Definition[] = [
     6,
     "Géolocalisation",
     "Location",
-    /geolocalisations?|localisations?|coordonnees gps|positions? (?:gps|geographiques?)|gps|geolocations?|(?<!(?:de|en|la|du) )locations?(?: data)?/,
+    /geolocalisations?|localisations?|coordonnees gps|positions? (?:gps|geographiques?)|gps|geolocations?|(?<!(?:de|en|la|du|votre) )locations?(?: data)?/,
   ],
   [
     "device",
@@ -278,7 +278,7 @@ const definitions: Definition[] = [
     4,
     "Numéro fiscal",
     "Tax number",
-    /(?:numeros?|identifiants?) (?:fiscal|fiscaux|de contribuable)|avis d imposition|tax(?:payer)? (?:ids?|identification numbers?|numbers?|identifiers?|returns?)|tins?/,
+    /(?:numeros?|identifiants?) (?:fiscal|fiscaux|de contribuable)|avis d imposition|tax (?:notices?|reference numbers?)|tax(?:payer)? (?:ids?|identification numbers?|numbers?|identifiers?|returns?)|tins?/,
   ],
 ];
 export const taxonomy = definitions.map(([id, group, fr, en]) => ({
