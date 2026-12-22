@@ -6,6 +6,16 @@ const lazy = readdirSync("dist/assets")
   .filter((f) => /^pdf.*\.m?js$/.test(f))
   .map((f) => "assets/" + f)
   .sort();
+// The reader (model, vocabulary, WebAssembly runtime) is only downloaded on
+// request. Its cache survives updates of the application that do not change it.
+const reader = [
+  ...readdirSync("dist/assets")
+    .filter((f) => /\.wasm$/.test(f))
+    .map((f) => "assets/" + f),
+  ...["encoder.onnx", "head.onnx", "vocab.json"].map((f) => "reader/" + f),
+];
+const model = createHash("sha256");
+for (const file of reader) model.update(readFileSync("dist/" + file));
 const files = [
   "index.html",
   "favicon.svg",
@@ -32,6 +42,8 @@ writeFileSync(
 const scope = self.registration.scope;
 const prefix = "afterleak-" + scope + "-";
 const name = prefix + "${version.digest("hex").slice(0, 20)}";
+const readerName = prefix + "reader-${model.digest("hex").slice(0, 20)}";
+const reader = new Set(${JSON.stringify(reader)}.map(path => new URL(path, scope).href));
 const files = new Set(${JSON.stringify(files)}.map(path => new URL(path, scope).href));
 // The PDF reader is large: it is cached the first time someone uses it.
 const lazy = new Set(${JSON.stringify(lazy)}.map(path => new URL(path, scope).href));
@@ -42,7 +54,7 @@ self.oninstall = event => event.waitUntil(
 );
 self.onactivate = event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(prefix) && key !== name)
+    .filter(key => key.startsWith(prefix) && key !== name && key !== readerName)
     .map(key => caches.delete(key))
   )).then(() => self.clients.claim())
 );
@@ -54,8 +66,8 @@ self.onfetch = event => {
   if (request.mode === "navigate") url.search = "";
   url.hash = "";
   const key = url.href === scope ? new URL("index.html", scope).href : url.href;
-  if (lazy.has(key)) {
-    event.respondWith(caches.open(name).then(async cache => {
+  if (lazy.has(key) || reader.has(key)) {
+    event.respondWith(caches.open(reader.has(key) ? readerName : name).then(async cache => {
       const hit = await cache.match(key);
       if (hit) return hit;
       const response = await fetch(key, {credentials:"omit"});

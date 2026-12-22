@@ -7,7 +7,7 @@ const definitions: Definition[] = [
     0,
     "Coordonnées bancaires",
     "Bank details",
-    /rib|coordonnees? bancaires?|(?:donnees?|informations?|references?) bancaires?|(?:numeros? de )?comptes? bancaires?|releves? d identite bancaire|bank(?:ing)? (?:details|accounts?|information|data|records)|account numbers?|routing numbers?/,
+    /ribs?|coord(?:onnees?)? bancaires?|releves? (?:de compte |de comptes )?bancaires?|bank (?:account )?statements?|bank or (?:social security|card|credit card) (?:details|information|data)|mandats? de prelevement|(?:donnees?|informations?|references?) bancaires?|(?:numeros? de )?comptes? bancaires?|releves? d identite bancaire|bank(?:ing)? (?:details|accounts?|information|data|records)|account numbers?|routing numbers?|financial (?:account )?(?:information|data|details|accounts?)|(?:donnees|informations) financieres/,
   ],
   ["iban", 0, "IBAN", "IBAN", /ibans?/],
   ["bic", 0, "BIC", "BIC", /bics?|swift(?: codes?)?/],
@@ -16,7 +16,7 @@ const definitions: Definition[] = [
     0,
     "Carte ou numéro de carte",
     "Card or card number",
-    /(?:numeros? de )?cartes? (?:de (?:credit|debit|paiement)|bancaires?|bleues?)|numeros? de cartes?|(?:credit|debit|payment|bank) cards?|card (?:numbers?|details|data|information)|cb/,
+    /(?:numeros? de )?cartes? (?:de (?:credit|debit|paiement)|bancaires?|bleues?)|numeros? de cartes?|(?:credit|debit|payment|bank) cards?|(?:full |complete )?card (?:numbers?|details|data|information)|numeros? (?:complets? )?de (?:la |votre |vos |ma )?cartes?(?: bancaires?)?|cartes? enregistrees?|cb/,
   ],
   // A truncated number cannot pay for anything: it must not trigger a card block.
   [
@@ -24,14 +24,14 @@ const definitions: Definition[] = [
     0,
     "Numéro partiel de carte",
     "Partial card number",
-    /(?:(?:4|four|quatre) )?(?:derniers? chiffres?|last (?:4|four)(?: digits?)?|final (?:4|four) digits) (?:de |du |des |of )?(?:(?:votre|vos|la|le|your|the|numero) (?:de )?)*(?:(?:credit |debit |payment |bank )?cards?(?: numbers?)?|cartes?(?: (?:bancaires?|de (?:paiement|credit)))?)|(?:truncated|partial|masked) (?:(?:credit|debit|payment|bank) )?card (?:numbers?|details|data)|numeros? (?:partiels?|tronques?|masques?) de (?:votre |la )?cartes?(?: bancaires?)?|numeros? de cartes?(?: bancaires?)? (?:partiels?|tronques?)/,
+    /(?:(?:4|four|quatre) )?(?:derniers? chiffres?|last (?:4|four)(?: digits?)?|final (?:4|four) digits) (?:de |du |des |of )?(?:(?:votre|vos|la|le|your|the|numero) (?:de )?)*(?:(?:credit |debit |payment |bank )?cards?(?: numbers?)?|cartes?(?: (?:bancaires?|de (?:paiement|credit)))?)|(?:truncated|partial|masked) (?:(?:credit|debit|payment|bank) )?card (?:numbers?|details|data)|numeros? (?:partiels?|tronques?|masques?) de (?:votre |la )?cartes?(?: bancaires?)?|numeros? de cartes?(?: bancaires?)? (?:partiels?|tronques?)|(?:(?:4|quatre) derniers|derniers) chiffres|last (?:4|four)(?: digits)?/,
   ],
   [
     "cvv",
     0,
     "Cryptogramme de carte",
     "Card security code",
-    /cryptogrammes?(?: visuels?)?|cvv2?|cvc2?|card security codes?|codes? de securite de (?:la )?carte|code a trois chiffres/,
+    /cryptogrammes?(?: visuels?)?|cvv2?|cvc2?|card security codes?|codes? de securite de (?:la )?carte|codes? a (?:3|trois) chiffres|(?:3|three) digits? on the back|(?:3|trois) chiffres (?:figurant |inscrits |situes )?au (?:dos|verso)|(?<=(?:card|expir)[^.]{0,60})security codes?/,
   ],
   [
     "expiry",
@@ -45,7 +45,7 @@ const definitions: Definition[] = [
     0,
     "Revenus",
     "Income",
-    /revenus?|salaires?|remunerations?|income|salar(?:y|ies)|earnings|wages?/,
+    /ressources (?:mensuelles?|annuelles?|du foyer)|revenus?|salaires?|remunerations?|income|salar(?:y|ies)|earnings|wages?|compensation (?:information|data|details)/,
   ],
   [
     "password",
@@ -59,7 +59,7 @@ const definitions: Definition[] = [
     1,
     "Empreinte de mot de passe",
     "Password hash",
-    /(?:empreintes?|hashs?|hachages?) (?:des? |du |de vos |de votre )?mots? de passe|mots? de passe (?:sous forme )?(?:hache[es]*|hashe[es]*)|(?:version|forme|empreintes?) hachee?s?(?: et salee?s?)? (?:de |des |du )(?:votre |vos )?mots? de passe|hash de (?:votre )?password|hashed passwords?|passwords? hashes|hash de mot de passe|password (?:hash(?:es)?|digests?)|hash(?:es)? of (?:your )?passwords?/,
+    /(?:empreintes?|hashs?|hachages?) (?:des? |du |de vos |de votre )?mots? de passe|mots? de passe (?:sous forme )?(?:hache[es]*|hashe[es]*)|(?:version|forme|empreintes?) hachee?s?(?: et salee?s?)? (?:de |des |du )(?:votre |vos )?mots? de passe|hash de (?:votre )?password|hashed passwords?|passwords? hashes|empreintes? (?:chiffrees?|cryptographiques?|numeriques?)?[ ,]*(?:\w+[ ,]+)?(?:de |des |du )(?:votre |vos )?mots? de passe|hashed (?:version|copy|form|value)s? of (?:your |the )?passwords?|(?:salted |encrypted )?hash(?:es)? (?:of|for) (?:your |the )?passwords?|hash de mot de passe|password (?:hash(?:es)?|digests?)|hash(?:es)? of (?:your )?passwords?/,
   ],
   [
     "username",
@@ -88,7 +88,7 @@ const definitions: Definition[] = [
     3,
     "Nom",
     "Surname or full name",
-    /(?<!(?:a|en|au) (?:votre |notre )?)noms?(?! de votre premier)(?: de famille| complets?)?|(?<!in (?:your|our) )(?:last |full |family |sur)?names?/,
+    /noms?(?! de votre premier)(?: de famille| complets?)?|(?<!in (?:your|our) )(?:last |full |family |sur)?names?/,
   ],
   [
     "firstname",
@@ -116,7 +116,7 @@ const definitions: Definition[] = [
     3,
     "Adresse postale",
     "Postal address",
-    /(?<!(?:ete|est|sont|avons|ont) )adresses?(?: (?:postales?|personnelles?|physiques?|de domicile|de livraison|de facturation))?|(?:postal |mailing |home |physical |street |shipping |residential |billing )?address(?:es)?|domicile/,
+    /(?<!(?:ete|est|sont|avons|ont|a|sera|seront|etre|avait) )adresses?(?: (?:postales?|personnelles?|physiques?|de domicile|de livraison|de facturation))?|(?:postal |mailing |home |physical |street |shipping |residential |billing )?address(?:es)?|domicile/,
   ],
   [
     "nationality",
@@ -130,7 +130,7 @@ const definitions: Definition[] = [
     3,
     "Carte d’identité",
     "Identity card",
-    /cartes? (?:nationales? )?d identite|cni|(?:national )?(?:identity|id) cards?|government ids?/,
+    /(?:numeros? de )?cartes? (?:nationales? )?d identite|cni|(?:national )?(?:identity|id) cards?|(?:government|state) (?:issued )?(?:ids?|identification)(?: (?:cards?|numbers?))?|(?:id|identity) documents?/,
   ],
   ["passport", 3, "Passeport", "Passport", /passe?ports?/],
   [
@@ -145,7 +145,7 @@ const definitions: Definition[] = [
     3,
     "Justificatif de domicile",
     "Proof of address",
-    /(?:justificatifs?|preuves?|attestations?) de domicile|proof of (?:address|residence)|utility bills?/,
+    /(?:justificatifs?|preuves?|attestations?) de domicile|proof of (?:address|residence)|utility bills?|factures? d (?:electricite|energie|eau)|electricity bills?/,
   ],
   ["signature", 3, "Signature", "Signature", /signatures?/],
   [
@@ -160,14 +160,14 @@ const definitions: Definition[] = [
     4,
     "Numéro de sécurité sociale",
     "Social security number",
-    /nirs?|numeros? de secu|ssns?|(?:numeros? de )?securite sociale|social (?:security|insurance)(?: numbers?)?|numeros? d assurance sociale/,
+    /nirs?|(?:n|no|num|numeros?)(?: de)? secu|national insurance(?: numbers?)?|ninos?|ssns?|(?:numeros? de )?securite sociale|soc(?:ial)? (?:sec|security|insurance)(?: numbers?)?|numeros? d assurance sociale/,
   ],
   [
     "health",
     4,
     "Données médicales",
     "Health records",
-    /(?:medical|health) conditions?|notes? (?:about|on) your treatment|treatments?|traitements? medicaux|allergies|comptes? rendus? de consultation|documents? medicaux|(?:treatment|clinical|patient|diagnostic) (?:information|data|details|records?|notes?)|(?:lab(?:oratory)?|test) results?|examens? (?:biologiques?|medicaux)|informations? (?:medicales?|cliniques?|de sante)|comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
+    /(?:medical|health) conditions?|certificats? medicaux|medical (?:notes?|certificates?|reports?|results?|details)|pathologies?|motifs? (?:medical|medicaux|de consultation)|analyses? medicales?|fiches? (?:sanitaires?|de soins|medicales?)|(?:votre|vos) traitements?|soins en cours|notes? (?:about|on) your treatment|treatments?|traitements? medicaux|allergies|comptes? rendus? de consultation|documents? medicaux|(?:treatment|clinical|patient|diagnostic) (?:information|data|details|records?|notes?)|(?:lab(?:oratory)?|test) results?|examens? (?:biologiques?|medicaux)|informations? (?:medicales?|cliniques?|de sante)|comptes? rendus? (?:medicaux|medical|d hospitalisation)|resultats? (?:d examens?|medicaux|d analyses?)|questionnaires? medicaux|dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
   ],
   [
     "prescription",
@@ -181,7 +181,7 @@ const definitions: Definition[] = [
     4,
     "Assurance maladie",
     "Health insurance",
-    /(?:numeros? de )?cartes? vitales?|assurances? maladie|health insurance|medicare(?: numbers?)?|medicaid(?: numbers?)?|cartes? vitales?|medical insurance/,
+    /(?:numeros? de )?cartes? vitales?|(?:provincial )?health card(?: numbers?)?|nhs numbers?|carte europeenne|assurances? maladie|health insurance|medicare(?: numbers?)?|medicaid(?: numbers?)?|cartes? vitales?|medical insurance/,
   ],
   [
     "mutual",
@@ -195,7 +195,7 @@ const definitions: Definition[] = [
     5,
     "Téléphone",
     "Phone",
-    /telefones?|telephones?(?: portables?| mobiles?)?|(?<!(?:t|free|sfr|orange|bouygues|virgin|boost|metro|cricket|mint|lyca|lebara|nrj|poste|telecom|us|application|applications|appli|site|version) )mobiles?(?! (?:apps?|applications?|banking|sites?|money))|(?<!ordinateurs? )portables?|(?:cell ?|smart)?phones?|numeros? de portable/,
+    /telefones?|(?:numeros? de )?tel|fone(?: numbers?)?|telephones?(?: portables?| mobiles?)?|(?<!(?:t|free|sfr|orange|bouygues|virgin|boost|metro|cricket|mint|lyca|lebara|nrj|poste|telecom|us|application|applications|appli|site|version) )mobiles?(?! (?:apps?|applications?|banking|sites?|money))|(?<!ordinateurs? )portables?|(?:cell ?|smart)?phones?|numeros? de portable/,
   ],
   [
     "email",
@@ -216,7 +216,7 @@ const definitions: Definition[] = [
     6,
     "Historique de navigation",
     "Browsing history",
-    /historiques? (?:de navigation|des? recherches)|(?:browsing|browser|search|web) histor(?:y|ies)/,
+    /historiques? (?:de navigation|des? (?:vos |votre |la )?(?:navigation|recherches?|lectures?|consultations?))|(?:browsing|browser|search|web) histor(?:y|ies)/,
   ],
   [
     "location",
@@ -237,7 +237,7 @@ const definitions: Definition[] = [
     6,
     "Messages privés",
     "Private messages",
-    /messages? priv(?:e|es)|(?:private|direct|personal) messages?|correspondance privee|echanges prives|conversations? privees?/,
+    /messages? priv(?:e|es)|(?:private|direct|personal) messages?|correspondance privee|echanges prives|conversations? privees?|contenus? (?:de |des |du )(?:vos |votre )?(?:communications?|messages?|messagerie|conversations?|echanges?)|(?:your|vos) messages|chat (?:logs?|history|transcripts?|messages)/,
   ],
   [
     "employer",
@@ -258,21 +258,21 @@ const definitions: Definition[] = [
     6,
     "Informations contractuelles",
     "Contract information",
-    /contrats?(?: de travail)?|(?:informations|donnees) contractuelles|contracts?|contractual (?:data|details|information)/,
+    /contrats?(?: de travail)?|(?:informations|donnees) contractuelles|contracts?|contractual (?:data|details|information)|(?:lease|rental|tenancy|loan) agreements?|(?:contrat de )?bail/,
   ],
   [
     "workaddress",
     6,
     "Adresse professionnelle",
     "Work address",
-    /adresses? de (?:votre |leur |son )?lieu de travail|adresses? (?:professionnelles?|du lieu de travail|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
+    /adresses? de (?:votre |leur |son )?(?:lieu|site) de travail|adresses? (?:professionnelles?|du lieu de travail|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
   ],
   [
     "intimate",
     4,
     "Orientation sexuelle, opinions, origine",
     "Sexual orientation, beliefs, origin",
-    /orientations? sexuelles? opinions origine|sexual orientations? beliefs origin|orientations? sexuelles?|vie sexuelle|preferences? (?:sexuelles?|intimes?)|(?:convictions?|croyances?|opinions?|appartenances?) (?:religieuses?|politiques?|philosophiques?|syndicales?)|origines? (?:ethniques?|raciales?)|sexual (?:orientations?|preferences?|fetishes)|(?:religious|political) (?:beliefs?|views?|opinions?|affiliations?)|(?:ethnic|racial) origins?|ethnicit(?:y|ies)/,
+    /orientations? sexuelles? opinions origine|sexual orientations? beliefs origin|orientations? sexuelles?|vie sexuelle|preferences? (?:sexuelles?|intimes?)|(?:convictions?|croyances?|opinions?|appartenances?) (?:religieuses?|politiques?|philosophiques?|syndicales?)|origines? (?:ethniques?|raciales?)|sexual (?:orientations?|preferences?|fetishes)|(?:religious|political) (?:beliefs?|views?|opinions?|affiliations?)|(?:ethnic|racial) origins?|ethnicit(?:y|ies)|(?:trade )?union (?:affiliations?|memberships?)|affiliations? syndicales?/,
   ],
   [
     "biometric",
@@ -286,14 +286,14 @@ const definitions: Definition[] = [
     3,
     "Situation familiale",
     "Family information",
-    /situations? (?:familiales?|matrimoniales?|maritales?)|composition (?:du foyer|familiale)|ayants? droit|(?:noms? de vos |vos )enfants|donnees familiales|family (?:data|information|details|members)|marital status|dependents?|next of kin/,
+    /situations? (?:familiales?|matrimoniales?|maritales?)|composition (?:du foyer|familiale)|ayants? droit|(?:(?:noms?|prenoms?) de (?:vos |l |les )?)?enfants?|personnes? a charge|conjointe?s?|children|child|spouses?|household (?:members|composition)|donnees familiales|family (?:data|information|details|members)|marital status|dependents?|next of kin/,
   ],
   [
     "tax",
     4,
     "Numéro fiscal",
     "Tax number",
-    /(?:numeros?|identifiants?) (?:fiscal|fiscaux|de contribuable)|avis d imposition|tax (?:notices?|reference numbers?)|tax(?:payer)? (?:ids?|identification numbers?|numbers?|identifiers?|returns?)|tins?/,
+    /(?:numeros?|identifiants?) (?:fiscal|fiscaux|de contribuable)|avis d impot(?:s|ition)?|avis d imposition|declarations? (?:de revenus|fiscales?|d impots?)|tax forms?|tax (?:notices?|reference numbers?)|tax(?:payer)? (?:ids?|identification numbers?|numbers?|identifiers?|returns?)|tins?/,
   ],
 ];
 export const taxonomy = definitions.map(([id, group, fr, en]) => ({

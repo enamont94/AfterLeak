@@ -96,3 +96,15 @@ nav span {
   border-radius: 12px;
   margin: 18px 0;
 }
+.waiting .mention {
+  padding: 18px;
+  border: 1px solid #999;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.waiting .mention h3 {
+  margin: 0 0 8px;
+}
+.waiting .mention p {
+  text-align: left;
+}

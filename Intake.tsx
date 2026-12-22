@@ -1,5 +1,14 @@
-import { useMemo, useRef, useState } from "react";
-import { analyze, type Finding } from "./engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { judge, judgeByRules, type Proposal } from "./lib/judge";
+import {
+  close,
+  install,
+  installed,
+  readLocally,
+  type ReaderProblem,
+} from "./lib/local-model";
+import { total } from "./reader-files";
+import { unwrap } from "./lib/spans";
 import { inspect, type Signal } from "./lib/authenticity";
 import type { Mail } from "./lib/eml";
 import { FileProblem, maxText, readFile, type ImportError } from "./lib/files";
@@ -89,6 +98,20 @@ const problems: Record<ImportError, [string, string]> = {
     "The PDF reader could not load. Reconnect or copy the text.",
   ],
 };
+const readerProblems: Record<ReaderProblem, [string, string]> = {
+  network: [
+    "Le téléchargement a échoué. Réessayez, ou continuez sans : l’analyse simple vous posera plus de questions.",
+    "The download failed. Try again, or continue without it: the simple analysis will ask you more questions.",
+  ],
+  damaged: [
+    "Le fichier reçu ne correspond pas à celui attendu. Il n’a pas été utilisé.",
+    "The file received is not the expected one. It was not used.",
+  ],
+  failed: [
+    "Le lecteur ne fonctionne pas sur cet appareil. L’analyse simple prend le relais.",
+    "The reader does not work on this device. The simple analysis takes over.",
+  ],
+};
 export function Intake({
   en,
   input,
@@ -102,15 +125,51 @@ export function Intake({
   edit: (v: string) => void;
   mail: Mail | undefined;
   setMail: (m: Mail | undefined) => void;
-  review: (ids: Finding[], suspect: boolean) => void;
+  review: (ids: Proposal[], suspect: boolean) => void;
 }) {
   const t = translate(en);
   const file = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<
     "" | "loading" | "done" | "cut" | ImportError
   >("");
+  // The automatic check misses most scams: the person’s own reading counts.
+  const [asks, setAsks] = useState(false);
   const [drag, setDrag] = useState(false);
-  const found = useMemo(() => analyze(input), [input]);
+  const [reader, setReader] = useState<
+    "absent" | "loading" | "present" | "reading" | ReaderProblem
+  >("absent");
+  const [share, setShare] = useState(0);
+  useEffect(() => {
+    void installed().then((yes) => yes && setReader("present"));
+    return close;
+  }, []);
+  const size = Math.round(total / 1e6);
+  async function download() {
+    setShare(0);
+    setReader("loading");
+    try {
+      await install(setShare);
+      setReader("present");
+    } catch (problem) {
+      setReader(problem as ReaderProblem);
+    }
+  }
+  async function proceed() {
+    if (!input.trim()) return document.getElementById("notice")?.focus();
+    if (reader === "present") {
+      setReader("reading");
+      try {
+        const text = unwrap(input);
+        const readings = await readLocally(text);
+        return review(judge(text, readings), suspect);
+      } catch (problem) {
+        setReader(problem as ReaderProblem);
+      }
+    }
+    review(proposals, suspect);
+  }
+  const proposals = useMemo(() => judgeByRules(input), [input]);
+  const found = proposals.filter((p) => !p.cited);
   const signals = useMemo(() => inspect(input, mail), [input, mail]);
   const samples: [string, string][] = [
     [
@@ -149,6 +208,7 @@ export function Intake({
     if (file.current) file.current.value = "";
   }
   const warnings = signals.filter((s) => s.severity === "warning").length;
+  const suspect = warnings > 0 || asks;
   return (
     <div id="notice-panel">
       <p>
@@ -182,6 +242,7 @@ export function Intake({
           onChange={(e) => {
             setMail(undefined);
             setState("");
+            if (!e.target.value.trim()) setAsks(false);
             edit(e.target.value);
           }}
           placeholder={t(
@@ -230,6 +291,7 @@ export function Intake({
             onClick={() => {
               setMail(undefined);
               setState("");
+              setAsks(false);
               edit("");
             }}
           >
@@ -269,8 +331,16 @@ export function Intake({
           {found.length ? (
             <ul>
               {found.map((r) => (
-                <li key={r.id} data-status={r.status}>
-                  {category(r.id, en)} · {labels[r.status][en ? 1 : 0]}
+                <li key={r.id} data-status={r.check ? "UNKNOWN" : r.status}>
+                  {category(r.id, en)}
+                  {reader !== "present" && reader !== "reading" && (
+                    <>
+                      {" · "}
+                      {r.check
+                        ? t("à confirmer", "to confirm")
+                        : labels[r.status][en ? 1 : 0]}
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
@@ -282,6 +352,52 @@ export function Intake({
               )}
             </p>
           )}
+          <div className="reader" id="reader">
+            {reader === "present" || reader === "reading" ? (
+              <p role="status">
+                {reader === "reading"
+                  ? t("Lecture en cours…", "Reading…")
+                  : t(
+                      "Lecture précise activée sur cet appareil.",
+                      "Precise reading is on for this device.",
+                    )}
+              </p>
+            ) : (
+              <>
+                <h3>
+                  {t(
+                    "Obtenir une lecture plus précise",
+                    "Get a more precise reading",
+                  )}
+                </h3>
+                <p>
+                  {t(
+                    `Télécharge un lecteur de ${size} Mo, une seule fois. Il lit le texte sur votre appareil, même sans Internet. Votre message n’est jamais envoyé.`,
+                    `Downloads a ${size} MB reader, once. It reads the text on your device, even offline. Your message is never sent.`,
+                  )}
+                </p>
+                {reader === "loading" ? (
+                  <progress
+                    aria-label={t("Téléchargement", "Download")}
+                    max={1}
+                    value={share}
+                  />
+                ) : (
+                  <button onClick={() => void download()}>
+                    {t(`Télécharger (${size} Mo)`, `Download (${size} MB)`)}
+                  </button>
+                )}
+                <p
+                  role="status"
+                  className={reader in readerProblems ? "problem" : "status"}
+                >
+                  {reader in readerProblems
+                    ? readerProblems[reader as ReaderProblem][en ? 1 : 0]
+                    : ""}
+                </p>
+              </>
+            )}
+          </div>
           <details className="authenticity" open>
             <summary>
               {warnings
@@ -297,8 +413,8 @@ export function Intake({
             {!warnings && (
               <p>
                 {t(
-                  "Aucun signe d’arnaque repéré. Cela ne prouve pas que le message est vrai : beaucoup d’arnaques passent inaperçues.",
-                  "No scam sign found. That does not prove the message is real: many scams go unnoticed.",
+                  "Aucun signe d’arnaque repéré, mais cela ne prouve rien : dans notre test, six arnaques sur dix passent sans alerte.",
+                  "No scam sign found, but that proves nothing: in our test, six scams out of ten go unnoticed.",
                 )}
               </p>
             )}
@@ -312,6 +428,26 @@ export function Intake({
                 ))}
               </ul>
             )}
+            <label className="item">
+              <input
+                type="checkbox"
+                id="asks"
+                checked={asks}
+                onChange={(e) => setAsks(e.target.checked)}
+              />
+              {t(
+                "Ce message me demande de payer, de rappeler, d’envoyer un code ou de remplir des informations.",
+                "This message asks me to pay, call back, send a code or fill in information.",
+              )}
+            </label>
+            {asks && !warnings && (
+              <p role="status" className="problem">
+                {t(
+                  "Méfiez-vous : c’est le but de la plupart des arnaques. N’y répondez pas avant d’avoir vérifié auprès de l’organisme.",
+                  "Be careful: this is what most scams want. Do not respond until you have checked with the organization.",
+                )}
+              </p>
+            )}
             <p>
               {t(
                 "AfterLeak ne peut pas authentifier un message, même sans signe suspect. N’utilisez ni ses liens ni ses numéros. Ouvrez vous-même le site officiel de l’organisme, ou appelez un numéro que vous connaissez déjà.",
@@ -322,15 +458,13 @@ export function Intake({
         </div>
       )}
       <div className="row actions">
-        <button onClick={() => review([], warnings > 0)}>
+        <button onClick={() => review([], suspect)}>
           {t("Choisir les données à la main", "Pick the data by hand")}
         </button>
         <button
           className="primary"
-          onClick={() => {
-            if (input.trim()) review(found, warnings > 0);
-            else document.getElementById("notice")?.focus();
-          }}
+          disabled={reader === "reading"}
+          onClick={() => void proceed()}
         >
           {t("Vérifier le résultat", "Review the result")} →
         </button>

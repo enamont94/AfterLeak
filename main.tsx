@@ -7,7 +7,7 @@ import { Results } from "./Results";
 import { Review } from "./Review";
 import { Start, type Door } from "./Start";
 import { Unlock } from "./Unlock";
-import { type Finding, type Status } from "./engine";
+import type { Status } from "./engine";
 import {
   emptyContext,
   newCase,
@@ -16,6 +16,7 @@ import {
   type Selections,
 } from "./lib/case";
 import type { Mail } from "./lib/eml";
+import { untilAnswered, type Proposal } from "./lib/judge";
 import { displayName } from "./plan";
 import { assess, type Country } from "./risk";
 import { translate } from "./ui";
@@ -62,7 +63,7 @@ function App() {
     [door, setDoor] = useState<Door>("notice"),
     [input, edit] = useState(""),
     [mail, setMail] = useState<Mail>(),
-    [findings, setFindings] = useState<Finding[]>([]),
+    [findings, setFindings] = useState<Proposal[]>([]),
     [file, setFile] = useState<Case>(() => newCase(likelyCountry())),
     [first, setFirst] = useState(""),
     [saved, setSaved] = useState(hasSavedCase),
@@ -116,7 +117,7 @@ function App() {
       ),
     );
   function begin(
-    next: Finding[],
+    next: Proposal[],
     from: { origin?: string; notice?: boolean; suspect?: boolean },
     preset: string[],
     target: number,
@@ -126,7 +127,9 @@ function App() {
     setFindings(next);
     const selection: Selections = Object.fromEntries([
       ...preset.map((id) => [id, "POSSIBLE_EXPOSURE"]),
-      ...next.map((row) => [row.id, row.status]),
+      ...next
+        .filter((row) => !row.cited)
+        .map((row) => [row.id, untilAnswered(row)]),
     ]);
     setFile(
       note(
@@ -272,6 +275,11 @@ function App() {
         {step === 1 && (
           <Review
             {...{ en, findings, choices, context, first, setFirst }}
+            answer={(id) =>
+              setFindings(
+                findings.map((f) => (f.id === id ? { ...f, check: false } : f)),
+              )
+            }
             setChoices={(c) => setFile({ ...file, choices: c })}
             setContext={(c) => setFile({ ...file, context: c })}
             back={() => move(0)}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Finding } from "./engine";
+import type { Proposal } from "./lib/judge";
 import { Intake } from "./Intake";
 import { Lookup } from "./Lookup";
 import { category, translate } from "./ui";
@@ -30,7 +30,7 @@ export function Start({
   mail: Mail | undefined;
   setMail: (m: Mail | undefined) => void;
   review: (
-    findings: Finding[],
+    findings: Proposal[],
     from: { origin?: string; notice?: boolean; suspect?: boolean },
   ) => void;
   protect: (ids: string[]) => void;

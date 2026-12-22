@@ -1,12 +1,9 @@
-import { taxonomy, type Finding, type Status } from "./engine";
+import { taxonomy, type Status } from "./engine";
 import type { Selections } from "./lib/case";
+import type { Proposal } from "./lib/judge";
 import type { Context } from "./risk";
 import { category, groupNames, labels, translate } from "./ui";
 import "./review.css";
-const level = (f: Finding) =>
-  f.status === "EXPLICITLY_EXCLUDED"
-    ? 0
-    : ["low", "medium", "high"].indexOf(f.confidence);
 export function Review({
   en,
   findings,
@@ -16,17 +13,20 @@ export function Review({
   setContext,
   first,
   setFirst,
+  answer,
   back,
   next,
 }: {
   en: boolean;
-  findings: Finding[];
+  findings: Proposal[];
   choices: Selections;
   setChoices: (v: Selections) => void;
   context: Context;
   setContext: (c: Context) => void;
   first: string;
   setFirst: (s: string) => void;
+  /** The person has settled this item, one way or the other. */
+  answer: (id: string) => void;
   back: () => void;
   next: () => void;
 }) {
@@ -36,11 +36,15 @@ export function Review({
     if (!v) delete updated[id];
     else updated[id] = v as Status;
     setChoices(updated);
+    if (findings.some((f) => f.id === id && f.check)) answer(id);
   };
-  function control(id: string) {
+  const waiting = findings.filter((f) => f.check);
+  const settled = findings.filter((f) => !f.check && !f.cited);
+  const cited = findings.filter((f) => f.cited);
+  function control(id: string, title = category(id, en)) {
     return (
       <label className="scope">
-        {category(id, en)}
+        {title}
         <select
           value={choices[id] ?? ""}
           onChange={(event) => update(id, event.target.value)}
@@ -68,62 +72,78 @@ export function Review({
       <section className="review">
         {findings.length > 0 ? (
           <>
-            <h2>{t("Mentions repérées", "Detected mentions")}</h2>
-            <p>
-              {t(
-                "L’analyse se trompe : sur nos derniers tests, environ un statut sur cinq était inexact. Relisez les phrases affichées, surtout pour les données écartées. Ces extraits ne figurent ni dans le plan ni dans la sauvegarde.",
-                "The analysis makes mistakes: in our latest tests, about one label in five was wrong. Read the sentences shown, especially for excluded items. These excerpts appear neither in the plan nor in saved files.",
-              )}
-            </p>
-            {[...findings]
-              // What needs a human eye comes first.
-              .sort((a, b) => level(a) - level(b))
-              .map((f) => (
-                <div
-                  key={f.id}
-                  className="mention"
-                  data-confidence={f.confidence}
-                >
-                  {control(f.id)}
-                  <details
-                    // An exposed item wrongly cleared is the costliest error:
-                    // show the sentence instead of asking for a click.
-                    open={
-                      f.status === "EXPLICITLY_EXCLUDED" ||
-                      f.confidence === "low"
-                    }
-                  >
-                    <summary>
-                      {t("Pourquoi ce résultat ?", "Why this match?")}
-                      {(f.confidence === "low" ||
-                        f.status === "EXPLICITLY_EXCLUDED") && (
-                        <span className="flag">
-                          {t("à vérifier", "check this")}
-                        </span>
+            {waiting.length > 0 && (
+              <div className="waiting">
+                <h2 role="status">
+                  {waiting.length === 1
+                    ? t("1 point à confirmer", "1 item to confirm")
+                    : t(
+                        waiting.length + " points à confirmer",
+                        waiting.length + " items to confirm",
                       )}
-                    </summary>
-                    <small>
-                      {f.ruleId} · {labels[f.status][en ? 1 : 0]} ·{" "}
-                      {t("Confiance", "Confidence")}{" "}
-                      {en
-                        ? f.confidence
-                        : (
-                            {
-                              low: "faible",
-                              medium: "moyenne",
-                              high: "élevée",
-                            } as const
-                          )[f.confidence]}
-                    </small>
-                    <p>
-                      {en ? f.reasonEn : f.reason}
-                      {f.date &&
-                        t(" Date citée : ", " Date mentioned: ") + f.date}
-                    </p>
+                </h2>
+                <p>
+                  {t(
+                    "Ici, l’analyse n’est pas assez sûre : lisez la phrase et tranchez. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
+                    "The analysis is not sure enough here: read the sentence and decide. Without an answer, the item is never treated as unaffected.",
+                  )}
+                </p>
+                {waiting.map((f) => (
+                  <div key={f.id} className="mention" data-check="true">
+                    <h3>{category(f.id, en)}</h3>
                     <blockquote>{f.evidence}</blockquote>
-                  </details>
-                </div>
-              ))}
+                    <p>
+                      {t("L’analyse comprend : ", "The analysis reads: ")}
+                      <b>{labels[f.status][en ? 1 : 0]}</b>.
+                    </p>
+                    <button
+                      onClick={() => update(f.id, f.status)}
+                      aria-label={
+                        t("Oui, c’est exact : ", "Yes, that is right: ") +
+                        category(f.id, en)
+                      }
+                    >
+                      {t("Oui, c’est exact", "Yes, that is right")}
+                    </button>
+                    {control(
+                      f.id,
+                      t("Non, corriger : ", "No, change it: ") +
+                        category(f.id, en),
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {settled.length > 0 && (
+              <>
+                <h2>{t("Mentions retenues", "Items kept")}</h2>
+                <p>
+                  {t(
+                    "L’analyse peut se tromper. Relisez les phrases en cas de doute. Elles ne figurent ni dans le plan ni dans la sauvegarde.",
+                    "The analysis can be wrong. Read the sentences if in doubt. They appear neither in the plan nor in saved files.",
+                  )}
+                </p>
+              </>
+            )}
+            {settled.map((f) => (
+              <div key={f.id} className="mention">
+                {control(f.id)}
+                <details>
+                  <summary>
+                    {t("Pourquoi ce résultat ?", "Why this match?")}
+                  </summary>
+                  <small>
+                    {f.ruleId} · {labels[f.status][en ? 1 : 0]}
+                  </small>
+                  <p>
+                    {en ? f.reasonEn : f.reason}
+                    {f.date &&
+                      t(" Date citée : ", " Date mentioned: ") + f.date}
+                  </p>
+                  <blockquote>{f.evidence}</blockquote>
+                </details>
+              </div>
+            ))}
           </>
         ) : (
           <p>
@@ -134,9 +154,33 @@ export function Review({
           </p>
         )}
         <h2>{t("Autres données", "Other data")}</h2>
+        {cited.length > 0 && (
+          <details className="family cited">
+            <summary>
+              {t(
+                `Citées seulement dans les conseils (${cited.length})`,
+                `Named in the advice only (${cited.length})`,
+              )}
+            </summary>
+            <p>
+              {t(
+                "La lettre nomme ces données sans dire qu’elles ont fuité, ni qu’elles sont épargnées. Elles ne comptent pas dans le plan. Si vous lisez autre chose, ajoutez-les ci-dessous.",
+                "The letter names these items without saying they leaked or were spared. They do not count in the plan. If you read it differently, add them below.",
+              )}
+            </p>
+            {cited.map((f) => (
+              <div key={f.id} className="mention">
+                <h3>{category(f.id, en)}</h3>
+                <blockquote>{f.evidence}</blockquote>
+              </div>
+            ))}
+          </details>
+        )}
         {groupNames.map((names, i) => {
           const items = taxonomy.filter(
-            (row) => row.group === i && !findings.some((f) => f.id === row.id),
+            (row) =>
+              row.group === i &&
+              !findings.some((f) => f.id === row.id && !f.cited),
           );
           if (!items.length) return null;
           const selected = items.filter((row) => choices[row.id]).length;

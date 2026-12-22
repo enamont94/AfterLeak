@@ -24,7 +24,7 @@ const confirmed = "CONFIRMED_EXPOSURE",
   excluded = "EXPLICITLY_EXCLUDED",
   unknown = "UNKNOWN",
   conflict = "CONTRADICTORY_INFORMATION";
-const explanations: Record<Status, [string, string]> = {
+export const explanations: Record<Status, [string, string]> = {
   [confirmed]: [
     "Le texte indique une exposition. Vérifiez auprès de l’organisme.",
     "The notice reports exposure. Check with the organization.",

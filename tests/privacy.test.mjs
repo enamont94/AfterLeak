@@ -19,16 +19,20 @@ const connect = (csp) =>
 test("CSP allows exactly the declared provider origins", () => {
   assert.deepEqual(connect(read("index.html")), origins);
   assert.deepEqual(connect(read("vercel.json")), origins);
-  for (const f of ["index.html", "vercel.json"]) {
-    assert.match(read(f), /script-src 'self'[;"]/);
+  // Only the worker needs WebAssembly: it follows the header, while the page
+  // must satisfy both policies and therefore stays without it.
+  assert.match(read("index.html"), /script-src 'self'[;"]/);
+  assert.match(read("vercel.json"), /script-src 'self' 'wasm-unsafe-eval'[;"]/);
+  for (const f of ["index.html", "vercel.json"])
     assert.match(read(f), /style-src 'self'[;"]/);
-  }
 });
-test("one module performs network requests", () => {
+test("one module talks to providers, one downloads the reader from this site", () => {
   const users = sources.filter((f) =>
     /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/.test(read(f)),
   );
-  assert.deepEqual(users, ["providers/http.ts"]);
+  assert.deepEqual(users.sort(), ["./reader.worker.ts", "providers/http.ts"]);
+  const worker = read("reader.worker.ts");
+  assert.doesNotMatch(worker, /https?:|method:|body:/);
 });
 test("no raw HTML sink, dynamic code or telemetry", () => {
   for (const f of sources)

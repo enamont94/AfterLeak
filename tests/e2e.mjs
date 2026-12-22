@@ -23,6 +23,8 @@ const types = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".wasm": "application/wasm",
+  ".json": "application/json",
   ".webmanifest": "application/manifest+json",
 };
 // Same security headers as production.
@@ -205,10 +207,25 @@ for (const width of [320, 375, 768, 1280, 1920])
           );
         await inspect(page, "notice");
         await next(page);
-        const values = await page
-          .locator(".mention select")
-          .evaluateAll((els) => els.map((x) => x.value).sort());
-        assert.deepEqual(values, [
+        const values = () =>
+          page
+            .locator(".mention select")
+            .evaluateAll((els) => els.map((x) => x.value).sort());
+        // An item said to be spared stays open until the person agrees.
+        assert.deepEqual(await values(), [
+          "CONFIRMED_EXPOSURE",
+          "POSSIBLE_EXPOSURE",
+          "UNKNOWN",
+        ]);
+        await inspect(page, "questions");
+        if (folder && [375, 1280].includes(width))
+          await page.screenshot({
+            path: `${folder}/review-${width}.png`,
+            fullPage: true,
+          });
+        await page.locator(".waiting button").first().click();
+        assert.equal(await page.locator(".waiting").count(), 0);
+        assert.deepEqual(await values(), [
           "CONFIRMED_EXPOSURE",
           "EXPLICITLY_EXCLUDED",
           "POSSIBLE_EXPOSURE",
@@ -352,7 +369,7 @@ checks.files = () =>
     await page.locator(".insight li").first().waitFor();
     const found = await page.locator(".insight > ul").innerText();
     assert.match(found, /Passeport.*déclarée/i);
-    assert.match(found, /Mot de passe.*écartée/i);
+    assert.match(found, /Mot de passe.*à confirmer/i);
     await give(
       "alerte.eml",
       'From: Banque <a@banque.fr>\r\nReply-To: b@voleur.example\r\nSubject: x\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<img src="https://pixel.example/p.gif" onerror="alert(1)"><p>Confirmez votre mot de passe.</p><a href="https://voleur.example">www.banque.fr</a>',
@@ -366,6 +383,82 @@ checks.files = () =>
     await page.getByText(/illisible|Aucun texte/).waitFor();
     assert.deepEqual(external, []);
   });
+
+// The language model: downloaded on request, checked, then used offline.
+checks.reader = async () => {
+  const own = await serve();
+  await visit(
+    async ({ page, external }) => {
+      await page.waitForFunction(() => navigator.serviceWorker.controller);
+      const fetched = [];
+      page.context().on("request", (q) => {
+        if (/reader\/|\.wasm/.test(q.url())) fetched.push(q.url());
+      });
+      // The rules cannot follow this one; the reader can.
+      const text =
+        "Une copie du fichier clients a circulé. Il contenait votre IBAN et votre adresse postale. Votre mot de passe ne figurait pas dans ce fichier.";
+      await page.locator("#notice").fill(text);
+      await inspect(page, "reader offer");
+      assert.deepEqual(fetched, []);
+      const start = Date.now();
+      await page.locator("#reader button").click();
+      await page
+        .getByText("Lecture précise activée")
+        .waitFor({ timeout: 40000 });
+      const opened = Date.now();
+      await next(page);
+      await page.locator(".review").waitFor({ timeout: 20000 });
+      console.log(
+        `     reader ready in ${opened - start} ms, notice read in ${Date.now() - opened} ms`,
+      );
+      const values = await page
+        .locator(".mention select")
+        .evaluateAll((els) => els.map((x) => x.value).sort());
+      assert.deepEqual(values, [
+        "CONFIRMED_EXPOSURE",
+        "CONFIRMED_EXPOSURE",
+        "UNKNOWN",
+      ]);
+      assert.match(await page.locator(".waiting").innerText(), /écartée/);
+      await page.locator(".mention summary").first().click();
+      assert.match(
+        await page.locator(".mention small").first().innerText(),
+        /AL4/,
+      );
+      own.stop();
+      await reload(page);
+      await page.locator("#notice").fill(text);
+      await page.getByText("Lecture précise activée").waitFor();
+      await next(page);
+      await page.locator(".review").waitFor({ timeout: 40000 });
+      await page.locator(".mention summary").first().click();
+      assert.match(
+        await page.locator(".mention small").first().innerText(),
+        /AL4/,
+      );
+      assert.deepEqual(external, []);
+    },
+    { base: own.url },
+  );
+};
+// Without the reader, or when it breaks, the rules still give a plan.
+checks.readerless = () =>
+  visit(
+    async ({ page, context }) => {
+      await context.route("**/reader/encoder.onnx", (route) =>
+        route.fulfill({ body: "altered" }),
+      );
+      await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await page.locator("#reader button").click();
+      await page
+        .getByText("ne correspond pas à celui attendu")
+        .waitFor({ timeout: 40000 });
+      await next(page);
+      await page.locator(".review .primary").click();
+      assert.ok(await page.locator(".results").isVisible());
+    },
+    { mocks: (r) => r.abort() },
+  );
 
 checks.vault = () =>
   visit(async ({ page }) => {
@@ -514,6 +607,22 @@ checks.scam = () =>
     await inspect(page, "scam plan");
     await page.locator("#country").selectOption("US");
     await page.getByText("IdentityTheft.gov").first().waitFor();
+  });
+
+// A clean-looking scam: the person's own answer triggers the safe path.
+checks.asked = () =>
+  visit(async ({ page }) => {
+    await page
+      .locator("#notice")
+      .fill(
+        "Bonjour, ici Sonia du centre d’opposition. Votre carte a été clonée après la fuite. Un coursier passera la récupérer.",
+      );
+    await page.locator("#asks").check();
+    await page.getByText("Méfiez-vous").waitFor();
+    await inspect(page, "asked");
+    await next(page);
+    await page.locator(".review .primary").click();
+    await page.getByText("présente des signes d’arnaque").waitFor();
   });
 
 checks.offline = async () => {
