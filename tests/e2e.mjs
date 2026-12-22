@@ -567,13 +567,26 @@ checks.safety = () =>
       "Brouillon conservé",
     );
     // Refusing to replace the current work leaves the form usable.
+    // One step at a time, as a person would: each screen must appear.
     await page.goBack();
+    await page.locator(".review").waitFor();
     await page.goBack();
+    await page.locator(".results").waitFor();
     await page.goBack();
+    await page.locator("#unlock").waitFor();
     await page.locator("#unlock").fill("une phrase secrète longue");
     assert.match(
       await asked(async () => {
-        const shown = page.waitForEvent("dialog");
+        const shown = page.waitForEvent("dialog").catch(async () => {
+          const state = await page.evaluate(() => ({
+            status: document.querySelector(".unlock [role=status]")?.innerText,
+            busy: document.querySelector(".unlock .primary")?.disabled,
+            typed: document.querySelector("#unlock")?.value.length,
+          }));
+          throw new Error(
+            "No question before replacing: " + JSON.stringify(state),
+          );
+        });
         await page.locator(".unlock .primary").click();
         await shown;
       }, false),
