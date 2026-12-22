@@ -46,9 +46,9 @@ const groups = {
   secret: ["password", "hash"],
   access: ["token", "session"],
   person: ["name", "firstname", "identity"],
-  paper: ["passport", "licence", "idcard", "signature"],
+  paper: ["passport", "licence", "idcard", "signature", "biometric", "tax"],
   medical: ["ssn", "health", "prescription", "insurance", "mutual"],
-  private: ["ip", "messages", "history", "device", "location"],
+  private: ["ip", "messages", "history", "device", "location", "family"],
   work: ["income", "payslip", "employer", "contract", "workaddress"],
 };
 

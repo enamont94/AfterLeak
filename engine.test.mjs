@@ -96,7 +96,7 @@ test("Bounded original snippets and explicit reasons", () => {
   assert.ok(sample.includes(finding.evidence));
   assert.ok(finding.evidence.length <= 200);
   assert.ok(finding.reason && finding.reasonEn);
-  assert.equal(finding.ruleId, "AL2-email");
+  assert.equal(finding.ruleId, "AL3-event-email");
 });
 test("qualitative confidence and two contradictory snippets", () => {
   const [f] = analyze("Your IBAN was stolen. Votre IBAN reste protégé.");

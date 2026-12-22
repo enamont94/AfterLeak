@@ -1,0 +1,9 @@
+development:100|passport:X|Explicit correction
+held-out:58|token:X|Explicit update
+held-out:77|password:C|After verification
+held-out:149|phone:C|"We now confirm" replaces an earlier notice
+held-out:161|messages:X|Explicit update
+held-out:172|username:X|Updated report replaces an old one
+blind2:6|passport:C|Rectificatif
+blind2:55|phone:X|Second review replaces an initial report
+blind2:73|iban:C|Dated update confirms exposure

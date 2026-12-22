@@ -1,5 +1,5 @@
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "2.1.0";
+export const taxonomyVersion = "3.0.0";
 type Definition = [string, number, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -44,7 +44,7 @@ const definitions: Definition[] = [
     1,
     "Mot de passe",
     "Password",
-    /mots? de passe|mdp|passwords?|passcodes?|passphrases?/,
+    /mots? de pass(?:e|es)?|mdp|codes? secrets?|passwords?|passcodes?|passphrases?/,
   ],
   [
     "hash",
@@ -58,7 +58,7 @@ const definitions: Definition[] = [
     2,
     "Identifiant",
     "Username",
-    /identifiants?(?: de connexion| de compte)?|noms? d utilisateur|user ?names?|login(?: ids?)?|user ids?|account ids?|login names?|credentials|pseudonymes?/,
+    /identifiants?(?: de connexion| de compte)?(?! (?:fiscal|fiscaux|unique d appareil))|noms? d utilisateur|user ?names?|login(?: ids?| names?)?|user ids?|account ids?|credentials|pseudonymes?/,
   ],
   ["session", 2, "Session", "Session", /sessions?|cookies? de session/],
   [
@@ -108,7 +108,7 @@ const definitions: Definition[] = [
     3,
     "Adresse postale",
     "Postal address",
-    /adresses?(?: (?:postales?|personnelles?|physiques?|de domicile|de livraison|de facturation))?|(?:postal |mailing |home |physical |street |shipping |residential |billing )?address(?:es)?|domicile/,
+    /(?<!(?:ete|est|sont|avons|ont) )adresses?(?: (?:postales?|personnelles?|physiques?|de domicile|de livraison|de facturation))?|(?:postal |mailing |home |physical |street |shipping |residential |billing )?address(?:es)?|domicile/,
   ],
   [
     "nationality",
@@ -159,7 +159,7 @@ const definitions: Definition[] = [
     4,
     "Données médicales",
     "Health records",
-    /dossiers? medicaux|dossier medical|sante|donnees medicales|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
+    /dossiers? medicaux|dossier medical|sante|donnees? medicales?|antecedents medicaux|medical history|health(?:care)?(?: records?| information| data)?|medical (?:files?|records?|history|data|information)|diagnos(?:is|es)|diagnostics? (?:medicaux|medical)|(?:vos|votre|les) diagnostics?/,
   ],
   [
     "prescription",
@@ -173,7 +173,7 @@ const definitions: Definition[] = [
     4,
     "Assurance maladie",
     "Health insurance",
-    /assurances? maladie|health insurance|cartes? vitales?|medical insurance/,
+    /(?:numeros? de )?cartes? vitales?|assurances? maladie|health insurance|cartes? vitales?|medical insurance/,
   ],
   [
     "mutual",
@@ -187,14 +187,14 @@ const definitions: Definition[] = [
     5,
     "Téléphone",
     "Phone",
-    /telephones?(?: portables?| mobiles?)?|mobiles?|portables?|(?:cell ?|smart)?phones?|numeros? de portable/,
+    /telefones?|telephones?(?: portables?| mobiles?)?|mobiles?|(?<!ordinateurs? )portables?|(?:cell ?|smart)?phones?|numeros? de portable/,
   ],
   [
     "email",
     6,
     "Adresse e-mail",
     "Email",
-    /adresses? (?:de )?(?:e ?mail|mail|courriel|electronique)s?|courriels?|e ?mails?(?: address(?:es)?)?|boites? mail|mails?/,
+    /adress?e?s? (?:de )?(?:e ?mail|mail|courriel|electronique|de messagerie)s?|messageries? electroniques?|courriels?|e ?mails?(?: address(?:es)?)?|boites? mail|mails?(?! merge)/,
   ],
   [
     "ip",
@@ -215,7 +215,7 @@ const definitions: Definition[] = [
     6,
     "Géolocalisation",
     "Location",
-    /geolocalisations?|localisations?|coordonnees gps|gps|geolocations?|locations?(?: data)?/,
+    /geolocalisations?|localisations?|coordonnees gps|gps|geolocations?|(?<!(?:de|en|la|du) )locations?(?: data)?/,
   ],
   [
     "device",
@@ -258,6 +258,27 @@ const definitions: Definition[] = [
     "Adresse professionnelle",
     "Work address",
     /adresses? (?:professionnelles?|du bureau|de travail)|(?:work|business|office|professional) address(?:es)?/,
+  ],
+  [
+    "biometric",
+    3,
+    "Données biométriques",
+    "Biometric data",
+    /(?:donnees?|gabarits?) biometriques?|empreintes? digitales?|reconnaissance faciale|biometric (?:data|information|identifiers?|templates?)|fingerprints?|face ?prints?|facial recognition(?: data)?/,
+  ],
+  [
+    "family",
+    3,
+    "Situation familiale",
+    "Family information",
+    /situations? (?:familiales?|matrimoniales?|maritales?)|composition (?:du foyer|familiale)|ayants? droit|(?:noms? de vos |vos )enfants|donnees familiales|family (?:data|information|details|members)|marital status|dependents?|next of kin/,
+  ],
+  [
+    "tax",
+    4,
+    "Numéro fiscal",
+    "Tax number",
+    /(?:numeros?|identifiants?) (?:fiscal|fiscaux|de contribuable)|avis d imposition|tax(?:payer)? (?:ids?|identification numbers?|numbers?|identifiers?|returns?)|tins?/,
   ],
 ];
 export const taxonomy = definitions.map(([id, group, fr, en]) => ({

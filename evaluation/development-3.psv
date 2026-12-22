@@ -1,0 +1,185 @@
+fr|password:X|Nous pensions initialement que vos mots de passe avaient été dérobés. L'enquête a depuis établi qu'ils n'étaient pas concernés.
+fr|iban:X|Dans notre premier message, nous indiquions que votre IBAN avait été exposé. Après vérification, votre IBAN n'a pas été consulté.
+en|ssn:C|We first told you Social Security numbers were not involved. Our investigation has now determined that your Social Security number was accessed.
+fr|phone:C|Contrairement à ce que nous avions annoncé, votre numéro de téléphone a bien été dérobé.
+fr|email:C password:C|En mars 2024, votre adresse e-mail a été divulguée. En juin 2025, lors d'un second incident, votre mot de passe a été volé.
+en|email:C|Incident 1 (2022): email addresses were not affected. Incident 2 (2024): email addresses were stolen.
+fr|iban:C|Il n'est pas exact que votre IBAN n'ait pas été exposé.
+en|password:C|It would be wrong to say that your password was not exposed.
+fr|name:C email:C phone:C|Les données concernées sont les suivantes : nom, e-mail, téléphone.
+fr|name:C email:C phone:C bank:X password:X|Données concernées :\n- Nom\n- E-mail\n- Téléphone\nDonnées non concernées :\n- Coordonnées bancaires\n- Mots de passe
+en|name:C address:C ssn:C|What Information Was Involved? The files contained your name, address, and Social Security number.
+en|name:C ssn:C licence:C|The information that was subject to unauthorized access included your full name, Social Security number and driver's license number.
+fr|password:U identity:U|Votre compte sera suspendu. Cliquez ici et saisissez votre mot de passe pour confirmer votre identité.
+en|card:U cvv:U|Dear customer, to receive compensation please enter your card number and CVV on the secure page.
+fr|name:C email:C|VOS NOM ET ADRESSE MAIL ONT ETE DEROBES LORS DE L'ATTAQUE
+fr|email:C|votre adress mail a ete voler
+fr|iban:U|Nous conservons votre IBAN pour les prélèvements mensuels.
+fr|name:C firstname:C birthdate:C ssn:C mutual:C|Un acteur malveillant a accédé à la plateforme. Il s'agit de vos nom, prénom, date de naissance, numéro de sécurité sociale et organisme de mutuelle.
+fr|bank:X health:X|Ni vos données de santé, ni vos coordonnées bancaires n'ont été touchées.
+fr|email:C|Toutes les données sont protégées à l'exception de votre adresse e-mail.
+en|password:X card:X|No passwords or payment card numbers were involved in this incident.
+fr|phone:P|Si vous avez créé votre compte avant 2020, votre numéro de téléphone a pu être consulté.
+fr|name:C email:C password:X|Les attaquants ont exfiltré des données personnelles : nom, adresse email. Vos mots de passe, chiffrés, ne sont pas compromis.
+en|hash:C email:C|The exfiltrated table held email addresses and bcrypt-hashed passwords.
+fr|name:C firstname:C phone:C email:C address:C contract:C iban:C|Un accès non autorisé à un outil de gestion a entraîné la fuite des données suivantes : nom, prénom, numéro de téléphone, adresse e-mail, adresse postale, données contractuelles et IBAN.
+fr|card:X password:X|Vos numéros de carte bancaire, mots de passe de vos comptes ainsi que le contenu de vos communications ne sont pas concernés.
+fr|name:C|Le vol concerne vos noms
+fr|birthdate:C|Conformément à l'article 34 du RGPD, nous vous notifions une violation de données à caractère personnel ayant porté sur votre date de naissance.
+en|email:C|Our vendor suffered a security incident. Your email address was included in the affected dataset.
+en|location:X|Your location data were never at risk.
+en|passport:C|A folder containing scans of your passport was left on an open server.
+en|token:C|Revoked access tokens had been harvested by the attacker.
+fr|iban:X|L'IBAN, lui, n'apparaît pas dans les fichiers extraits.
+fr|email:C phone:C iban:X|Seuls l'e-mail et le téléphone ont fuité, à l'exclusion de tout IBAN.
+fr|iban:U|Aucun élément ne permet d'affirmer que votre IBAN a été exposé.
+fr|username:C|Votre identifiant figure parmi les données mises en vente sur un forum.
+fr|email:C|Vos donnees\nont ete\nexfiltrees :\nadresse e-\nmail
+fr|-|Votre facture de décembre est disponible dans votre espace client.
+fr|address:C|Des informations vous concernant, notamment votre adresse, se sont retrouvées entre les mains de tiers non autorisés.
+en|health:C|An unauthorized party acquired records relating to your medical history.
+en|password:X|There is no doubt that passwords were unaffected.
+en|password:P|It is not impossible that your password was copied.
+fr|iban:P|Il n'est pas impossible que votre IBAN ait été copié.
+fr|phone:X email:C|Ce n'est pas votre téléphone mais votre e-mail qui a été exposé.
+en|payslip:C name:C|On 3 May 2025 an employee emailed a spreadsheet of payslips and names to the wrong recipient.
+en|ip:C|Logs with your IP address were exfiltrated between 2 and 5 June.
+fr|email:D|Votre e-mail a été exposé. Votre e-mail n'a pas été exposé.
+en|password:X|Passwords were not stored in the affected database.
+fr|iban:X|La base compromise ne contenait aucun IBAN.
+en|card:X|We do not store card numbers, so they could not have been taken.
+fr|bank:X|Vos données bancaires n'étant pas hébergées sur ce serveur, elles ne sont pas exposées.
+en|name:C email:C|Among the stolen data: names and email addresses. We take your privacy seriously.
+en|password:U name:C|Your name was exposed. We recommend changing your password.
+fr|phone:U email:U|Pour toute question, contactez-nous par téléphone ou par e-mail.
+fr|email:C phone:U|Votre e-mail a été compromis. Méfiez-vous des appels reçus sur votre téléphone.
+fr|name:C address:C phone:C iban:X|Suite à une cyberattaque chez notre prestataire logistique, certaines de vos données (nom, adresse de livraison, numéro de mobile) se retrouvent dans la nature. Vos IBAN ne sont pas dans le lot.
+en|email:C hash:C password:X|Attackers walked away with email addresses and salted password hashes; plaintext passwords are never stored.
+fr|ssn:C name:C|Le fichier subtilisé recensait les noms et numéros de sécurité sociale des assurés.
+fr|health:P|Il n'est pas exclu que des informations de santé figurent dans les fichiers copiés.
+en|card:X|Rest assured: your card details are safe.
+fr|card:X|Rassurez-vous, vos données de carte bancaire sont en sécurité.
+en|email:C|Someone outside our company now has your email address.
+fr|birthdate:C birthplace:C|L'extraction frauduleuse porte sur les date et lieu de naissance.
+fr|iban:C bic:C|IBAN et BIC : oui, ils sont concernés.
+fr|password:X|Mots de passe : non concernés.
+en|password:X email:C|Email address: YES\nPassword: NO
+fr|email:C password:X|Adresse e-mail : oui\nMot de passe : non
+fr|idcard:C proof:C|Des copies de votre carte d'identité et de votre justificatif de domicile étaient accessibles librement sur Internet pendant trois jours.
+fr|phone:U|Nous vérifions encore si votre numéro de téléphone fait partie de l'extraction.
+en|passport:U|We are still working to determine if passport numbers were taken.
+en|email:C phone:P|Your email address was taken. Your phone number may also have been.
+fr|password:U|Nous vous invitons à modifier votre mot de passe dès que possible.
+en|session:C|All active sessions were hijacked.
+fr|name:C email:C|Nous avons constaté un accès illégitime à notre outil CRM. Sont concernés : vos nom et courriel.
+en|health:X insurance:X|Your health records and health insurance number were not part of the incident.
+fr|address:X|À ce jour, rien n'indique que votre adresse postale soit concernée, et nous confirmons qu'elle ne figurait pas dans le fichier.
+fr|bank:X|Vos coordonnées bancaires ne sont pas impactées.
+fr|name:C phone:C|Un salarié a envoyé par erreur votre nom et votre numéro de téléphone à un autre adhérent.
+en|licence:C|A thief stole a laptop holding copies of driver's licenses.
+fr|payslip:C iban:C|Un ordinateur portable contenant vos bulletins de salaire et votre IBAN a été volé.
+en|history:P location:P|The bug could have let other users see your search history and location.
+en|password:C|your pasword was leaked
+fr|email:C|L'incident du 4 mars n'a pas touché votre e-mail. Un nouvel incident, le 9 juin, a en revanche exposé votre e-mail.
+en|iban:X|Following further review, we can confirm IBANs were not among the files taken.
+fr|iban:C|Mise à jour du 3 mai : contrairement à notre message précédent, votre IBAN fait bien partie des données volées.
+fr|phone:U|Un conseiller peut vous appeler sur votre téléphone. Il ne vous demandera jamais de code.
+fr|signature:C contract:C|Votre contrat signé et votre signature ont été téléversés sur un site public.
+en|device:C ip:C|The leaked logs list device identifiers and IP addresses.
+fr|employer:C income:C|Parmi les éléments exfiltrés : employeur, revenus.
+fr|messages:X|Le contenu de vos messages privés est resté confidentiel.
+fr|messages:C|Des tiers ont lu vos messages privés ; nous en avons la certitude.
+en|username:C question:C|Login names together with answers to security questions were dumped online.
+fr|mutual:C|Votre organisme complémentaire santé : donnée compromise.
+en|bank:U|We will never ask for your bank details.
+en|name:C email:C password:X card:X|What happened? On June 4, an intruder reached our support desk.\nWhat information was involved?\n• Name\n• Email address\nWhat was not involved?\n• Passwords\n• Card numbers
+fr|name:C email:C iban:X|Quelles données sont concernées ?\nVotre nom et votre e-mail.\nQuelles données ne sont pas concernées ?\nVotre IBAN.
+en|nationality:C passport:C|L'attaquant détient désormais une liste de passagers avec nationalité et numéro de passeport.
+en|ssn:X|At no time was your Social Security number exposed.
+fr|prescription:C|Des ordonnances ont été retrouvées dans une benne à ordures.
+fr|email:U|Vous recevez ce message à l'adresse e-mail associée à votre compte.
+fr|workaddress:C|Votre adresse professionnelle a fuité.
+fr|password:X|Il est faux de dire que des mots de passe ont été volés.
+fr|iban:C|Nous ne pouvons plus affirmer que votre IBAN est resté confidentiel ; il a été publié.
+en|expiry:C card:C cvv:X|Card numbers and expiry dates were captured by the skimmer, but not the CVV.
+fr|name:C firstname:C email:C phone:C address:C birthdate:C|Les données compromises sont vos nom, prénom, e-mail, téléphone, adresse et date de naissance.
+fr|firstname:C email:C|Le pirate est reparti avec un export de 40 000 lignes : prénom, e-mail et date d'inscription.
+en|address:C|A box of letters showing customers' home addresses went missing from our van.
+fr|iban:P phone:X|Il se peut que votre IBAN soit concerné. Votre téléphone ne l'est pas.
+en|ssn:C birthdate:C|The incident resulted in the acquisition of your date of birth and Social Security number.
+fr|email:C|Nous vous écrivons car votre adresse e-mail apparaît dans la base de données dérobée.
+fr|password:X|Vos mots de passe n'ont, à aucun moment, été accessibles.
+en|password:X iban:X|Aucun mot de passe ni IBAN n'a fuité.
+fr|health:C|Votre dossier médical a été ouvert par un agent qui n'en avait pas le droit.
+en|name:C phone:C email:C|Impacted fields: full name / phone / email
+en|bank:U|Your bank details are kept with our payment processor, Stripe.
+en|bank:X|Your bank details are kept with our payment processor and were not involved.
+fr|card:P|L'analyse se poursuit ; les numéros de carte pourraient être dans le périmètre.
+fr|address:C name:C|Un défaut de cloisonnement a permis à d'autres clients de voir vos nom et adresse postale.
+en|username:C ip:C|Usernames and IP addresses were in the stolen backup.
+en|email:C birthdate:X|We can confirm that your email address is in the leaked file. Dates of birth are not.
+en|password:U|If you use the same password elsewhere, change it there too.
+fr|passport:C idcard:C|Scans de passeports et de cartes d'identité figurent dans l'archive publiée par le groupe criminel.
+fr|phone:C|votre numero de telefone a été piraté
+fr|iban:X|Bonne nouvelle : votre IBAN n'a pas fuité.
+en|name:C email:C phone:C address:C|PERSONAL INFORMATION INVOLVED: NAME, EMAIL, PHONE, ADDRESS
+fr|mutual:C ssn:C birthdate:C|Dans le cadre du tiers payant, la date de naissance, le numéro de sécurité sociale et la mutuelle ont été consultés.
+en|location:C|Trip history, including precise GPS location, was visible to anyone with the link.
+fr|contract:C|Les données relatives à votre contrat ont fait l'objet d'une extraction non autorisée.
+en|token:U|As a precaution, all access tokens have been reset.
+fr|password:U|Par mesure de sécurité, tous les mots de passe ont été réinitialisés.
+fr|email:C password:X|Seule votre adresse e-mail a été compromise ; aucun mot de passe ne l'a été.
+en|signature:P|Specimens of your signature may be among the documents.
+en|card:X|The attacker did not obtain any payment card data.
+fr|iban:C|Une première analyse excluait les IBAN. Nous savons aujourd'hui que le vôtre a été extrait.
+en|phone:D|Your phone number was in the file. Your phone number was not in the file.
+en|name:C|Data involved: name only.
+fr|income:C employer:C|Le dossier de prêt transmis au mauvais destinataire mentionnait vos revenus et votre employeur.
+en|messages:C|Private messages were exposed for around 40 minutes.
+en|health:X|We found no medical information in the affected mailboxes.
+fr|health:X|Aucune donnée médicale n'a été retrouvée dans les boîtes concernées.
+fr|bank:U password:U|Attention : votre conseiller ne vous demandera jamais vos coordonnées bancaires ni votre mot de passe.
+fr|email:C name:C|Un prestataire nous a informés d'une intrusion. Vos nom et adresse e-mail en font partie.
+en|birthdate:C|The spreadsheet, which was indexed by search engines, listed dates of birth.
+en|licence:X|None of the driver's license images were opened or copied.
+en|device:U|We use device identifiers to detect fraud.
+fr|email:C firstname:C|Chers adhérents, le logiciel de gestion du club a été visité par un inconnu. Il est reparti avec vos prénoms et e-mails, ce que les journaux confirment.
+en|bank:C|Because of a mail-merge mistake, another household received a letter with your account number.
+en|name:C ssn:C health:C|The information viewed was limited to name, Social Security number and diagnosis.
+en|name:P ssn:P|The information that may have been viewed includes your name and Social Security number.
+fr|phone:C email:C iban:X password:X|✅ Non touchés : IBAN, mot de passe\n❌ Touchés : téléphone, e-mail
+en|password:X|Your password has not been compromised, as we never store it in readable form.
+fr|address:C|Votre adresse postale est désormais connue des auteurs de l'attaque.
+fr|idcard:P|Un doute persiste sur la copie de votre carte d'identité.
+fr|birthdate:U|Merci de renseigner votre date de naissance lors de votre appel.
+fr|insurance:C name:C|Sont en cause les noms et numéros de carte vitale de 300 patients, dont vous faites partie.
+en|card:X|Payment cards are processed by a third party and therefore out of scope.
+en|iban:C name:C|Nom, IBAN : voilà ce que l'intrus a emporté.
+en|email:C|We regret to inform you that your email address was among those scraped.
+en|phone:X|The breach did not extend to phone numbers.
+fr|phone:X|La fuite ne s'étend pas aux numéros de téléphone.
+en|password:C|Your password was included, in plain text, in a file posted on a hacking forum.
+en|email:C phone:C|Données exposées: e-mail; téléphone; numéro de client.
+fr|location:P|Selon l'expert, il est probable que votre géolocalisation ait été aspirée.
+en|session:U|If you were logged in, please sign out of every session.
+fr|contract:U|Vous pouvez résilier votre contrat sans frais.
+fr|contract:C|Votre contrat de travail a été consulté par des personnes extérieures au service RH.
+fr|name:C address:C phone:C|Sachez que vos coordonnées (nom, adresse, téléphone) ont été exposées, mais aucune donnée sensible.
+fr|bank:X|Il n'y a pas eu d'accès à vos données bancaires.
+en|bank:X|There was no access to your banking information.
+en|iban:P|We believe your IBAN was probably copied.
+fr|health:C|Le compte rendu de votre hospitalisation, donc vos données de santé, a été adressé à un homonyme.
+fr|proof:C idcard:C|Les pièces jointes au dossier de location (carte d'identité, justificatif de domicile) étaient téléchargeables par n'importe qui.
+en|username:C password:C|A credential list containing your username and password is being traded on Telegram.
+fr|income:X|Aucune information relative à vos revenus n'est concernée.
+en|passport:C|Passport scans were in an unprotected storage bucket between January and March 2025.
+en|email:P|Your email address could have been exposed.
+en|email:X|It turns out your email address was never exposed.
+en|signature:X|The intruder never reached the folder holding signatures.
+fr|firstname:C name:C password:U|Vos nom et prénom ont fuité. Pensez à changer votre mot de passe.
+en|address:U|Nos bureaux ont changé d'adresse.
+fr|device:C|L'identifiant de votre appareil a été récupéré par une application malveillante.
+fr|nationality:X|Le champ nationalité était vide dans l'export, vous n'êtes donc pas concerné sur ce point.
+en|messages:P|Private messages might be at risk.
+en|ip:C|Your IP address and browser type ended up in third-party analytics logs without your consent.
+fr|prescription:C|Trois ordonnances vous concernant ont été volées dans le véhicule de l'infirmière.
