@@ -1,27 +1,22 @@
-# Data flow
+# Data flows
 
-```mermaid
-flowchart TD
-  H[Static host] -->|Public files| C[Browser cache]
-  C --> A[AfterLeak app]
-  U[Redacted notice] --> L[Local matching]
-  A --> L
-  L --> R[Review in memory]
-  M[Manual choices] --> R
-  R --> P[Plan in memory]
-  P -->|Explicit action| F[Print or save]
-  P -->|Explicit action| E[Draft in mail client]
-  P -->|Explicit action| S[Clipboard or share sheet]
-```
+| Data                               | Where it lives                                                       | Can it leave the device?                                     |
+| ---------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Notice, excerpts, imported file    | Page memory                                                          | No                                                           |
+| Statuses, progress, notes, history | Page memory; encrypted storage or file if the person asks            | Only through an export, print, copy or mail draft they start |
+| First name                         | Page memory                                                          | Printed plan; other exports only if ticked                   |
+| Case passphrase                    | Input field while the page is open                                   | No                                                           |
+| Language                           | `localStorage`, key `afterleak.language`, only after a manual switch | No                                                           |
+| Encrypted case                     | `localStorage`, key `afterleak.case`, only on request                | No                                                           |
+| App files, PDF reader              | Service worker cache                                                 | Not personal                                                 |
 
-| Data | Intended location and lifetime | Exit boundary |
-| --- | --- | --- |
-| Notice, matched excerpts | Local component state and temporary variables during review | No original notice in generated reports. Keep evidence out of URLs, logs and printable views. |
-| Selections and progress | Local session | Actions, categories and completion can appear in exports. |
-| Display name | Optional local input | Rendered title or explicitly personalized output. |
-| Recipient | Optional draft panel | Passed to a mail handler on request. Delivery remains outside the site. |
-| Language | Browser localStorage, afterleak.language | Persists until changed or site data cleared. |
-| Static app | Service worker Cache Storage | Public assets only. Old versions are removed after the replacement activates. |
-| HTTP request metadata | Hosting provider or external destinations | Provider retention is outside the app. No app-controlled retention period is claimed. |
+## Network requests
 
-Do not place a breach notice in a public URL. A site cannot prevent upstream logging of parameters supplied in the initial URL. Opening official references or GitHub transfers navigation control to another origin.
+| Trigger                    | Destination            | Sent                                                      | Not sent                  |
+| -------------------------- | ---------------------- | --------------------------------------------------------- | ------------------------- |
+| Opening the site           | Vercel                 | Ordinary request metadata, such as IP address and browser | Anything typed            |
+| "Download list and search" | haveibeenpwned.com     | A request for the full public list                        | The search term           |
+| "Check" a password         | api.pwnedpasswords.com | First 5 of the 40 characters of its SHA-1 hash            | The password or full hash |
+| Following a link           | That site              | Ordinary navigation, without referrer                     | Anything typed            |
+
+The Content Security Policy blocks every other destination. A test fails if the policy, the declared providers and the code disagree, and the browser suite records every external request.

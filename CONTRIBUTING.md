@@ -1,36 +1,38 @@
-# Contributing to AfterLeak
+# Contributing
 
-Contributions in English or French are welcome. **Utilisez uniquement des exemples fictifs, même dans les captures et les tests.** The project helps people interpret a notice. A name or an email address cannot establish exposure.
+Thank you for helping. **Never submit a real notice or personal data**, even redacted: write a fictional example.
 
-## Choose a contribution
+## Set up
 
-- **Incorrect interpretation** — write a short synthetic sentence, its expected data categories and the status of each. Include a counterexample that must yield another result.
-- **Advice** — provide an official source, country, review date and the precise claim it supports. Distinguish editorial urgency from an official deadline.
-- **Translation or accessibility** — state the screen, language, interaction method and intended outcome. Offer replacement text in context.
-- **Security** — follow [SECURITY.md](SECURITY.md) for private handling. Keep sensitive details out of public issues, discussions and pull requests.
-
-Use the [issue tracker](https://github.com/enamont94/AfterLeak/issues) for reproducible, non-sensitive problems. For larger changes, describe the user need and the privacy implications before coding. Review the [code of conduct](CODE_OF_CONDUCT.md).
-
-## Local workflow
-
-Fork the repository. In a clone of your fork, use Node.js 24 and npm. No API credentials are required.
+Node 22.18 or later (CI uses 24).
 
 ```sh
-git switch -c fix/notice-review
-npm ci
-npm test
-npm run build
-npm exec vite preview
+npm ci --ignore-scripts
+npm run dev
 ```
 
-Open the localhost URL printed by Vite. Verify the affected flow in French and English. Exercise both keyboard and touch layouts. For offline work, load the production preview over localhost, wait for the worker to activate, disable the network and reload. Re-enable networking afterwards.
+## Before a pull request
 
-## Before opening a pull request
+```sh
+npx prettier --check "*.{ts,tsx,css,mjs,json,html}" "{lib,providers,tests}/**"
+npm test
+npm run build
+npm run e2e        # needs Chromium: npx playwright install chromium
+```
 
-1. Keep the diff focused. Exclude credentials, environment files, generated dependencies and real notices. Use original or compatibly licensed assets.
-2. Add a regression test for behavior changes. For detection, keep development cases separate from the held-out set. Document annotation changes independently of the measured score.
-3. For a privacy-sensitive path, use a unique synthetic marker. Look for it in outgoing requests, storage and exported reports. Document what you tested and what remains unknown.
-4. Disclose new permissions, network requests, dependencies or persistence. Prefer local processing and make any external transfer an explicit user choice.
-5. Update relevant documentation and [the changelog](CHANGELOG.md). Include reproducible steps and the exact checks run. Mark any omitted checks.
+`ONLY=vault npm run e2e` runs one browser check. `ARTIFACTS=out npm run e2e` keeps screenshots and the PDF.
 
-The maintainer reviews scope, bilingual behavior, official sources, failure cases and evidence before merging. Changes that could mislead people about exposure or disclose personal information take priority. Contributions are distributed under the project's [MIT license](LICENSE).
+## Useful contributions
+
+- **A misread sentence.** Open an issue with a fictional sentence and the expected status. It is the most useful help.
+- **Better advice.** Edit `remediation.ts` with an official source, its check date, jurisdiction and limits. Update both languages.
+- **A provider.** Implement an interface from `providers/types.ts`. Requirements: documented and authorized API, free use, validated answers, explicit failures, contract tests, and an entry in [API_REGISTRY.md](docs/API_REGISTRY.md). Stolen databases are never accepted.
+
+## Engine rules
+
+1. All opened corpora in `evaluation/` are development data now.
+2. Never edit a published label. Add an entry to `convention-3.psv` with a reason.
+3. To claim an independent result: commit the engine first, have someone else write and seal a new corpus, open it once, publish the result whatever it is.
+4. Prefer "unknown" to a wrong "excluded".
+
+New dependencies, servers, analytics and language models need an issue first. Follow the [code of conduct](CODE_OF_CONDUCT.md).

@@ -1,25 +1,21 @@
-# AfterLeak · Release assessment · 22 December 2026
+# Maturity score
 
-**Public beta. Initial 39/100 under the evidence rubric, revised 81/100.** This internal engineering assessment uses the requested weights. It supersedes the earlier informal estimate. It is not a certification or a statistical probability. Each row is a judgment against verified evidence. The first column scores what could be shown at the [baseline](INITIAL_AUDIT.md).
+**67 out of 100**, on 22 December 2026, for 0.5.0-beta.1. Each score is an internal judgment based on the evidence listed. It is not a certification. Margin of judgment: about five points either way.
 
-| Area | Max | Initial | Revised | Evidence and withheld credit |
-| --- | ---: | ---: | ---: | --- |
-| Detection | 20 | 5 | 15 | [41 categories](../taxonomy.ts), [five statuses](../engine.ts), explanations and corrections. [Second blind F1](BLIND2.md) below target. |
-| Recommendations | 15 | 5 | 13 | [17 source-linked actions](RECOMMENDATION_SOURCES.md), [combination rules](RISK_METHODOLOGY.md), five horizons. No external professional review. |
-| Security and privacy | 15 | 8 | 13 | [Local state and cache controls](SECURITY_ARCHITECTURE.md), [threat model](THREAT_MODEL.md), draft, print and network checks. No independent security audit. |
-| Tests and reliability | 15 | 4 | 12 | [45 tests and browser evidence](TEST_STRATEGY.md), two frozen synthetic evaluations. Cross-browser and field data missing. |
-| UX | 10 | 6 | 8 | [Screens](media/home-1280.png), corrections, context, fallback, progress. Timed comprehension unverified. |
-| Exports | 5 | 2 | 4 | [French](media/plan-fr.pdf) and [English](media/plan-en.pdf) samples. Native printing and mail depend on clients. |
-| Accessibility and performance | 5 | 1 | 3 | [Browser checks and Lighthouse](ACCESSIBILITY.md). Missing screen reader and field INP, SEO below goal. |
-| Architecture | 5 | 3 | 4 | [Separated modules](../README.md), no analysis backend. Older rules and compatibility tests remain. |
-| Open source | 5 | 2 | 5 | [Bilingual guide](../README.fr.md), MIT, templates, [contribution policy](../CONTRIBUTING.md) and release notes. |
-| Operations | 5 | 3 | 4 | [Pinned CI](../.github/workflows/ci.yml), static deployment, offline update checks. Hosted CI result must be verified for each SHA. |
+| Area                        |     Max |  Score | Evidence                                                                      | Missing                                      |
+| --------------------------- | ------: | -----: | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| Public usefulness           |      10 |      7 | Growing need, official figures, three entry points                            | Proof that people use it                     |
+| Differentiation             |      10 |      6 | [Dated comparison](COMPETITIVE_ANALYSIS.md)                                   | Users preferring it to a leaflet or 17Cyber  |
+| Engine reliability          |      15 |      8 | [81.93% on an unseen corpus](VALIDATION_REPORT.md); abstention and correction | 95% target; no false exclusion               |
+| Remediation quality         |      15 |     10 | 24 sourced actions, country, conditions, limits, letters                      | Professional review; count of wrong plans    |
+| Security                    |      15 |     12 | [Audit](SECURITY_AUDIT.md), tests, strict policy, bounded files               | Independent expert                           |
+| Privacy                     |      10 |      9 | No server; every request tested                                               | Host's logs; provider sees IP address        |
+| UX and accessibility        |      10 |      7 | [Automated checks](ACCESSIBILITY.md), keyboard, two languages                 | Screen readers, other browsers, people       |
+| Software quality            |       5 |      4 | 72 unit and 19 browser checks, 97% line coverage                              | Chromium only; long patterns                 |
+| Open source maintenance     |       5 |      4 | Guides, CI, SBOM, pinned tools                                                | One maintainer, no outside contribution seen |
+| Independent user validation |       5 |      0 | None                                                                          | Pilot                                        |
+| **Total**                   | **100** | **67** |                                                                               |                                              |
 
-## Blockers and status
+The previous grid gave 81 with different weights and before the unseen corpora existed. The two totals cannot be compared; the drop mostly reflects stricter evidence.
 
-- AL01 and AL02 improved. [Counter-review](COUNTER_REVIEW.md) issues addressed. AL03 remains P1 for stable release. Replays after tuning cannot validate unseen inputs.
-- AL04 implemented through browser print. AL05 deployment checks and AL06 assistive technology coverage remain partial. AL07 documentation delivered.
-- AL08 remains P1. No independent human pilot has been completed. No timed comprehension claim is permitted.
-- No P0 identified in the checks performed. The 95 threshold remains blocked. [Next steps](ROADMAP.md).
-
-Proposed milestone v0.2.0-beta.1, subject to maintainer review. [Launch materials](LAUNCH.md).
+Rule: work not done earns nothing, and an open critical defect blocks version 1.0 whatever the total. The 75 points planned for 0.5.0 are not reached, so this version is published as a beta. [Next steps](../ROADMAP.md).

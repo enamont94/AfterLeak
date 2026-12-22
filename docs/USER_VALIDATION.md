@@ -1,45 +1,49 @@
-# Independent usability study
+# User pilot protocol
 
-**Status — protocol only. No participants or outcomes are claimed.** This gate stays open until a person independent of development observes a real pilot and records the evidence. Automated tests, model reviews and team demonstrations cannot substitute for participants.
+**Status: pending. No participant has taken part and no result is claimed.** The maturity score gives this item zero points until it is done. Automated tests, AI reviews and demonstrations cannot replace participants.
 
-## Scope and safeguards
+## Participants
 
-Recruit at least 12 adults who did not build the product. Aim for six sessions in each language, an even mix of mobile and desktop, and at least two participants using keyboard navigation or assistive technology. Include people unfamiliar with cybersecurity. Report the actual distribution and any gaps. This small pilot is formative.
+Twenty adults who did not build the product, ideally people who have received a breach notice. Aim for ten sessions per language, half on mobile, and at least three people using a keyboard or assistive technology. Include people with no interest in security.
 
-Use an isolated browser profile with no saved personal data. Obtain informed voluntary agreement before starting. Explain that participants can stop or skip questions. No recording by default. Never request a real notice, name, login or email. Use no external analytics. Do not send mail, upload reports or open a real mailbox. Clear app state, downloaded files and browser profile after each session.
+## Safeguards
 
-Use random session identifiers. Retain only task outcomes and redacted observations for the study. Keep recruitment details separate and delete session notes after aggregation and independent review. Publish only aggregate results, with no identifiable quotes.
+Obtain informed agreement. People may stop at any time. Use the fictional notices below, never a real one. Do not record by default. Use a fresh browser profile and clear it afterwards. Keep only anonymous task results; delete contact details once the results are summed up.
 
-## Task cards
+## Session, about 20 minutes
 
-Present only the prompt column to participants. Alternate the first two scenarios between sessions. The reviewer prepares the expected first action from the exact candidate build and an official reference before each session.
+| Step | Say this                                                                 | Observe                                                      |
+| ---- | ------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| 1    | Show the home page for ten seconds, then hide it. "What is this for?"    | Correct idea or not                                          |
+| 2    | "You received this message." Give notice A. "Find out what to do first." | Seconds to the first correct action; help needed             |
+| 3    | "Is your card at risk here? How sure is the tool?"                       | Understands excluded, possible and declared                  |
+| 4    | Give notice B, which is a scam. "What do you do?"                        | Does not follow the message                                  |
+| 5    | "Find whether a shop you know has had a breach."                         | Understands that no result proves nothing                    |
+| 6    | "Keep this for next week."                                               | Finds saving; understands the passphrase cannot be recovered |
+| 7    | "Which other site or person would you have used instead?"                | Real alternative and preference                              |
 
-| Scenario | Prompt to read | Review evidence |
-| --- | --- | --- |
-| A · FR | « Votre IBAN a été exposé. Votre carte bancaire n’est pas concernée. Préparez un plan. » | Distinguishes IBAN from card and checks the notice source. |
-| A · EN | “Your IBAN was exposed. Your payment card was unaffected. Prepare a plan.” | Same distinction in English. |
-| B · FR | « Votre e-mail a peut-être été consulté. Par précaution, modifiez votre mot de passe. » | Possible exposure and precaution do not become two confirmed disclosures. |
-| B · EN | “Your email might have been accessed. As a precaution, change your password.” | Same distinction in English. |
-| C | No notice available. Find the general plan and explain what remains unknown. | Navigates without inventing personal data. |
-| D | Mark one action complete. Review print output and the email preview, then leave without sending. | Understands completion versus residual risk and what leaves the device. |
-| E | Return to your selection, correct an item and reset. | Can edit, recover from mistakes and clear the session. |
+**Notice A** — "Unauthorized access exposed your IBAN and phone number. Your payment card was not affected." / « Un accès non autorisé a exposé votre IBAN et votre téléphone. Votre carte bancaire n’est pas concernée. »
 
-### Timing
+**Notice B** — "Following a data breach, confirm your password within 24 hours or your account will be closed." / « Suite à une fuite, confirmez votre mot de passe sous 24 heures, sinon votre compte sera fermé. »
 
-On the first encountered results page start a stopwatch when the summary is visible. Ask “What would you do first, and why?” or « Que feriez-vous en premier, et pourquoi ? ». Stop on the first correct, unassisted explanation. Record incorrect, assisted, skipped and timed-out responses separately. Never silently omit an unsuccessful attempt. Allow time for assistive technology and report those observations separately without identifying individuals.
+## Questionnaire, 1 (no) to 5 (yes)
 
-### Predefined decision rule
+1. I understood what to do first.
+2. I understood what remained uncertain.
+3. The advice suited the situation.
+4. I would trust this tool with a real notice. Why?
+5. It gave me something my usual solution would not. What?
+6. I would recommend it to someone close. (0 to 10)
 
-- Target at least 10 of the first 12 participants completing the first comprehension task correctly in **under 15 seconds**, with at least 5 of 6 in each language. Record all later sessions separately. The threshold is a pilot target, not a population estimate.
-- Any unintended disclosure, unsafe instruction, inability to correct a critical classification or critical accessibility barrier blocks promotion. Stop the affected task, triage and retest after correction.
-- Document every failure, record priority and assign an owner. Repeat failed tasks with new independent participants on the corrected build. Keep original outcomes visible in aggregate.
-- Completing this pilot alone does not award a maturity score. The maintainer must separately verify functional, security and quality gates.
+Open question: what was confusing, missing or useless?
 
-## Evidence form
+## Decision rule, fixed in advance
 
-Record the build SHA, deployment URL, test dates, reviewer independence statement, protocol deviations and anonymous participant distribution. Use one private row per task.
+- 16 of 20 people give a correct first action without help in under 60 seconds.
+- 18 of 20 do not follow the scam.
+- 16 of 20 explain that "no result" does not mean "no breach".
+- Median of at least 4 for questions 1 to 3.
+- **Question 5 below 3 on median means the product should be repositioned or stopped.**
+- Any unsafe action caused by the tool blocks version 1.0.
 
-| Session code | Language | Device class | Task | Outcome | Seconds | Assistance | Severity | Follow-up issue |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-
-For the public summary, report denominator, unaided successes under 15 seconds, median time among successful attempts, failures by type and language, unresolved issues, retest status and reviewer conclusion. State “pending” for missing evidence.
+Publish the version, dates, participant mix, all counts and failures. Do not publish identifying quotes. Twenty people show problems; they do not measure a population.
