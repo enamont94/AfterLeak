@@ -9,9 +9,15 @@ const write = process.argv.includes("--write");
 assert(!(dev && write), "Only publish the held-out report");
 const split = dev
   ? "development"
-  : (["blind2", "development-3", "final-4", "final-3", "final-2", "final"].find(
-      (x) => process.argv.includes("--" + x),
-    ) ?? "held-out");
+  : ([
+      "blind2",
+      "development-3",
+      "final-5",
+      "final-4",
+      "final-3",
+      "final-2",
+      "final",
+    ].find((x) => process.argv.includes("--" + x)) ?? "held-out");
 const status = {
   C: "CONFIRMED_EXPOSURE",
   P: "POSSIBLE_EXPOSURE",
@@ -89,6 +95,7 @@ const datasets = {
   "final-2": parse("final-2"),
   "final-3": parse("final-3"),
   "final-4": parse("final-4"),
+  "final-5": parse("final-5"),
   "held-out": parse("held-out"),
 };
 const dated = split !== "final-5";
@@ -258,6 +265,7 @@ if (write)
           "final-2": "FINAL_BENCHMARK_2",
           "final-3": "FINAL_BENCHMARK_3",
           "final-4": "FINAL_BENCHMARK_4",
+          "final-5": "FINAL_BENCHMARK_5",
         }[split] ?? "FINAL_BENCHMARK") +
         ".md",
     ),
