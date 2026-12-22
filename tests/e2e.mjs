@@ -26,7 +26,7 @@ const types = {
   ".webmanifest": "application/manifest+json",
 };
 // Same security headers as production.
-const server = createServer((req, res) => {
+const answer = (req, res) => {
   const path = normalize(new URL(req.url, "http://x").pathname);
   const file = join(root, path === "/" ? "index.html" : path);
   if (!file.startsWith(root) || !existsSync(file)) {
@@ -37,20 +37,32 @@ const server = createServer((req, res) => {
     res.setHeader(key, value);
   res.setHeader("Content-Type", types[extname(file)] ?? "text/plain");
   createReadStream(file).pipe(res);
-}).listen(0);
-await new Promise((ready) => server.once("listening", ready));
-const base = "http://localhost:" + server.address().port + "/";
+};
+async function serve() {
+  const server = createServer(answer).listen(0);
+  await new Promise((ready) => server.once("listening", ready));
+  return {
+    url: "http://localhost:" + server.address().port + "/",
+    stop() {
+      server.close();
+      server.closeAllConnections();
+    },
+  };
+}
+const main = await serve();
 const folder = process.env.ARTIFACTS;
 if (folder) mkdirSync(folder, { recursive: true });
 const engine = process.env.BROWSER ?? "chromium";
 const browser = await playwright[engine].launch();
 
-async function visit(run, { mocks = true, ...options } = {}) {
+async function visit(run, { mocks = true, base = main.url, ...options } = {}) {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     locale: "fr-FR",
     reducedMotion: "reduce",
     acceptDownloads: true,
+    // Playwright cannot mock a provider behind a service worker in WebKit.
+    serviceWorkers: typeof mocks === "function" ? "block" : "allow",
     ...options,
   });
   const page = await context.newPage();
@@ -77,6 +89,19 @@ async function visit(run, { mocks = true, ...options } = {}) {
     await page.locator("#notice").waitFor();
     await run({ page, context, external });
     assert.deepEqual(problems, []);
+  } catch (e) {
+    const seen = await page
+      .evaluate(() => document.querySelector("main")?.innerText.slice(0, 600))
+      .catch(() => "");
+    throw new Error(
+      (e.message ?? e) +
+        "\nproblems: " +
+        problems +
+        "\nexternal: " +
+        external +
+        "\nseen: " +
+        seen,
+    );
   } finally {
     await context.close();
   }
@@ -85,7 +110,13 @@ async function inspect(page, step) {
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth - innerWidth,
   );
-  assert.ok(wide <= 1, step + " overflows by " + wide);
+  const culprits = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
+      .slice(0, 5)
+      .map((e) => e.tagName + "." + e.className + "#" + e.id),
+  );
+  assert.ok(wide <= 1, step + " overflows by " + wide + " " + culprits);
   await page.evaluate(axe + ";0");
   const issues = await page.evaluate(async () =>
     (
@@ -434,12 +465,13 @@ checks.safety = () =>
     await page.locator("#unlock").fill("une phrase secrète longue");
     assert.match(
       await asked(async () => {
+        const shown = page.waitForEvent("dialog");
         await page.locator(".unlock .primary").click();
-        await page.waitForTimeout(1500);
+        await shown;
       }, false),
       /nouveau dossier/,
     );
-    assert.ok(await page.locator(".unlock .primary").isEnabled());
+    await page.locator(".unlock .primary:enabled").waitFor();
     await reload(page);
     // A stored case is never deleted without a question.
     assert.match(
@@ -469,32 +501,43 @@ checks.scam = () =>
     await page.getByText("IdentityTheft.gov").first().waitFor();
   });
 
-checks.offline = () =>
-  visit(async ({ page, context }) => {
-    await page.waitForFunction(() => navigator.serviceWorker.controller);
-    // Use the PDF reader once so that it is cached.
-    const load = () =>
-      page.locator("#notice-panel input[type=file]").setInputFiles({
-        name: "a.pdf",
-        mimeType: "application/pdf",
-        buffer: pdf("Your passport was stolen."),
-      });
-    await load();
-    await page.locator(".insight li").first().waitFor();
-    await context.setOffline(true);
-    await reload(page);
-    await page.locator("#notice").waitFor();
-    await load();
-    await page.locator(".insight li").first().waitFor();
-    await next(page);
-    await page.locator(".review .primary").click();
-    assert.ok((await page.locator(".task").count()) > 3);
-    await reload(page);
-    await page.locator("[data-door=search]").click();
-    await page.locator("#company").fill("exemple");
-    await page.locator("#lookup form .primary").first().click();
-    await page.getByText("Vous êtes hors ligne").waitFor();
-  });
+checks.offline = async () => {
+  // The server really stops: more faithful than a simulated network cut.
+  const own = await serve();
+  await visit(
+    async ({ page, context }) => {
+      await page.waitForFunction(() => navigator.serviceWorker.controller);
+      // Use the PDF reader once so that it is cached.
+      const load = () =>
+        page.locator("#notice-panel input[type=file]").setInputFiles({
+          name: "a.pdf",
+          mimeType: "application/pdf",
+          buffer: pdf("Your passport was stolen."),
+        });
+      await load();
+      await page.locator(".insight li").first().waitFor();
+      own.stop();
+      await reload(page);
+      await page.locator("#notice").waitFor();
+      await load();
+      await page.locator(".insight li").first().waitFor();
+      await next(page);
+      await page.locator(".review .primary").click();
+      assert.ok((await page.locator(".task").count()) > 3);
+      await reload(page);
+      if (engine === "chromium") await context.setOffline(true);
+      await page.locator("[data-door=search]").click();
+      await page.locator("#company").fill("exemple");
+      await page.locator("#lookup form .primary").first().click();
+      await page
+        .getByText(
+          engine === "chromium" ? "Vous êtes hors ligne" : "injoignable",
+        )
+        .waitFor();
+    },
+    { base: own.url },
+  );
+};
 
 for (const width of [320, 1280])
   checks["keyboard-" + width] = () =>
@@ -627,6 +670,6 @@ await Promise.all(
   }),
 );
 await browser.close();
-server.close();
+main.stop();
 console.log(names.length - failed + "/" + names.length + " passed");
 process.exit(failed ? 1 : 0);
