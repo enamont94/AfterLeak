@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyze, taxonomy } from "./engine.ts";
+import { analyze, taxonomy } from "../engine.ts";
 const C = "CONFIRMED_EXPOSURE",
   P = "POSSIBLE_EXPOSURE",
   X = "EXPLICITLY_EXCLUDED",

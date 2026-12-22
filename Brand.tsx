@@ -88,30 +88,3 @@ export function Brand() {
     </strong>
   );
 }
-// Discrete wave bands, deterministic across renders.
-const bands = Array.from({ length: 5 }, (_, i) => {
-  let d = "";
-  for (let x = 0; x < 180; x++) {
-    const y = Math.round(
-      18 +
-        Math.sin(x / 17 + i * 0.4) * 6 +
-        Math.cos(x / 10 + i * 0.18) * 3 +
-        i * 2,
-    );
-    d += "M" + x + " " + y + "h.66v.66h-.66z";
-  }
-  return <path key={i} d={d} opacity={0.55 - i * 0.09} />;
-});
-export function Wave() {
-  return (
-    <svg
-      className="wave"
-      aria-hidden="true"
-      viewBox="0 0 180 38"
-      preserveAspectRatio="none"
-      fill="white"
-    >
-      {bands}
-    </svg>
-  );
-}

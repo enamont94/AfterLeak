@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { newCase, restore } from "../lib/case.ts";
+import { minPassphrase, open, seal } from "../lib/vault.ts";
+const pass = "correct horse battery";
+const sample = {
+  ...newCase(),
+  choices: { iban: "CONFIRMED_EXPOSURE" },
+  done: ["bank"],
+  notes: "Dossier 42 secret",
+};
+test("encrypted case round trip; nothing readable in the output", async () => {
+  const sealed = await seal(sample, pass);
+  const text = JSON.stringify(sealed);
+  for (const word of ["iban", "Dossier", "CONFIRMED", pass])
+    assert.ok(!text.includes(word));
+  assert.deepEqual(restore(await open(JSON.parse(text), pass)), sample);
+  const again = await seal(sample, pass);
+  assert.notEqual(again.salt, sealed.salt);
+  assert.notEqual(again.iv, sealed.iv);
+});
+test("wrong passphrase, tampering and weakened parameters are refused", async () => {
+  const sealed = await seal(sample, pass);
+  await assert.rejects(open(sealed, "another passphrase"), /passphrase/);
+  const flipped = (sealed.data[5] === "A" ? "B" : "A") + sealed.data.slice(6);
+  await assert.rejects(
+    open({ ...sealed, data: sealed.data.slice(0, 5) + flipped }, pass),
+    /passphrase/,
+  );
+  await assert.rejects(
+    open({ ...sealed, iterations: 200000 }, pass),
+    /passphrase/,
+  );
+  for (const bad of [
+    { ...sealed, iterations: 1 },
+    { ...sealed, iterations: 1e9 },
+    { ...sealed, app: "x" },
+    { ...sealed, salt: 4 },
+    null,
+    [],
+  ])
+    await assert.rejects(open(bad, pass), /format/);
+  await assert.rejects(seal(sample, "x".repeat(minPassphrase - 1)), /short/);
+});
+test("imported cases are rebuilt from known fields only", () => {
+  const c = restore({
+    v: 1,
+    choices: {
+      iban: "CONFIRMED_EXPOSURE",
+      evil: "CONFIRMED_EXPOSURE",
+      email: "<x>",
+    },
+    context: { fraud: "yes", reuse: true },
+    done: ["bank", "bank", "nope", 3],
+    notes: "n".repeat(10000),
+    history: [{ at: "x", what: "ok" }, null, { what: 5 }],
+    extra: 1,
+    __proto__: { polluted: true },
+  });
+  assert.deepEqual(c.choices, { iban: "CONFIRMED_EXPOSURE" });
+  assert.deepEqual(c.context, { fraud: false, reuse: true, secured: false });
+  assert.deepEqual(c.done, ["bank"]);
+  assert.equal(c.notes.length, 4000);
+  assert.equal(c.history.length, 1);
+  assert.ok(!("extra" in c) && !("polluted" in c));
+  for (const bad of [null, 3, {}, { v: 2 }]) assert.throws(() => restore(bad));
+});

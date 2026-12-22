@@ -1,24 +1,12 @@
 import { taxonomy, type Finding, type Status } from "./engine";
-import { rules } from "./rules";
+import type { Selections } from "./lib/case";
+import type { Context } from "./risk";
+import { category, groupNames, labels, translate } from "./ui";
 import "./review.css";
-export type Selections = Record<string, Status>;
-export type Context = { fraud: boolean; reuse: boolean; secured: boolean };
-export const initialContext: Context = {
-  fraud: false,
-  reuse: false,
-  secured: false,
-};
-export const labels: Record<Status, [string, string]> = {
-  CONFIRMED_EXPOSURE: ["Exposition déclarée", "Reported exposure"],
-  POSSIBLE_EXPOSURE: ["Exposition possible", "Possible exposure"],
-  EXPLICITLY_EXCLUDED: ["Donnée écartée", "Excluded"],
-  UNKNOWN: ["À préciser", "Unknown"],
-  CONTRADICTORY_INFORMATION: ["Contradiction", "Conflicting statements"],
-};
-export function category(id: string, en: boolean) {
-  const item = taxonomy.find((r) => r.id === id);
-  return item ? (en ? item.en : item.fr) : id;
-}
+const level = (f: Finding) =>
+  f.status === "EXPLICITLY_EXCLUDED"
+    ? 0
+    : ["low", "medium", "high"].indexOf(f.confidence);
 export function Review({
   en,
   findings,
@@ -42,7 +30,7 @@ export function Review({
   back: () => void;
   next: () => void;
 }) {
-  const t = (fr: string, eng: string) => (en ? eng : fr);
+  const t = translate(en);
   const update = (id: string, v: string) => {
     const updated = { ...choices };
     if (!v) delete updated[id];
@@ -73,8 +61,8 @@ export function Review({
       <h1 tabIndex={-1}>{t("Vérifiez les données", "Review the data")}</h1>
       <p>
         {t(
-          "Ces statuts décrivent les indications du message. Seul l’organisme concerné peut confirmer ce qui s’est passé.",
-          "These labels describe the notice. Check with the organization to confirm what happened.",
+          "Ces statuts reprennent ce que dit la source. AfterLeak ne vérifie pas si c’est vrai. Corrigez toute erreur.",
+          "These labels repeat what the source says. AfterLeak does not check whether it is true. Correct any mistake.",
         )}
       </p>
       <section className="review">
@@ -83,35 +71,59 @@ export function Review({
             <h2>{t("Mentions repérées", "Detected mentions")}</h2>
             <p>
               {t(
-                "Corrigez chaque statut si nécessaire. Les extraits restent ici et sont exclus du rapport.",
-                "Correct any label as needed. Excerpts stay here and are excluded from reports.",
+                "L’analyse se trompe : sur nos derniers tests, environ un statut sur cinq était inexact. Relisez les phrases affichées, surtout pour les données écartées. Ces extraits ne figurent ni dans le plan ni dans la sauvegarde.",
+                "The analysis makes mistakes: in our latest tests, about one label in five was wrong. Read the sentences shown, especially for excluded items. These excerpts appear neither in the plan nor in saved files.",
               )}
             </p>
-            {findings.map((f) => (
-              <div key={f.id} className="mention">
-                {control(f.id)}
-                <details>
-                  <summary>
-                    {t("Pourquoi ce résultat ?", "Why this match?")}
-                  </summary>
-                  <small>
-                    {f.ruleId} · {labels[f.status][en ? 1 : 0]} ·{" "}
-                    {t("Confiance", "Confidence")}{" "}
-                    {en
-                      ? f.confidence
-                      : (
-                          {
-                            low: "faible",
-                            medium: "moyenne",
-                            high: "élevée",
-                          } as const
-                        )[f.confidence]}
-                  </small>
-                  <p>{en ? f.reasonEn : f.reason}</p>
-                  <blockquote>{f.evidence}</blockquote>
-                </details>
-              </div>
-            ))}
+            {[...findings]
+              // What needs a human eye comes first.
+              .sort((a, b) => level(a) - level(b))
+              .map((f) => (
+                <div
+                  key={f.id}
+                  className="mention"
+                  data-confidence={f.confidence}
+                >
+                  {control(f.id)}
+                  <details
+                    // An exposed item wrongly cleared is the costliest error:
+                    // show the sentence instead of asking for a click.
+                    open={
+                      f.status === "EXPLICITLY_EXCLUDED" ||
+                      f.confidence === "low"
+                    }
+                  >
+                    <summary>
+                      {t("Pourquoi ce résultat ?", "Why this match?")}
+                      {(f.confidence === "low" ||
+                        f.status === "EXPLICITLY_EXCLUDED") && (
+                        <span className="flag">
+                          {t("à vérifier", "check this")}
+                        </span>
+                      )}
+                    </summary>
+                    <small>
+                      {f.ruleId} · {labels[f.status][en ? 1 : 0]} ·{" "}
+                      {t("Confiance", "Confidence")}{" "}
+                      {en
+                        ? f.confidence
+                        : (
+                            {
+                              low: "faible",
+                              medium: "moyenne",
+                              high: "élevée",
+                            } as const
+                          )[f.confidence]}
+                    </small>
+                    <p>
+                      {en ? f.reasonEn : f.reason}
+                      {f.date &&
+                        t(" Date citée : ", " Date mentioned: ") + f.date}
+                    </p>
+                    <blockquote>{f.evidence}</blockquote>
+                  </details>
+                </div>
+              ))}
           </>
         ) : (
           <p>
@@ -122,7 +134,7 @@ export function Review({
           </p>
         )}
         <h2>{t("Autres données", "Other data")}</h2>
-        {rules.map((r, i) => {
+        {groupNames.map((names, i) => {
           const items = taxonomy.filter(
             (row) => row.group === i && !findings.some((f) => f.id === row.id),
           );
@@ -131,17 +143,7 @@ export function Review({
           return (
             <details key={i} className="family">
               <summary>
-                {i === 6
-                  ? t(
-                      "Coordonnées, numérique et travail",
-                      "Contact, digital and work",
-                    )
-                  : i === 3
-                    ? t("Identité et documents", "Identity and documents")
-                    : i === 0
-                      ? t("Banque et revenus", "Banking and income")
-                      : r[en ? 2 : 1]}{" "}
-                {selected ? " · " + selected : ""}
+                {names[en ? 1 : 0]} {selected ? " · " + selected : ""}
               </summary>
               {items.map((item) => (
                 <div key={item.id}>{control(item.id)}</div>

@@ -1,15 +1,16 @@
+import { translate } from "./ui";
 import React, { useState } from "react";
-import { draft, report, type planRows } from "./plan";
+import { draft, report, type Row } from "./plan";
 export function Delivery({
   en,
   rows,
   name,
 }: {
   en: boolean;
-  rows: ReturnType<typeof planRows>;
+  rows: Row[];
   name: string;
 }) {
-  const t = (fr: string, eng: string) => (en ? eng : fr);
+  const t = translate(en);
   const [email, setEmail] = useState("");
   const [include, consent] = useState(false);
   const [status, setStatus] = useState("");

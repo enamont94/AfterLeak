@@ -1,5 +1,5 @@
+import { translate } from "./ui";
 import { useEffect, useRef, useState } from "react";
-import { rules } from "./rules";
 import "./landing.css";
 
 export function Current({ en }: { en: boolean }) {
@@ -123,47 +123,35 @@ export function Current({ en }: { en: boolean }) {
   );
 }
 
-export function Guide({
-  en,
-  onChoose,
-}: {
-  en: boolean;
-  onChoose: (id: number) => void;
-}) {
-  const [id, pick] = useState(0);
-  const t = (fr: string, eng: string) => (en ? eng : fr);
+export function How({ en }: { en: boolean }) {
+  const t = translate(en);
   const steps = [
     [
-      t("Décrivez la fuite", "Describe the breach"),
+      t("Comprenez", "Understand"),
       t(
-        "Collez le passage utile en masquant vos identifiants, ou choisissez les catégories à la main.",
-        "Paste a redacted excerpt or choose the data types manually.",
+        "AfterLeak repère les données citées et celles qui sont épargnées. Vous corrigez si besoin.",
+        "AfterLeak finds the data named as exposed and the data that was spared. You correct it if needed.",
       ),
     ],
     [
-      t("Vérifiez la sélection", "Review the matches"),
+      t("Agissez", "Act"),
       t(
-        "Un message peut préciser que vos mots de passe sont protégés. Vérifiez que cette catégorie est écartée.",
-        "A notice may say passwords were safe. Check that the result excludes them.",
+        "Chaque action indique ses étapes, son délai, sa source officielle et ses limites.",
+        "Each action gives its steps, deadline, official source and limits.",
       ),
     ],
     [
-      t("Suivez le plan", "Follow your plan"),
+      t("Suivez", "Follow up"),
       t(
-        "Cochez les actions réalisées et gardez une copie en PDF, en texte ou dans votre messagerie.",
-        "Tick off completed actions and keep a PDF, text or email copy.",
+        "Cochez, notez et gardez votre dossier chiffré. Des modèles de courriers sont prêts.",
+        "Tick, take notes and keep an encrypted case. Letter templates are ready.",
       ),
     ],
   ];
   return (
     <div className="guide">
       <div id="steps">
-        <h2>
-          {t(
-            "De la notification au plan d’action",
-            "From notice to action plan",
-          )}
-        </h2>
+        <h2>{t("Comment ça marche", "How it works")}</h2>
         <ol>
           {steps.map(([title, copy], i) => (
             <li key={i}>
@@ -174,60 +162,18 @@ export function Guide({
           ))}
         </ol>
       </div>
-      <div id="examples">
-        <h2>
-          {t(
-            "Que faire selon les données exposées ?",
-            "What can you do about exposed data?",
-          )}
-        </h2>
-        <p>
-          {t(
-            "Explorez les sept familles. Sélectionnez-en une pour voir un exemple de recommandation.",
-            "Explore the seven groups. Select one to preview an action.",
-          )}
-        </p>
-        <div className="explorer">
-          <div
-            className="options"
-            role="group"
-            aria-label={t("Catégories", "Categories")}
-          >
-            {rules.map((r, i) => (
-              <button key={i} aria-pressed={i === id} onClick={() => pick(i)}>
-                {r[en ? 2 : 1]}
-              </button>
-            ))}
-          </div>
-          <article>
-            <div aria-live="polite">
-              <code>
-                {id < 3 ? t("MAINTENANT", "NOW") : t("À SURVEILLER", "MONITOR")}{" "}
-                / 0{id + 1}
-              </code>
-              <h3>{rules[id][en ? 2 : 1]}</h3>
-              <p>{rules[id][en ? 4 : 3]}</p>
-            </div>
-            <button onClick={() => onChoose(id)}>
-              {t("Partir de cet exemple", "Start with this example")} →
-            </button>
-          </article>
-        </div>
-      </div>
       <div className="boundaries">
-        <h2>
-          {t("Ce qui reste sur votre appareil", "What stays on your device")}
-        </h2>
+        <h2>{t("Ce qui quitte votre appareil", "What leaves your device")}</h2>
         <p>
           {t(
-            "Le navigateur analyse votre texte et construit votre plan. AfterLeak ne garde que votre choix de langue. Un rechargement efface vos réponses.",
-            "Your browser processes the text and builds the plan. AfterLeak only remembers your language. Reloading clears your answers.",
+            "Vos messages, vos fichiers et votre plan : jamais. Aucun compte, aucune publicité, aucune mesure d’audience.",
+            "Your messages, files and plan: never. No account, no ads, no analytics.",
           )}
         </p>
         <p>
           {t(
-            "Si vous partagez le plan, votre messagerie ou l’application choisie peut en conserver une copie. La notification d’origine est exclue.",
-            "If you share the plan, your chosen app may keep a copy. The original notice is excluded.",
+            "Deux vérifications facultatives contactent Have I Been Pwned, et seulement si vous cliquez. L’écran précise ce qui est transmis.",
+            "Two optional checks contact Have I Been Pwned, and only if you click. The screen says exactly what is sent.",
           )}
         </p>
         <a
@@ -235,7 +181,7 @@ export function Guide({
           target="_blank"
           rel="noreferrer"
         >
-          {t("Examiner le code sur GitHub", "Inspect the code on GitHub")} ↗
+          {t("Examiner le code", "Inspect the code")} ↗
         </a>
       </div>
     </div>
@@ -243,50 +189,47 @@ export function Guide({
 }
 
 export function Questions({ en }: { en: boolean }) {
-  const t = (fr: string, eng: string) => (en ? eng : fr);
+  const t = translate(en);
   const questions = [
     [
+      t("L’analyse est-elle fiable ?", "Is the analysis reliable?"),
       t(
-        "Puis-je rechercher mon nom ou mon e-mail ?",
-        "Can I look up my name or email?",
-      ),
-      t(
-        "AfterLeak ne consulte aucune base de données de fuites. Le prénom facultatif sert uniquement à personnaliser votre plan.",
-        "AfterLeak does not query breach databases. Your optional first name only personalizes the plan.",
+        "Elle se trompe parfois, surtout sur les phrases ambiguës. Les résultats des tests, erreurs comprises, sont publiés avec le code. Relisez toujours la sélection avant de créer votre plan.",
+        "It makes mistakes, especially with ambiguous wording. Test results, including errors, are published with the code. Always review the selection before creating your plan.",
       ),
     ],
     [
       t(
-        "Je n’ai pas reçu de notification. Que faire ?",
-        "What if I have no notice?",
+        "AfterLeak confirme-t-il une fuite ?",
+        "Does AfterLeak confirm a breach?",
       ),
       t(
-        "Choisissez « Je connais les données » pour les sélectionner ou « Je ne sais pas » pour ouvrir le plan général.",
-        "Choose “I know the data” to review categories or “I’m unsure” to open the general plan.",
-      ),
-    ],
-    [
-      t("L’analyse confirme-t-elle la fuite ?", "Does this confirm a breach?"),
-      t(
-        "Non. Les suggestions reposent sur des mots-clés. Confirmez le périmètre auprès de l’organisme concerné et corrigez la sélection avant de créer le plan.",
-        "No. Suggestions rely on keywords. Check the scope with the organization and correct the selection before creating a plan.",
+        "Non. Il explique ce qu’un message ou un catalogue public affirme. Seul l’organisme concerné peut confirmer ce qui vous touche.",
+        "No. It explains what a message or public catalogue claims. Only the organization can confirm what affects you.",
       ),
     ],
     [
       t(
-        "Comment recevoir le plan par e-mail ?",
-        "How do I get the plan by email?",
+        "Pourquoi ne pas chercher mon e-mail ici ?",
+        "Why can’t I search my email here?",
       ),
       t(
-        "Ouvrez « Plan par e-mail » depuis le résultat. Relisez le brouillon puis envoyez-le depuis votre messagerie. Vous pouvez aussi copier le texte.",
-        "Choose “Email plan” from the results. Review the draft, then send it in your mail app. You can also copy the text.",
+        "Cette recherche exige une clé payante et un serveur qui verrait votre adresse. Nous vous envoyons plutôt vers deux services reconnus et gratuits.",
+        "That search needs a paid key and a server that would see your address. We send you to two recognized free services instead.",
       ),
     ],
     [
       t("Le site fonctionne-t-il hors ligne ?", "Does it work offline?"),
       t(
-        "Après un premier chargement en ligne et la mise en cache des fichiers, rouvrez la même adresse dans le même navigateur. L’envoi d’e-mails et les liens externes nécessitent une connexion.",
-        "Once the first online visit has cached the app, reopen the same URL in the same browser. Sending email and external links require a connection.",
+        "Oui, après une première visite, sauf les vérifications en ligne. L’import PDF fonctionne hors ligne s’il a déjà servi une fois.",
+        "Yes, after a first visit, except the online checks. PDF import works offline once it has been used.",
+      ),
+    ],
+    [
+      t("Et hors de France ?", "What about outside France?"),
+      t(
+        "Les gestes de base valent partout. Les démarches marquées « France » ou « Union européenne » dépendent du droit local.",
+        "The basics apply everywhere. Steps marked “France” or “European Union” depend on local law.",
       ),
     ],
   ];

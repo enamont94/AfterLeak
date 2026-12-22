@@ -1,577 +1,458 @@
-// Reviewed sources and scheduling assumptions in docs/RECOMMENDATION_SOURCES.md.
-export const policyVersion = "2.0.0";
-export type Action = {
-  id: string;
-  title: string;
-  action: string;
-  priority: string;
-  reason: string;
-  verify: string;
-  source: string;
-  category: string;
-  checkedOn: string;
-};
+import { taxonomy } from "./taxonomy.ts";
+import { recommend, type Action } from "./remediation.ts";
+export type { Action } from "./remediation.ts";
 export type Context = { fraud: boolean; reuse: boolean; secured: boolean };
-const refs = {
-  breach:
-    "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/que-faire-en-cas-de-fuite-de-donnees-personnelles",
-  account:
-    "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/piratage-de-compte",
-  identity:
-    "https://www.cnil.fr/fr/comment-reagir-face-une-usurpation-didentite",
-  bank: "https://cnil.fr/fr/fuite-de-donnees-sur-internet-et-vol-de-votre-iban-comment-vous-proteger-si-vous-etes-concerne",
-  card: "https://www.service-public.gouv.fr/particuliers/vosdroits/F31324",
-  health:
-    "https://www.ameli.fr/assure/adresses-et-contacts/vos-paiements-vos-remboursements/consulter-vos-derniers-remboursements",
-  auth: "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf#page=37",
-};
-const levels = [
+export const riskVersion = "3.0.0";
+
+type Pair = readonly [fr: string, en: string];
+export const levels: readonly Pair[] = [
   ["Information", "Information"],
   ["Vigilance", "Caution"],
   ["Modéré", "Moderate"],
   ["Élevé", "High"],
   ["Prioritaire", "Priority"],
 ];
-const timeline = [
-  ["Immédiatement", "Immediately"],
-  ["Sous 24 h", "Within 24 hours"],
-  ["Sous 7 jours", "Within 7 days"],
-  ["Sous 30 jours", "Within 30 days"],
-  ["En continu", "Ongoing"],
-];
-const groups = {
-  bank: ["bank", "iban", "bic", "card", "cvv", "expiry"],
-  card: ["card", "cvv", "expiry"],
-  auth: ["password", "hash", "token", "session", "question", "username"],
-  secret: ["password", "hash"],
-  access: ["token", "session"],
-  person: ["name", "firstname", "identity"],
-  paper: ["passport", "licence", "idcard", "signature", "biometric", "tax"],
-  medical: ["ssn", "health", "prescription", "insurance", "mutual"],
-  private: ["ip", "messages", "history", "device", "location", "family"],
-  work: ["income", "payslip", "employer", "contract", "workaddress"],
+/** Level 0-4 is an editorial priority. It is never a probability. */
+export type Risk = {
+  id: string;
+  rank: number;
+  level: string;
+  title: string;
+  why: string;
+  triggers: string[];
+  aggravators: string[];
+  unknowns: string[];
+  /** True when the level relies on data that is only possibly exposed. */
+  uncertain: boolean;
+  actions: string[];
 };
+
+const set = (s: string) => s.split(" ");
+const groups = {
+  person: set("name firstname identity"),
+  papers: set("passport idcard licence identity signature biometric"),
+  secret: set("password hash"),
+  access: set("token session"),
+  card: set("card cvv"),
+  account: set("iban bank bic"),
+  admin: set("ssn tax insurance mutual payslip income proof"),
+  work: set("employer workaddress payslip contract"),
+  intimate: set("health messages prescription"),
+  context: set(
+    "contract employer payslip income health messages iban bank card history family insurance mutual",
+  ),
+};
+// [data, aggravated priority or 0 for text only, explanation]
+type Aggravator = [string[], number, Pair];
+type Rule = {
+  id: string;
+  title: Pair;
+  why: Pair;
+  /** Any listed item triggers the risk at this level; the highest applies. */
+  data: [string[], number][];
+  /** All groups must be present. */
+  combos?: [string[][], number][];
+  more?: Aggravator[];
+  unknown?: Pair[];
+  actions: string[];
+};
+const g = groups;
+const rules: Rule[] = [
+  {
+    id: "identity-theft",
+    title: ["Usurpation d’identité", "Identity theft"],
+    why: [
+      "Ces éléments peuvent servir à ouvrir un compte ou un crédit, ou à constituer un dossier à votre nom.",
+      "These items can support an account, loan or application opened in your name.",
+    ],
+    data: [
+      [set("passport idcard licence identity biometric"), 3],
+      [set("signature ssn tax proof"), 2],
+    ],
+    combos: [
+      [[g.person, set("birthdate"), set("address birthplace")], 2],
+      [[g.person, set("ssn tax proof")], 3],
+    ],
+    more: [
+      [
+        set("proof"),
+        3,
+        [
+          "Un justificatif de domicile complète un dossier frauduleux.",
+          "A proof of address completes a fraudulent application.",
+        ],
+      ],
+      [
+        set("biometric"),
+        0,
+        [
+          "Une donnée biométrique ne peut pas être changée.",
+          "Biometric data cannot be changed.",
+        ],
+      ],
+    ],
+    unknown: [
+      [
+        "Copie complète du document ou simple numéro ?",
+        "Was it a full copy of the document or only its number?",
+      ],
+    ],
+    actions: set("identity ficoba watch90 scope"),
+  },
+  {
+    id: "bank-fraud",
+    title: ["Fraude bancaire", "Bank fraud"],
+    why: [
+      "Un IBAN seul ne permet pas de consulter votre compte. Il peut faciliter un prélèvement que vous n’avez pas autorisé.",
+      "An IBAN alone does not open your account. It can help someone set up a direct debit you never approved.",
+    ],
+    data: [[g.account, 2]],
+    more: [
+      [
+        [...g.person, "address"],
+        0,
+        [
+          "Votre identité, associée à l’IBAN, rend un faux mandat plus crédible.",
+          "Your identity next to the IBAN makes a forged mandate more credible.",
+        ],
+      ],
+      [
+        set("signature"),
+        3,
+        [
+          "Une signature copiée peut accompagner un faux mandat.",
+          "A copied signature can accompany a forged mandate.",
+        ],
+      ],
+    ],
+    actions: set("bank bank-list statement"),
+  },
+  {
+    id: "card-fraud",
+    title: ["Fraude à la carte", "Card fraud"],
+    why: [
+      "Un numéro de carte peut servir à des achats à distance, surtout avec la date d’expiration et le cryptogramme.",
+      "A card number can be used for remote purchases, above all with its expiry date and security code.",
+    ],
+    data: [
+      [g.card, 3],
+      [set("expiry"), 1],
+    ],
+    combos: [[[set("card"), set("cvv")], 4]],
+    more: [
+      [
+        set("expiry"),
+        0,
+        [
+          "La date d’expiration est aussi concernée.",
+          "The expiry date is also affected.",
+        ],
+      ],
+    ],
+    unknown: [
+      ["Numéro complet ou partiel ?", "Was the number complete or truncated?"],
+    ],
+    actions: set("card statement"),
+  },
+  {
+    id: "account-takeover",
+    title: ["Prise de contrôle de compte", "Account takeover"],
+    why: [
+      "Un tiers pourrait se connecter à votre place ou détourner la récupération du compte.",
+      "Someone could sign in as you or abuse account recovery.",
+    ],
+    data: [
+      [set("password token session"), 3],
+      [set("hash question"), 2],
+    ],
+    combos: [[[set("password"), set("email username")], 4]],
+    unknown: [
+      [
+        "Votre mot de passe était-il lisible ou stocké sous forme d’empreinte ?",
+        "Was your password readable or stored as a hash?",
+      ],
+    ],
+    actions: set("password session mfa"),
+  },
+  {
+    id: "credential-stuffing",
+    title: [
+      "Réutilisation de vos identifiants ailleurs",
+      "Reuse of your credentials elsewhere",
+    ],
+    why: [
+      "Des robots essaient automatiquement les couples identifiant et mot de passe sur d’autres sites.",
+      "Bots automatically try leaked sign-in pairs on other websites.",
+    ],
+    data: [[g.secret, 1]],
+    unknown: [
+      [
+        "Utilisez-vous ce mot de passe sur un autre service ?",
+        "Do you use this password on another service?",
+      ],
+    ],
+    actions: set("reuse password mfa"),
+  },
+  {
+    id: "phishing",
+    title: ["Hameçonnage ciblé par e-mail", "Targeted email phishing"],
+    why: [
+      "Un message frauduleux qui cite des informations exactes paraît plus crédible.",
+      "A fraudulent message that quotes accurate details looks more credible.",
+    ],
+    data: [[set("email username"), 1]],
+    combos: [[[set("email"), g.context], 2]],
+    more: [
+      [
+        g.person,
+        0,
+        [
+          "Le message peut vous appeler par votre nom.",
+          "The message can address you by name.",
+        ],
+      ],
+    ],
+    actions: set("phishing scope"),
+  },
+  {
+    id: "smishing",
+    title: ["Faux SMS", "Fraudulent text messages"],
+    why: [
+      "Votre numéro peut recevoir de faux messages de livraison, d’amende ou de banque.",
+      "Your number can receive fake delivery, fine or bank messages.",
+    ],
+    data: [[set("phone"), 1]],
+    more: [
+      [
+        set("address contract"),
+        0,
+        [
+          "Une adresse ou un contrat connu rend le faux message plus précis.",
+          "A known address or contract makes the message more precise.",
+        ],
+      ],
+    ],
+    actions: set("phishing"),
+  },
+  {
+    id: "vishing",
+    title: ["Faux conseiller au téléphone", "Phone impersonation"],
+    why: [
+      "Un appelant peut se faire passer pour votre banque ou un service public.",
+      "A caller can pose as your bank or a public service.",
+    ],
+    data: [[set("phone"), 1]],
+    combos: [[[set("phone"), [...g.account, ...g.card]], 3]],
+    more: [
+      [
+        [...g.account, ...g.card],
+        0,
+        [
+          "Citer votre IBAN ou votre carte ne prouve pas que l’appel vient de la banque.",
+          "Quoting your IBAN or card does not prove the call comes from the bank.",
+        ],
+      ],
+    ],
+    actions: set("phishing bank"),
+  },
+  {
+    id: "sim-swap",
+    title: ["Détournement de votre ligne mobile", "SIM swap"],
+    why: [
+      "Avec assez d’informations, un fraudeur peut demander une nouvelle SIM et recevoir vos codes.",
+      "With enough details, a fraudster can request a new SIM and receive your codes.",
+    ],
+    data: [],
+    combos: [
+      [[set("phone"), [...g.papers, "birthdate", "ssn"]], 2],
+      [[set("phone"), g.papers, g.account], 3],
+    ],
+    actions: set("phone mfa"),
+  },
+  {
+    id: "admin-fraud",
+    title: ["Fraude administrative ou sociale", "Benefit or tax fraud"],
+    why: [
+      "Ces données servent dans les démarches de santé, d’impôts ou d’emploi et peuvent appuyer une fausse demande.",
+      "These details are used in health, tax or employment procedures and can support a false claim.",
+    ],
+    data: [[g.admin, 2]],
+    combos: [[[set("ssn tax"), g.papers], 3]],
+    actions: set("identity reimbursements records phishing"),
+  },
+  {
+    id: "social-engineering",
+    title: ["Manipulation ciblée", "Social engineering"],
+    why: [
+      "Des détails sur votre vie ou votre travail aident un escroc à construire un scénario crédible.",
+      "Details about your life or work help a scammer build a believable story.",
+    ],
+    data: [
+      [
+        set(
+          "name firstname birthdate birthplace nationality employer workaddress contract income payslip family history",
+        ),
+        1,
+      ],
+    ],
+    combos: [
+      [[set("address"), set("family")], 3],
+      [[[...g.secret, "username"], set("employer workaddress")], 3],
+    ],
+    more: [
+      [
+        g.work,
+        0,
+        [
+          "Votre employeur peut aussi être visé à travers vous.",
+          "Your employer may also be targeted through you.",
+        ],
+      ],
+    ],
+    actions: set("phishing work"),
+  },
+  {
+    id: "extortion",
+    title: ["Chantage", "Extortion"],
+    why: [
+      "Des informations intimes peuvent être utilisées pour faire pression. Beaucoup de messages de chantage bluffent.",
+      "Intimate information can be used as leverage. Many extortion messages are bluffs.",
+    ],
+    data: [
+      [g.intimate, 2],
+      [set("history"), 1],
+    ],
+    actions: set("extortion privacy"),
+  },
+  {
+    id: "privacy",
+    title: ["Atteinte à la vie privée", "Loss of privacy"],
+    why: [
+      "Ces informations révèlent votre intimité ou vos habitudes, même sans fraude.",
+      "These details reveal your private life or habits, even without fraud.",
+    ],
+    data: [
+      [g.intimate, 3],
+      [set("location family history insurance mutual"), 2],
+      [set("address ip device birthdate income payslip"), 1],
+    ],
+    combos: [[[set("address"), set("family")], 3]],
+    actions: set("privacy records phishing"),
+  },
+];
 
 export function assess(
   en: boolean,
   confirmed: string[],
   possible: string[],
   context: Context,
-) {
+): { rank: number; level: string; risks: Risk[]; actions: Action[] } {
   const lang = en ? 1 : 0;
-  const t = (fr: string, eng: string) => (en ? eng : fr);
   const certain = new Set(confirmed);
   const all = new Set([...confirmed, ...possible]);
-  const has = (...keys: string[]) => keys.some((k) => all.has(k));
-  const known = (...keys: string[]) => keys.some((k) => certain.has(k));
-  const both = (a: string[], b: string[]) => has(...a) && has(...b);
-  const eitherUncertain = (a: string[], b: string[]) =>
-    !known(...a) || !known(...b);
-  const pending = possible.some((k) => !certain.has(k));
-  const { fraud, reuse, secured } = context;
-  const risks = new Set<string>();
-  let rank = 0;
-  const addRisk = (severity: number, label: string, uncertain = false) => {
-    // Possible exposure remains actionable, without assuming the event occurred.
-    rank = Math.max(rank, uncertain ? Math.max(1, severity - 1) : severity);
-    risks.add((uncertain ? t("À vérifier — ", "Verify — ") : "") + label);
-  };
-  const category = (keys: string[], severity: number, label: string) => {
-    if (has(...keys)) addRisk(severity, label, !known(...keys));
-  };
-  const combo = (a: string[], b: string[], severity: number, label: string) => {
-    if (both(a, b)) addRisk(severity, label, eitherUncertain(a, b));
-  };
-  const g = groups;
-  if (fraud)
-    addRisk(
-      4,
-      t(
-        "Anomalie déjà signalée par vos soins",
-        "Suspicious activity you reported",
-      ),
-    );
-  if (!all.size && !fraud)
-    addRisk(0, t("Périmètre à clarifier", "Scope still unknown"));
-  category(
-    [...g.person, "phone", "email", "username", "nationality", "birthplace"],
-    1,
-    t("Hameçonnage ciblé", "Targeted phishing"),
-  );
-  category(
-    [...g.private, ...g.work, "address", "birthdate"],
-    2,
-    t("Atteinte à la vie privée", "Loss of privacy"),
-  );
-  category(
-    g.medical,
-    3,
-    t(
-      "Divulgation de données de santé ou d’assurance",
-      "Disclosure of health or insurance information",
-    ),
-  );
-  category(
-    [...g.paper, "proof"],
-    3,
-    t("Usurpation d’identité", "Identity theft"),
-  );
-  category(
-    ["iban", "bic", "bank"],
-    2,
-    t(
-      "Prélèvement non autorisé ou fausse demande bancaire",
-      "Unauthorized debit or fraudulent bank request",
-    ),
-  );
-  category(g.card, 3, t("Fraude à la carte bancaire", "Card fraud"));
-  category(
-    g.access,
-    4,
-    t("Accès persistant à un compte", "Persistent account access"),
-  );
-  category(
-    ["question"],
-    2,
-    t("Détournement de la récupération de compte", "Account recovery abuse"),
-  );
-  category(
-    g.secret,
-    secured ? 2 : 3,
-    t("Prise de contrôle de compte", "Account takeover"),
-  );
-  if (reuse)
-    category(
-      g.secret,
-      4,
-      t(
-        "Réutilisation du mot de passe sur plusieurs services",
-        "Password reuse across services",
-      ),
-    );
-  combo(
-    ["email"],
-    g.secret,
-    secured ? 2 : 4,
-    t(
-      "Connexion frauduleuse si l’adresse correspond au secret",
-      "Unauthorized sign-in if email and password match",
-    ),
-  );
-  combo(
-    ["phone"],
-    ["iban"],
-    3,
-    t(
-      "Faux conseiller connaissant votre IBAN",
-      "Fake adviser who knows your IBAN",
-    ),
-  );
-  if (!has("iban") || (!known("iban") && known(...g.bank)))
-    combo(
-      ["phone"],
-      g.bank,
-      3,
-      t("Appel bancaire frauduleux", "Bank impersonation call"),
-    );
-  combo(
-    ["phone"],
-    [...g.person, ...g.paper, ...g.bank],
-    3,
-    t("Détournement de ligne mobile", "SIM swap"),
-  );
-  combo(
-    g.person,
-    ["proof"],
-    3,
-    t(
-      "Dossier frauduleux avec justificatif de domicile",
-      "Fraudulent application using proof of address",
-    ),
-  );
-  combo(
-    g.person,
-    g.paper,
-    3,
-    t(
-      "Réutilisation de documents à votre nom",
-      "Misuse of documents in your name",
-    ),
-  );
-  combo(
-    ["address"],
-    ["birthdate"],
-    3,
-    t(
-      "Usurpation avec adresse et date de naissance",
-      "Impersonation using address and birth date",
-    ),
-  );
-  combo(
-    g.medical,
-    g.person,
-    3,
-    t(
-      "Informations médicales rattachées à votre identité",
-      "Health records linked to your identity",
-    ),
-  );
-
-  const items = new Map<string, Action>();
-  type Pair = [string, string];
-  function add(
-    id: string,
-    when: number,
-    source: keyof typeof refs,
-    group: Pair,
-    title: Pair,
-    steps: Pair,
-    why: Pair,
-    verify: Pair,
-  ) {
-    items.set(id, {
-      id,
-      priority: timeline[when][lang],
-      category: group[lang],
-      title: title[lang],
-      action: steps[lang],
-      reason: why[lang],
-      verify: verify[lang],
-      source: refs[source],
-      checkedOn: "2026-12-21",
+  const label = new Map(taxonomy.map((x) => [x.id, en ? x.en : x.fr]));
+  const risks: Risk[] = [];
+  for (const rule of rules) {
+    const score = (known: Set<string>) => {
+      const has = (keys: string[]) => keys.some((k) => known.has(k));
+      let n = 0;
+      for (const [keys, rank] of rule.data)
+        if (has(keys)) n = Math.max(n, rank);
+      for (const [parts, rank] of rule.combos ?? [])
+        if (parts.every(has)) n = Math.max(n, rank);
+      if (n)
+        for (const [keys, rank] of rule.more ?? [])
+          if (has(keys)) n = Math.max(n, rank);
+      return n;
+    };
+    const sure = score(certain);
+    const maybe = score(all);
+    if (!maybe) continue;
+    // A possible exposure stays actionable, one step below a reported one.
+    let rank = Math.max(sure, maybe > sure ? Math.max(1, maybe - 1) : 0);
+    const exposedSecret = g.secret.some((k) => all.has(k));
+    if (rule.id === "credential-stuffing" && context.reuse) rank = 4;
+    if (
+      rule.id === "account-takeover" &&
+      context.secured &&
+      !g.access.some((k) => all.has(k))
+    )
+      rank = Math.min(rank, 2);
+    const relevant = new Set([
+      ...rule.data.flatMap(([keys]) => keys),
+      ...(rule.combos ?? [])
+        .filter(([parts]) => parts.every((p) => p.some((k) => all.has(k))))
+        .flatMap(([parts]) => parts.flat()),
+    ]);
+    const aggravators = (rule.more ?? [])
+      .filter(([keys]) => keys.some((k) => all.has(k)))
+      .map(([, , text]) => text[lang]);
+    if (rule.id === "credential-stuffing" && context.reuse)
+      aggravators.push(
+        en
+          ? "You said you reused this password."
+          : "Vous avez indiqué avoir réutilisé ce mot de passe.",
+      );
+    if (
+      rule.id === "account-takeover" &&
+      all.has("password") &&
+      all.has("email")
+    )
+      aggravators.push(
+        en
+          ? "The email address and password are exposed together."
+          : "L’adresse e-mail et le mot de passe sont exposés ensemble.",
+      );
+    const unknowns = (rule.unknown ?? []).map((x) => x[lang]);
+    risks.push({
+      id: rule.id,
+      rank,
+      level: levels[rank][lang],
+      title: rule.title[lang],
+      why: rule.why[lang],
+      triggers: [...relevant]
+        .filter((k) => all.has(k))
+        .map((k) => label.get(k) ?? k),
+      aggravators,
+      unknowns:
+        rule.id === "credential-stuffing" && (context.reuse || !exposedSecret)
+          ? []
+          : unknowns,
+      uncertain: maybe > sure,
+      actions: rule.actions,
     });
   }
-  const general: Pair = ["Incident", "Incident"],
-    bank: Pair = ["Banque", "Banking"],
-    account: Pair = ["Compte", "Account"];
-  if (fraud)
-    add(
-      "respond",
-      0,
-      "breach",
-      general,
-      ["Signaler l’anomalie", "Report suspicious activity"],
-      [
-        "Prévenez le service concerné par son canal officiel. En cas de débit inconnu, contactez immédiatement la banque. Conservez les preuves et déposez plainte en cas de fraude.",
-        "Alert the affected service through its official channel. For an unknown charge contact the bank immediately. Save evidence and report fraud to police.",
-      ],
-      [
-        "Une anomalie concrète demande une intervention rapide.",
-        "An actual warning sign calls for rapid action.",
-      ],
-      [
-        "Signalement enregistré et preuves conservées.",
-        "Report logged and evidence saved.",
-      ],
-    );
-  add(
-    "scope",
-    0,
-    "breach",
-    general,
-    ["Vérifier la notification", "Check the notice"],
-    [
-      "Ouvrez directement le site officiel de l’organisme. Vérifiez la date, le compte et les données concernés sans utiliser les liens reçus.",
-      "Open the organization’s official site directly. Check the date, account and affected data without using links in the message.",
-    ],
-    [
-      "Une fausse alerte peut servir à voler vos accès.",
-      "A fake alert may solicit credentials.",
-    ],
-    [
-      "Source vérifiée ou demande adressée à l’organisme.",
-      "Source checked or clarification requested.",
-    ],
+  if (context.fraud)
+    risks.push({
+      id: "reported-misuse",
+      rank: 4,
+      level: levels[4][lang],
+      title: en
+        ? "Suspicious activity you reported"
+        : "Anomalie que vous avez signalée",
+      why: en
+        ? "You noticed something abnormal. Handle it before anything else."
+        : "Vous avez constaté une anomalie. Traitez-la avant tout le reste.",
+      triggers: [],
+      aggravators: [],
+      unknowns: [],
+      uncertain: false,
+      actions: ["respond"],
+    });
+  risks.sort((a, b) => b.rank - a.rank);
+  const rank = Math.max(0, ...risks.map((r) => r.rank));
+  const actions = recommend(
+    en,
+    all,
+    possible.some((k) => !certain.has(k)),
+    {
+      ...context,
+      // The full card, with its code, justifies replacement without waiting.
+      cardComplete: certain.has("card") && certain.has("cvv"),
+    },
   );
-  if (has(...g.card))
-    add(
-      "card",
-      0,
-      "card",
-      bank,
-      ["Vérifier la carte", "Check your card"],
-      [
-        "Contactez l’émetteur via son application pour décider des mesures à prendre. Si vous repérez un paiement frauduleux par carte, faites opposition sans délai.",
-        "Contact the issuer through its app for next steps. If you see a fraudulent card payment, block the card immediately.",
-      ],
-      [
-        "Une carte compromise peut permettre des achats non autorisés.",
-        "Compromised card details could enable unauthorized purchases.",
-      ],
-      [
-        "Avis de la banque obtenu et carte bloquée si nécessaire.",
-        "Issuer consulted and card blocked if needed.",
-      ],
-    );
-  if (has(...g.secret) && !secured)
-    add(
-      "password",
-      0,
-      "account",
-      account,
-      ["Changer le mot de passe", "Change the password"],
-      [
-        "Si le secret a pu fuiter, ouvrez le service officiel et remplacez-le par un mot de passe long et unique.",
-        "If the secret may have leaked, open the official service and replace it with a long, unique password.",
-      ],
-      [
-        "Un tiers pourrait se connecter à votre place.",
-        "Someone could sign in as you.",
-      ],
-      [
-        "Nouveau secret actif pour ce compte.",
-        "New password active for this account.",
-      ],
-    );
-  if (has(...g.secret) && reuse)
-    add(
-      "reuse",
-      0,
-      "account",
-      account,
-      ["Remplacer les copies", "Replace reused passwords"],
-      [
-        "Repérez les autres services utilisant ce mot de passe. Choisissez un secret différent pour chacun, en commençant par votre messagerie.",
-        "Identify other services using this password. Set a different one for each, starting with your email.",
-      ],
-      [
-        "Un seul secret peut ouvrir plusieurs comptes.",
-        "One leaked password can unlock multiple accounts.",
-      ],
-      [
-        "Chaque compte a son propre mot de passe.",
-        "Each account has a unique password.",
-      ],
-    );
-  if (has(...g.access, ...g.secret, "question"))
-    add(
-      "session",
-      0,
-      "account",
-      account,
-      ["Contrôler les accès", "Review access"],
-      [
-        "Vérifiez les connexions et moyens de récupération. Conservez une preuve puis fermez les sessions inconnues. Demandez au support de révoquer tout jeton exposé.",
-        "Check sign-ins and recovery details. Save evidence before closing unknown sessions. Ask support to revoke any exposed token.",
-      ],
-      [
-        "Une session peut survivre au changement de mot de passe.",
-        "Sessions may remain active after a password change.",
-      ],
-      [
-        "Accès inconnus révoqués ou support saisi.",
-        "Unrecognized access removed or support notified.",
-      ],
-    );
-  if (has(...g.bank))
-    add(
-      "bank",
-      0,
-      "bank",
-      bank,
-      ["Examiner les opérations", "Inspect transactions"],
-      [
-        "Ouvrez votre espace bancaire et vérifiez les prélèvements et virements. Signalez immédiatement toute opération inconnue.",
-        "Open online banking and review debits and transfers. Report unknown transactions immediately.",
-      ],
-      [
-        "Un IBAN exposé peut faciliter des demandes de prélèvement abusives.",
-        "An exposed IBAN can facilitate fraudulent debit requests.",
-      ],
-      [
-        "Opérations vérifiées et anomalies signalées.",
-        "Transactions reviewed and anomalies reported.",
-      ],
-    );
-  if (has("phone"))
-    add(
-      "phone",
-      0,
-      "bank",
-      ["Téléphone", "Phone"],
-      ["Vérifier la ligne mobile", "Check mobile service"],
-      [
-        "Si votre ligne cesse de fonctionner sans explication, contactez immédiatement votre opérateur depuis une autre ligne. Vérifiez les changements de SIM.",
-        "If service stops unexpectedly, call your carrier immediately from another line. Check for SIM changes.",
-      ],
-      [
-        "Une SIM détournée peut recevoir vos codes.",
-        "A hijacked SIM can receive your codes.",
-      ],
-      [
-        "Service normal ou opérateur contacté.",
-        "Normal service or carrier contacted.",
-      ],
-    );
-  if (pending || !all.size)
-    add(
-      "clarify",
-      1,
-      "breach",
-      general,
-      ["Clarifier les incertitudes", "Resolve uncertainty"],
-      [
-        "Demandez quelles données ont réellement été consultées. Mettez votre sélection à jour avec la réponse.",
-        "Ask what data was actually accessed. Update your selection with the reply.",
-      ],
-      [
-        "Une mention seule ne suffit pas à établir une exposition.",
-        "A mention alone does not establish exposure.",
-      ],
-      [
-        "Périmètre confirmé ou question en attente de réponse.",
-        "Scope confirmed or inquiry pending.",
-      ],
-    );
-  if (has(...g.auth, "email"))
-    add(
-      "mfa",
-      1,
-      "auth",
-      account,
-      ["Vérifier le second facteur", "Check the second factor"],
-      [
-        "Vérifiez la double authentification du compte. Activez-la si possible et contrôlez les méthodes enregistrées.",
-        "Check two-factor authentication. Enable it where available and review registered methods.",
-      ],
-      [
-        "Un deuxième facteur limite les risques liés au vol du mot de passe.",
-        "A second factor limits harm from password theft.",
-      ],
-      [
-        "Protection vérifiée ou indisponibilité constatée.",
-        "Protection verified or unavailable.",
-      ],
-    );
-  if (has(...g.paper, "proof", "ssn") || both(["address"], ["birthdate"]))
-    add(
-      "identity",
-      1,
-      "identity",
-      ["Identité", "Identity"],
-      ["Préserver les preuves", "Preserve evidence"],
-      [
-        "Conservez l’avis et les échanges en lieu sûr. Si une démarche à votre nom vous est inconnue, contactez l’organisme concerné et rassemblez les justificatifs.",
-        "Save the notice and correspondence securely. If you find an unfamiliar application in your name, contact the organization and gather evidence.",
-      ],
-      [
-        "Les documents officiels sont difficiles à remplacer.",
-        "Identity credentials can be difficult to replace.",
-      ],
-      [
-        "Dossier conservé et anomalies signalées.",
-        "Evidence stored and anomalies reported.",
-      ],
-    );
-  if (has(...g.medical))
-    add(
-      "records",
-      1,
-      "breach",
-      ["Santé", "Health"],
-      ["Délimiter les dossiers touchés", "Clarify affected records"],
-      [
-        "Joignez le professionnel ou l’assureur par un canal habituel. Demandez quels documents sont concernés.",
-        "Contact the provider or insurer through a known channel. Ask which records are affected.",
-      ],
-      [
-        "Un message personnalisé peut exploiter des informations sensibles.",
-        "Sensitive details can lend credibility to impersonation.",
-      ],
-      [
-        "Dossiers identifiés ou réponse demandée.",
-        "Records identified or clarification requested.",
-      ],
-    );
-  if (has(...g.private, ...g.work))
-    add(
-      "privacy",
-      1,
-      "breach",
-      ["Vie privée", "Privacy"],
-      ["Vérifier la diffusion", "Check distribution"],
-      [
-        "Demandez au service concerné si les données ont été rendues publiques. Si oui, demandez leur retrait par le canal officiel.",
-        "Ask the service whether the information was made public. If so, request removal through the official channel.",
-      ],
-      [
-        "La diffusion peut prolonger l’atteinte à la vie privée.",
-        "Publication can extend the impact of a privacy breach.",
-      ],
-      [
-        "Diffusion vérifiée ou demande envoyée.",
-        "Distribution checked or request sent.",
-      ],
-    );
-  add(
-    "follow",
-    2,
-    "breach",
-    general,
-    ["Revoir les réponses", "Review updates"],
-    [
-      "Relisez les réponses reçues. Relancez le service en cas de doute et adaptez votre plan.",
-      "Review replies. Follow up on open questions and adjust the plan.",
-    ],
-    ["Le périmètre annoncé peut évoluer.", "The reported scope may change."],
-    ["Dernières informations intégrées.", "Latest information incorporated."],
-  );
-  if (has(...g.medical))
-    add(
-      "reimbursements",
-      3,
-      "health",
-      ["Santé", "Health"],
-      ["Relire les remboursements", "Review reimbursements"],
-      [
-        "Consultez vos relevés dans votre compte habituel. Contactez votre caisse dès qu’un soin inconnu apparaît.",
-        "Review statements in your usual insurance portal. Report unfamiliar claims as soon as you spot them.",
-      ],
-      [
-        "Une erreur ou un usage indu peut apparaître plus tard.",
-        "Errors or misuse may surface later.",
-      ],
-      ["Relevés contrôlés.", "Statements checked."],
-    );
-  if (has(...g.bank))
-    add(
-      "statement",
-      3,
-      "bank",
-      bank,
-      ["Contrôler le relevé suivant", "Review the next statement"],
-      [
-        "Comparez les nouveaux débits à vos autorisations. Contestez toute anomalie dès sa découverte.",
-        "Compare new debits with authorizations. Dispute anomalies as soon as discovered.",
-      ],
-      [
-        "Un débit peut apparaître après le premier contrôle.",
-        "Charges may appear after the first check.",
-      ],
-      ["Nouveaux débits vérifiés.", "New debits reviewed."],
-    );
-  add(
-    "phishing",
-    4,
-    "breach",
-    ["Contacts", "Contacts"],
-    ["Déjouer les sollicitations", "Challenge unsolicited requests"],
-    [
-      "Ne donnez aucun code à un interlocuteur inattendu. Raccrochez et rappelez le service au numéro officiel avant toute validation.",
-      "Never disclose a code to an unexpected caller. Hang up and call the official number before approving anything.",
-    ],
-    [
-      "Un escroc peut connaître des détails exacts.",
-      "Scammers may know genuine personal details.",
-    ],
-    [
-      "Canal de vérification identifié. Gardez cette habitude.",
-      "Verification channel identified. Keep using it.",
-    ],
-  );
-  return {
-    level: levels[rank][lang],
-    risks: [...risks],
-    actions: [...items.values()],
-  };
+  const ids = new Set(actions.map((a) => a.id));
+  for (const risk of risks)
+    risk.actions = risk.actions.filter((id) => ids.has(id));
+  return { rank, level: levels[rank][lang], risks, actions };
 }

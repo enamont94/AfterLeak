@@ -101,6 +101,23 @@
 .results .exposure li {
   padding: 3px 0;
 }
+.results .risk summary {
+  font-size: 18px;
+}
+.results .next-action ul,
+.results .task-text ul {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.results .task-text details {
+  padding: 6px 0 0;
+  border: 0;
+}
+.results .task-text summary {
+  color: #bcbcc1;
+  font-size: 14px;
+  padding: 6px 0;
+}
 .results #timeline {
   scroll-margin-top: 30px;
 }
@@ -213,6 +230,15 @@
   }
   .results .print-only {
     display: block;
+  }
+  /* Closed explanations are still useful on paper. */
+  .results details::details-content {
+    content-visibility: visible;
+    display: block;
+    height: auto;
+  }
+  .results summary {
+    list-style: none;
   }
   .results .delivery,
   .results .report-end,

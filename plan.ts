@@ -1,70 +1,9 @@
-import { rules } from "./rules.ts";
-
-export function planRows(
-  en: boolean,
-  ids: number[],
-  done: number[],
-): Array<{
-  id: number;
+export type Row = {
   checked: boolean;
   priority: string;
   title: string;
   action: string;
-}> {
-  const t = (fr: string, eng: string) => (en ? eng : fr);
-  if (!ids.length) {
-    return [
-      ...planRows(en, [6], done).map((r) =>
-        r.id === 6
-          ? {
-              ...r,
-              id: -4,
-              checked: done.includes(-4),
-              title: t("Messages suspects", "Suspicious messages"),
-            }
-          : r,
-      ),
-      {
-        id: -2,
-        checked: done.includes(-2),
-        priority: t("Aujourd’hui", "Today"),
-        title: t("Préciser le périmètre", "Clarify the scope"),
-        action: t(
-          "Demandez à l’organisme quelles données vous concernant ont été exposées. Revenez ensuite modifier votre sélection.",
-          "Ask the organization which of your data was exposed, then update your selection.",
-        ),
-      },
-      {
-        id: -3,
-        checked: done.includes(-3),
-        priority: t("À surveiller", "Monitor"),
-        title: t("Conserver les preuves", "Keep evidence"),
-        action: t(
-          "Conservez la notification et les échanges suspects en lieu sûr. Signalez toute activité inhabituelle au service concerné.",
-          "Keep the notice and suspicious messages safe. Report unusual activity to the affected service.",
-        ),
-      },
-    ].sort((a, b) => (a.id === -4 ? 1 : b.id === -4 ? -1 : 0));
-  }
-  return [-1, ...rules.map((_, i) => i).filter((i) => ids.includes(i))].map(
-    (id) => ({
-      id,
-      checked: done.includes(id),
-      priority: id < 3 ? t("Maintenant", "Now") : t("À surveiller", "Monitor"),
-      title:
-        id === -1
-          ? t("Vérifier la source", "Verify the source")
-          : rules[id][en ? 2 : 1],
-      action:
-        id === -1
-          ? t(
-              "Ouvrez directement le site officiel de l’organisme pour vérifier l’incident et son périmètre. Évitez les liens du message.",
-              "Visit the organization’s official site directly to verify the incident and its scope. Avoid links in the message.",
-            )
-          : rules[id][en ? 4 : 3],
-    }),
-  );
-}
+};
 export function displayName(raw: string) {
   return raw
     .normalize("NFC")
@@ -73,11 +12,7 @@ export function displayName(raw: string) {
     .replace(/ +/g, " ")
     .slice(0, 32);
 }
-export function report(
-  en: boolean,
-  rows: ReturnType<typeof planRows>,
-  name: string,
-) {
+export function report(en: boolean, rows: Row[], name: string) {
   const who = displayName(name);
   const subject = en
     ? "AfterLeak — Your action plan"
