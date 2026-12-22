@@ -11,7 +11,7 @@
 | Security                    |      15 |     12 | [Audit](SECURITY_AUDIT.md), tests, strict policy, bounded files               | Independent expert                           |
 | Privacy                     |      10 |      9 | No server; every request tested                                               | Host's logs; provider sees IP address        |
 | UX and accessibility        |      10 |      7 | [Automated checks](ACCESSIBILITY.md), keyboard, two languages                 | Screen readers, other browsers, people       |
-| Software quality            |       5 |      4 | 72 unit and 19 browser checks, 97% line coverage                              | Chromium only; long patterns                 |
+| Software quality            |       5 |      4 | 73 unit and 19 browser checks, 97% line coverage                              | Chromium only; long patterns                 |
 | Open source maintenance     |       5 |      4 | Guides, CI, SBOM, pinned tools                                                | One maintainer, no outside contribution seen |
 | Independent user validation |       5 |      0 | None                                                                          | Pilot                                        |
 | **Total**                   | **100** | **67** |                                                                               |                                              |

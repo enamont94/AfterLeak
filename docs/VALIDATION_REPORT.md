@@ -42,7 +42,7 @@ No systematic count of wrong plans was made, so the target "no critical remediat
 
 | Check                                                                                                                | Result                                                        |
 | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Unit, contract, privacy and security tests                                                                           | 72 of 72                                                      |
+| Unit, contract, privacy and security tests                                                                           | 73 of 73                                                      |
 | Browser checks: three entry points, files, vault, scam path, offline, keyboard, PDF, two languages, provider failure | 19 of 19 (Chromium only)                                      |
 | Automated accessibility (axe, WCAG 2.2 AA tags) at 320 to 1920 px                                                    | No violation reported                                         |
 | Line coverage                                                                                                        | 97%; `engine.ts` 92%, PDF reading covered only in the browser |

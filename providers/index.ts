@@ -8,11 +8,10 @@ import type {
 } from "./types.ts";
 export * from "./types.ts";
 // Build-time switches: VITE_DISABLE_HIBP=1, VITE_DISABLE_PWNED_PASSWORDS=1.
-const env: Record<string, string | undefined> =
-  (import.meta as { env?: Record<string, string> }).env ?? {};
-export const breaches = hibp(env.VITE_DISABLE_HIBP !== "1");
+// Read one by one: naming the whole object would publish every VITE_ variable.
+export const breaches = hibp(import.meta.env?.VITE_DISABLE_HIBP !== "1");
 export const passwords = pwnedPasswords(
-  env.VITE_DISABLE_PWNED_PASSWORDS !== "1",
+  import.meta.env?.VITE_DISABLE_PWNED_PASSWORDS !== "1",
 );
 const french = [
   {

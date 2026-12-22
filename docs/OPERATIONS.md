@@ -21,6 +21,8 @@ Check the PDF and the mobile screens with `ARTIFACTS=out npm run e2e`.
 3. One notice, one company search, one password check and one offline reload work.
 4. CI is green for the same commit.
 
+Do this by hand: Vercel may show automated browsers a security check. Do not work around it. Comparing the served files with a local build of the same commit is a good complement.
+
 ## Rollback
 
 1. Fastest: in Vercel, open the last good deployment and choose **Instant Rollback**. New pushes then stop reaching production until you promote a deployment again.

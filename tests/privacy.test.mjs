@@ -49,3 +49,11 @@ test("local storage holds the language and an encrypted case only", () => {
   for (const f of sources)
     assert.doesNotMatch(read(f), /sessionStorage|indexedDB|document\.cookie/);
 });
+test("build variables are read one by one, never published as a whole", () => {
+  for (const file of ["main.tsx", "providers/index.ts"])
+    assert.doesNotMatch(
+      readFileSync(new URL(file, root), "utf8"),
+      /import\.meta(?! ?\.env\??\.[A-Z])/,
+      file,
+    );
+});
