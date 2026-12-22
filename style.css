@@ -700,6 +700,8 @@ h1,
   flex-shrink: 0;
 }
 .searchbar .field {
+  flex: 1 1 0;
+  width: auto;
   min-width: 0;
 }
 .hits {
@@ -794,6 +796,9 @@ footer p {
   .searchbar > div {
     flex-direction: column;
     align-items: stretch;
+  }
+  .searchbar .field {
+    flex: none;
   }
   .picks {
     grid-template-columns: 1fr 1fr;
