@@ -71,7 +71,10 @@ async function visit(run, { mocks = true, base = main.url, ...options } = {}) {
     external = [];
   page.on("pageerror", (e) => problems.push(String(e)));
   page.on("console", (m) => {
-    if (m.type() === "error" && !/net::ERR|Failed to load/.test(m.text()))
+    if (
+      m.type() === "error" &&
+      !/net::ERR|Failed to load|CORS request did not succeed/.test(m.text())
+    )
       problems.push(m.text());
   });
   // Nothing may leave the machine during tests, and every attempt is recorded.
@@ -114,7 +117,16 @@ async function inspect(page, step) {
     [...document.querySelectorAll("body *")]
       .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
       .slice(0, 5)
-      .map((e) => e.tagName + "." + e.className + "#" + e.id),
+      .map((e) => {
+        const path = [];
+        for (let n = e; n && path.length < 6; n = n.parentElement) {
+          const { left, right } = n.getBoundingClientRect();
+          path.push(
+            `${n.tagName}.${n.className} ${Math.round(left)}-${Math.round(right)}`,
+          );
+        }
+        return path.join(" < ");
+      }),
   );
   assert.ok(wide <= 1, step + " overflows by " + wide + " " + culprits);
   await page.evaluate(axe + ";0");
@@ -314,16 +326,19 @@ checks.password = () =>
   );
 
 checks.unavailable = () =>
-  visit(async ({ page }) => {
-    await page.locator("[data-door=search]").click();
-    await page.locator("#company").fill("exemple");
-    await page.locator("#lookup form .primary").first().click();
-    await page.getByText("injoignable").waitFor();
-    await inspect(page, "provider down");
-    await page.locator("[data-door=protect]").click();
-    await page.locator("#protect .primary").click();
-    assert.ok(await page.locator(".results").isVisible());
-  });
+  visit(
+    async ({ page }) => {
+      await page.locator("[data-door=search]").click();
+      await page.locator("#company").fill("exemple");
+      await page.locator("#lookup form .primary").first().click();
+      await page.getByText("injoignable").waitFor();
+      await inspect(page, "provider down");
+      await page.locator("[data-door=protect]").click();
+      await page.locator("#protect .primary").click();
+      assert.ok(await page.locator(".results").isVisible());
+    },
+    { mocks: (r) => r.abort() },
+  );
 
 checks.files = () =>
   visit(async ({ page, external }) => {
@@ -525,6 +540,8 @@ checks.offline = async () => {
       await page.locator(".review .primary").click();
       assert.ok((await page.locator(".task").count()) > 3);
       await reload(page);
+      // WebKit hides requests behind a service worker: this one would be real.
+      if (engine === "webkit") return;
       if (engine === "chromium") await context.setOffline(true);
       await page.locator("[data-door=search]").click();
       await page.locator("#company").fill("exemple");
