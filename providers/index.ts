@@ -73,6 +73,71 @@ const general = [
     ],
   },
 ] satisfies Advisory[];
+const british = [
+  {
+    id: "ico",
+    name: "ICO",
+    url: "https://ico.org.uk/make-a-complaint/",
+    purpose: [
+      "Autorité britannique de protection des données. Écrivez d’abord à l’organisme.",
+      "UK data protection regulator. Complain to the organization first.",
+    ],
+  },
+  {
+    id: "ncsc",
+    name: "NCSC",
+    url: "https://www.ncsc.gov.uk/collection/phishing-scams",
+    purpose: [
+      "Signaler un message suspect au Royaume-Uni.",
+      "Report a suspicious message in the UK.",
+    ],
+  },
+] satisfies Advisory[];
+const canadian = [
+  {
+    id: "cafc",
+    name: "Canadian Anti-Fraud Centre",
+    url: "https://antifraudcentre-centreantifraude.ca/",
+    purpose: ["Signaler une fraude au Canada.", "Report fraud in Canada."],
+  },
+  {
+    id: "opc",
+    name: "Office of the Privacy Commissioner of Canada",
+    url: "https://www.priv.gc.ca/en/report-a-concern/",
+    purpose: [
+      "Autorité fédérale de la vie privée. Au Québec : Commission d’accès à l’information.",
+      "Federal privacy regulator. In Quebec: Commission d’accès à l’information.",
+    ],
+  },
+] satisfies Advisory[];
+const swiss = [
+  {
+    id: "bacs",
+    name: "BACS / NCSC",
+    url: "https://www.report.ncsc.admin.ch/",
+    purpose: [
+      "Signaler un cyberincident ou une arnaque en Suisse.",
+      "Report a cyber incident or scam in Switzerland.",
+    ],
+  },
+  {
+    id: "edoeb",
+    name: "PFPDT / FDPIC",
+    url: "https://www.edoeb.admin.ch/",
+    purpose: [
+      "Autorité suisse de protection des données.",
+      "Swiss data protection authority.",
+    ],
+  },
+] satisfies Advisory[];
+const byCountry: Partial<Record<string, Advisory[]>> = {
+  FR: french,
+  US: american,
+  UK: british,
+  CA: canadian,
+  CH: swiss,
+  EU: general,
+};
 const local = { origin: null, enabled: true, licence: "MIT" } as const;
 /** Official contacts bundled with the app. The authorities' feeds target
  * administrators, so no live alert feed is fetched. See docs/API_REGISTRY.md. */
@@ -81,8 +146,8 @@ export const advisories: AdvisoryProvider = {
   id: "official-contacts",
   name: "Official contacts",
   homepage: "https://17cyber.gouv.fr/",
-  list: (country) =>
-    country === "US" ? american : country === "FR" ? french : general,
+  // Elsewhere, naming an authority would be a guess.
+  list: (country) => byCountry[country] ?? [],
 };
 export const knowledge: RemediationKnowledgeProvider = {
   ...local,

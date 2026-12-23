@@ -1,22 +1,33 @@
 import { useState } from "react";
+import { checked, laws, lawVersion } from "./lib/law";
 import { allLetters, type LetterId } from "./lib/letters";
+import type { SituationId } from "./lib/situation";
+import type { Country } from "./risk";
 import { download, translate } from "./ui";
 export type Drafts = Record<string, string>;
 export function Letters({
   en,
+  law,
+  setLaw,
+  situation,
   edited,
   edit,
 }: {
   en: boolean;
+  law: Country;
+  setLaw: (law: Country) => void;
+  situation: SituationId;
   edited: Drafts;
   edit: (d: Drafts) => void;
 }) {
   const t = translate(en);
-  const letters = allLetters(en);
+  const letters = allLetters(en, law, situation);
+  const rule = laws[law];
   const [id, pick] = useState<LetterId | "">("");
   const [status, setStatus] = useState("");
   const letter = letters.find((l) => l.id === id);
-  const key = id + (en ? "-en" : "-fr");
+  // Drafts made before laws could be chosen keep their short key.
+  const key = id + (law === "XX" ? "" : "-" + law) + (en ? "-en" : "-fr");
   const body = edited[key] ?? letter?.body ?? "";
   const missing = (body.match(/\[[^\]\n]+\]/g) ?? []).length;
   return (
@@ -26,6 +37,33 @@ export function Letters({
         {t(
           "Complétez les crochets, puis envoyez vous-même. AfterLeak n’envoie rien. Vos modifications restent dans le dossier.",
           "Fill in the brackets, then send it yourself. AfterLeak sends nothing. Your changes stay in the case.",
+        )}
+      </p>
+      <label className="scope">
+        {t(
+          "Loi qui s’applique à l’organisme",
+          "Law that applies to the organization",
+        )}
+        <select
+          id="law"
+          value={law}
+          onChange={(e) => {
+            setLaw(e.target.value as Country);
+            setStatus("");
+          }}
+        >
+          {(Object.keys(laws) as Country[]).map((k) => (
+            <option key={k} value={k}>
+              {laws[k].name[en ? 1 : 0]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p>
+        {rule.applies[en ? 1 : 0]}{" "}
+        {t(
+          "Votre langue et votre pays de résidence ne suffisent pas à la déterminer.",
+          "Your language and country of residence are not enough to determine it.",
         )}
       </p>
       <label className="scope">
@@ -68,11 +106,6 @@ export function Letters({
                   "Tous les champs sont complétés.",
                   "All fields are complete.",
                 )}{" "}
-            {t("Référence : ", "Reference: ")}
-            <a href={letter.source} target="_blank" rel="noreferrer">
-              {new URL(letter.source).hostname.replace(/^www\./, "")}
-            </a>
-            .{" "}
             {t(
               "Ce modèle n’est pas un conseil juridique.",
               "This template is not legal advice.",
@@ -114,6 +147,32 @@ export function Letters({
             </button>
           </div>
           <small role="status">{status}</small>
+          {rule.references.length > 0 && (
+            <details>
+              <summary>{t("Références légales", "Legal references")}</summary>
+              <ul>
+                {rule.references.map((r) => (
+                  <li key={r.url}>
+                    <a href={r.url} target="_blank" rel="noreferrer">
+                      {r.text[en ? 1 : 0]}
+                    </a>{" "}
+                    ·{" "}
+                    {r.seen === "page"
+                      ? t("page officielle lue", "official page read")
+                      : t(
+                          "vérifié sur un extrait officiel seulement",
+                          "checked on an official extract only",
+                        )}
+                  </li>
+                ))}
+              </ul>
+              <small>
+                {t("Référentiel ", "Reference ")}
+                {lawVersion} · {t("consulté le ", "checked on ")}
+                {checked}
+              </small>
+            </details>
+          )}
         </>
       )}
     </div>

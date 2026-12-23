@@ -126,6 +126,17 @@ export function spans(raw: string): Span[] {
         start: starts[m.index],
         end: ends[m.index + m[0].length - 1],
       });
+  // One phrase, two items: "date et lieu de naissance".
+  for (const m of text.matchAll(
+    /\bdate et (?:de |votre |le |de votre )?lieu de naissance\b|\bdate and place of birth\b/g,
+  ))
+    for (const id of ["birthdate", "birthplace"])
+      if (!found.some((s) => s.id === id && s.start === starts[m.index]))
+        found.push({
+          id,
+          start: starts[m.index],
+          end: ends[m.index + m[0].length - 1],
+        });
   // "Steps taken to address the incident" is not about an address.
   return found.filter(
     (s) =>

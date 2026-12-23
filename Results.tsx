@@ -440,6 +440,9 @@ export function Results({
       </div>
       <Letters
         en={en}
+        law={file.law}
+        setLaw={(law) => setFile({ ...file, law })}
+        situation={situation}
         edited={file.letters}
         edit={(letters) => setFile({ ...file, letters })}
       />

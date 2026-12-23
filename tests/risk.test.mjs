@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assess } from "../risk.ts";
 import { catalogue, horizons, sources } from "../remediation.ts";
+import { definitions } from "../definitions.ts";
+import { laws } from "../lib/law.ts";
 import { allLetters } from "../lib/letters.ts";
+import { situations } from "../lib/situation.ts";
 import { taxonomy } from "../taxonomy.ts";
 const clean = {
   fraud: false,
@@ -126,12 +129,33 @@ test("nothing promises that a risk disappears", () => {
   const all = JSON.stringify(catalogue.map((c) => [c.title, c.why, c.limits]));
   assert.doesNotMatch(all, /sans aucun risque|risk[- ]free|100 ?%|élimine/i);
 });
-test("letters keep visible placeholders and cite an official source", () => {
+test("letters claim no right, deadline or breach that is not established", () => {
   for (const en of [true, false])
-    for (const l of allLetters(en)) {
-      assert.match(l.body, /\[[^\]]+\]/);
-      assert.match(new URL(l.source).hostname, /(cnil|economie\.gouv)\.fr$/);
-    }
+    for (const law of Object.keys(laws))
+      for (const s of Object.keys(situations))
+        for (const l of allLetters(en, law, s)) {
+          assert.match(l.body, /\[[^\]]+\]/);
+          assert.ok(!/undefined/.test(l.body + l.when), l.id + law);
+          // French law never follows from the language of the interface.
+          if (law !== "FR")
+            assert.doesNotMatch(l.body, /L\. 133|CNIL|code monétaire/, law);
+          if (!["FR", "EU", "UK"].includes(law))
+            assert.doesNotMatch(l.body, /GDPR|RGPD/, law);
+          if (law === "XX")
+            assert.doesNotMatch(l.body, /article|section|\d+ (?:jours|days)/i);
+          if (s !== "reported" && s !== "excluded")
+            assert.doesNotMatch(
+              l.body,
+              /informé\(e\) le \[DATE\] d’une violation|was informed of a data breach|were involved in a data breach/,
+              l.id + s,
+            );
+        }
+  for (const { references } of Object.values(laws))
+    for (const r of references)
+      assert.match(
+        new URL(r.url).hostname,
+        /(?:cnil\.fr|legifrance\.gouv\.fr|europa\.eu|gov\.uk|ico\.org\.uk|\.gov|gc\.ca|canada\.ca|admin\.ch)$/,
+      );
 });
 
 test("the first action fits the situation", () => {
@@ -252,4 +276,13 @@ test("steps already taken are not asked again", () => {
     risks(run(["card", "cvv"], [], { blocked: true }))["card-fraud"] <= 1,
   );
   assert.ok(!keys(run(["password"], [], { mfa: true })).includes("mfa"));
+});
+test("every category is defined in both languages", () => {
+  assert.deepEqual(
+    Object.keys(definitions).sort(),
+    taxonomy.map((c) => c.id).sort(),
+  );
+  for (const pair of Object.values(definitions))
+    for (const text of pair) assert.ok(text.length > 10 && text.endsWith("."));
+  assert.ok(taxonomy.length >= 80);
 });

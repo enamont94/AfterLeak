@@ -1,3 +1,4 @@
+import { definitions } from "./definitions";
 import { taxonomy, type Status } from "./engine";
 import type { Case, Selections } from "./lib/case";
 import type { Proposal } from "./lib/judge";
@@ -102,6 +103,7 @@ export function Review({
                 {waiting.map((f) => (
                   <div key={f.id} className="mention" data-check="true">
                     <h3>{category(f.id, en)}</h3>
+                    <small>{definitions[f.id][en ? 1 : 0]}</small>
                     <blockquote>{f.evidence}</blockquote>
                     <p>
                       {t("L’analyse comprend : ", "The analysis reads: ")}
@@ -153,6 +155,7 @@ export function Review({
                     {settled[f.id] === "corrected" &&
                       t(" · corrigée par vous", " · corrected by you")}
                   </small>
+                  <p>{definitions[f.id][en ? 1 : 0]}</p>
                   <p>
                     {en ? f.reasonEn : f.reason}
                     {f.date &&

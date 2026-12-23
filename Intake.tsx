@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { judge, judgeByRules, type Proposal } from "./lib/judge";
 import {
   close,
+  remove,
   install,
   installed,
   readLocally,
@@ -354,14 +355,29 @@ export function Intake({
           )}
           <div className="reader" id="reader">
             {reader === "present" || reader === "reading" ? (
-              <p role="status">
-                {reader === "reading"
-                  ? t("Lecture en cours…", "Reading…")
-                  : t(
-                      "Lecture précise activée sur cet appareil.",
-                      "Precise reading is on for this device.",
+              <>
+                <p role="status">
+                  {reader === "reading"
+                    ? t("Lecture en cours…", "Reading…")
+                    : t(
+                        "Lecture précise activée sur cet appareil.",
+                        "Precise reading is on for this device.",
+                      )}
+                </p>
+                {reader === "present" && (
+                  <button
+                    id="remove-reader"
+                    onClick={() =>
+                      void remove().then((gone) => gone && setReader("absent"))
+                    }
+                  >
+                    {t(
+                      `Supprimer le lecteur (${size} Mo)`,
+                      `Delete the reader (${size} MB)`,
                     )}
-              </p>
+                  </button>
+                )}
+              </>
             ) : (
               <>
                 <h3>

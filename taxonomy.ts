@@ -1,3 +1,4 @@
+import { synonyms } from "./synonyms.ts";
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
 export const taxonomyVersion = "4.0.0";
 type Definition = [string, string, string, RegExp];
@@ -217,7 +218,7 @@ const definitions: Definition[] = [
     "contract",
     "Informations contractuelles",
     "Contract information",
-    /contrats?(?: de travail)?|(?:informations|donnees) contractuelles|contracts?|contractual (?:data|details|information)|(?:lease|rental|tenancy|loan) agreements?|(?:contrat de )?bail/,
+    /policy numbers?|numeros? de (?:contrat|police)|contrats?(?: de travail)?|(?:informations|donnees) contractuelles|contracts?|contractual (?:data|details|information)|(?:lease|rental|tenancy|loan) agreements?|(?:contrat de )?bail/,
   ],
   [
     "workaddress",
@@ -510,7 +511,7 @@ const definitions: Definition[] = [
     "customerid",
     "Numéro client ou d’adhérent",
     "Customer or member number",
-    /(?:numeros?|references?|codes?|identifiants?) (?:de |d )?(?:votre )?(?:clients?|adherents?|abonnes?|abonnements?|membres?|dossiers? clients?|assures?|licencies?)|(?:customer|client|member|membership|subscriber|policy) (?:ids?|numbers?|references?|identifiers?|identification numbers?)|(?:membership|account) reference numbers?/,
+    /(?:numeros?|references?|codes?|identifiants?) (?:de |d )?(?:votre )?(?:clients?|adherents?|abonnes?|abonnements?|membres?|dossiers? clients?|assures?|licencies?)|(?:customer|client|member|membership|subscriber) (?:ids?|numbers?|references?|identifiers?|identification numbers?)|(?:membership|account) reference numbers?/,
   ],
   [
     "loyalty",
@@ -601,8 +602,14 @@ export const taxonomy = definitions.map(([id, fr, en]) => ({
 }));
 // Prefer longer phrases at a given offset
 // to prevent generic 'address' from masking 'email address' or 'IP address'.
-const sources = definitions.map(([, , , pattern], index) => ({
-  pattern: new RegExp("\\b(?:" + pattern.source + ")\\b", "g"),
+const sources = definitions.map(([id, , , pattern], index) => ({
+  pattern: new RegExp(
+    "\\b(?:" +
+      (synonyms[id] ? synonyms[id] + "|" : "") +
+      pattern.source +
+      ")\\b",
+    "g",
+  ),
   index,
 }));
 export function mentions(text: string) {

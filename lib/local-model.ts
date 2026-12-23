@@ -42,6 +42,15 @@ export function close() {
   worker?.terminate();
   worker = undefined;
 }
+/** Deletes the reader from this device. Nothing else is touched. */
+export async function remove() {
+  close();
+  try {
+    for (const name of await caches.keys())
+      if (name.includes("-reader-")) await caches.delete(name);
+  } catch {}
+  return !(await installed());
+}
 /** Already on this device? Then no download is needed. */
 export async function installed() {
   try {

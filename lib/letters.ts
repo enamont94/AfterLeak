@@ -1,4 +1,10 @@
-/** Draft letters. Nothing is sent. Placeholders stay visible until replaced. */
+import type { Country } from "../remediation.ts";
+import { laws } from "./law.ts";
+import type { SituationId } from "./situation.ts";
+/**
+ * Draft letters. Nothing is sent. Placeholders stay visible until replaced.
+ * The language, the applicable law and what is known are three separate inputs.
+ */
 export type LetterId = "access" | "erasure" | "bank" | "cnil";
 export type Letter = {
   id: LetterId;
@@ -6,208 +12,249 @@ export type Letter = {
   when: string;
   subject: string;
   body: string;
-  source: string;
 };
-type Texts = Omit<Letter, "id" | "source">;
-const letters: Record<LetterId, { source: string; fr: Texts; en: Texts }> = {
-  access: {
-    source: "https://www.cnil.fr/fr/modele/courrier/exercer-son-droit-dacces",
-    fr: {
-      title: "Demander quelles données sont touchées",
-      when: "L’avis est vague, ou certaines données restent à préciser.",
-      subject:
-        "Violation de données — demande d’accès et d’information (article 15 du RGPD)",
-      body: `À l’attention du délégué à la protection des données de [ORGANISME]
-
-Madame, Monsieur,
-
-J’ai été informé(e) le [DATE] d’une violation de données concernant votre organisme. Mon compte ou dossier porte la référence [RÉFÉRENCE CLIENT].
-
-En application de l’article 15 du règlement (UE) 2016/679 (RGPD), je vous demande une copie des données personnelles que vous détenez à mon sujet et la liste de leurs destinataires.
-
-En lien avec cette violation, je vous remercie aussi de m’indiquer :
-- si mes données personnelles ont été touchées et lesquelles précisément ;
-- la date de l’incident et sa nature (consultation, copie, publication) ;
+/** A breach is only stated when the person has a source that states it. */
+const known = (s: SituationId) => s === "reported" || s === "excluded";
+export function allLetters(
+  en: boolean,
+  law: Country = "XX",
+  situation: SituationId = "unclear",
+): Letter[] {
+  const L = en ? 1 : 0;
+  const t = (fr: string, eng: string) => (en ? eng : fr);
+  const rule = laws[law];
+  const event = known(situation)
+    ? t(
+        "J’ai été informé(e) le [DATE] d’une violation de données concernant votre organisme.",
+        "On [DATE] I was informed of a data breach at your organization.",
+      )
+    : situation === "suspect"
+      ? t(
+          "J’ai reçu le [DATE] un message qui annonce une violation de données dans votre organisme. Je ne sais pas s’il vient de vous. Merci de me dire si vous l’avez envoyé.",
+          "On [DATE] I received a message announcing a data breach at your organization. I do not know whether it came from you. Please tell me if you sent it.",
+        )
+      : t(
+          "Je souhaite savoir si des données me concernant ont été touchées par un incident de sécurité dans votre organisme. Je n’ai pas de confirmation à ce jour.",
+          "I would like to know whether data about me was affected by a security incident at your organization. I have no confirmation at this point.",
+        );
+  const reply = (deadline?: readonly [string, string]) =>
+    deadline
+      ? t(
+          `Je vous remercie de me répondre ${deadline[0]}.`,
+          `Please reply ${deadline[1]}.`,
+        )
+      : t(
+          "Je vous remercie de me répondre rapidement, par écrit.",
+          "Please reply promptly and in writing.",
+        );
+  const open = t("Madame, Monsieur,", "Dear Sir or Madam,");
+  const close = t(
+    "Veuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[NOM ET PRÉNOM]\n[MOYEN DE CONTACT]",
+    "Yours faithfully,\n\n[FULL NAME]\n[CONTACT DETAILS]",
+  );
+  const join = (...parts: (string | false | undefined)[]) =>
+    parts.filter(Boolean).join("\n\n");
+  const access = rule.access;
+  const erasure = rule.erasure;
+  const authority = rule.authority;
+  return [
+    {
+      id: "access",
+      title: t(
+        "Demander quelles données sont touchées",
+        "Ask which data was affected",
+      ),
+      when: t(
+        "L’avis est vague, ou certaines données restent à préciser.",
+        "The notice is vague or some data remains unclear.",
+      ),
+      subject: t(
+        "Demande d’information sur mes données personnelles",
+        "Request for information about my personal data",
+      ),
+      body: join(
+        t(
+          "À l’attention du responsable de la protection des données de [ORGANISME]",
+          "To the person in charge of data protection at [ORGANIZATION]",
+        ),
+        open,
+        event +
+          t(
+            " Mon compte ou dossier porte la référence [RÉFÉRENCE CLIENT].",
+            " My account or file reference is [CUSTOMER REFERENCE].",
+          ),
+        access
+          ? t(
+              `En application de ${access.basis[0]}, je vous demande une copie des données personnelles que vous détenez à mon sujet et la liste de leurs destinataires.`,
+              `Under ${access.basis[1]}, please send me a copy of the personal data you hold about me and tell me to whom it was disclosed.`,
+            )
+          : t(
+              "Pourriez-vous me dire quelles données personnelles vous détenez à mon sujet et à qui vous les avez transmises ?",
+              "Could you tell me what personal data you hold about me and to whom you disclosed it?",
+            ),
+        t(
+          `Merci aussi de m’indiquer :
+- si des données me concernant ont été touchées, et lesquelles précisément ;
+- la date et la nature de l’incident (consultation, copie, publication) ;
 - la forme des mots de passe éventuellement concernés (en clair, chiffrés, hachés) ;
-- les mesures prises et celles que vous me recommandez.
-
-Je vous remercie de me répondre dans les meilleurs délais et au plus tard un mois après réception (article 12.3 du RGPD).
-
-Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
-
-[NOM ET PRÉNOM]
-[MOYEN DE CONTACT]`,
-    },
-    en: {
-      title: "Ask which data was affected",
-      when: "The notice is vague or some data remains unclear.",
-      subject:
-        "Personal data breach — access and information request (GDPR Article 15)",
-      body: `To the Data Protection Officer of [ORGANIZATION]
-
-Dear Sir or Madam,
-
-On [DATE] I learned of a personal data breach at your organization. My account or file reference is [CUSTOMER REFERENCE].
-
-Under Article 15 of Regulation (EU) 2016/679 (GDPR), please send me a copy of the personal data you hold about me and the list of its recipients.
-
-Regarding this breach, please also tell me:
-- whether my personal data was affected, and exactly which data;
+- les mesures prises et celles que vous me recommandez.`,
+          `Please also tell me:
+- whether data about me was affected, and exactly which data;
 - the date and nature of the incident (viewed, copied, published);
 - how any affected passwords were stored (plain text, encrypted, hashed);
-- the measures you have taken and those you recommend to me.
-
-Please reply without undue delay and within one month of receipt (Article 12(3) GDPR).
-
-Yours faithfully,
-
-[FULL NAME]
-[CONTACT DETAILS]`,
+- the measures you have taken and those you recommend to me.`,
+        ),
+        reply(access?.deadline),
+        close,
+      ),
     },
-  },
-  erasure: {
-    source:
-      "https://www.cnil.fr/fr/modele/courrier/supprimer-des-donnees-personnelles",
-    fr: {
-      title: "Demander l’effacement ou le retrait",
-      when: "Vos données sont publiées, ou l’organisme n’a plus de raison de les garder.",
-      subject:
-        "Demande d’effacement de données personnelles (article 17 du RGPD)",
-      body: `À l’attention de [ORGANISME OU SITE]
-
-Madame, Monsieur,
-
-En application de l’article 17 du règlement (UE) 2016/679, je vous demande d’effacer les données personnelles suivantes me concernant : [CATÉGORIES DE DONNÉES].
-
-[SI PUBLICATION : elles sont accessibles à l’adresse suivante : ADRESSE DE LA PAGE]
-
-Motif (article 17.1) : [EXEMPLE : je ne suis plus client et ces données ne sont plus nécessaires ; elles sont publiées de façon illicite].
-
-Merci de me confirmer l’effacement et d’en informer les destinataires auxquels vous les avez transmises (article 19). Si vous estimez devoir en conserver une partie, précisez lesquelles et pour quelle obligation.
-
-Je vous remercie de me répondre au plus tard un mois après réception (article 12.3).
-
-Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
-
-[NOM ET PRÉNOM]
-[MOYEN DE CONTACT]`,
+    {
+      id: "erasure",
+      title: t(
+        "Demander l’effacement ou le retrait",
+        "Request erasure or removal",
+      ),
+      when: t(
+        "Vos données sont publiées, ou l’organisme n’a plus de raison de les garder. Une fuite ne suffit pas à elle seule.",
+        "Your data is public, or the organization no longer needs it. A breach alone is not enough.",
+      ),
+      subject: t(
+        "Demande d’effacement de données personnelles",
+        "Request to erase personal data",
+      ),
+      body: join(
+        t(
+          "À l’attention de [ORGANISME OU SITE]",
+          "To [ORGANIZATION OR WEBSITE]",
+        ),
+        open,
+        erasure
+          ? t(
+              `En application de ${erasure.basis[0]}, je vous demande d’effacer les données personnelles suivantes me concernant : [CATÉGORIES DE DONNÉES].`,
+              `Under ${erasure.basis[1]}, please erase the following personal data about me: [DATA CATEGORIES].`,
+            )
+          : t(
+              "Je vous demande d’effacer les données personnelles suivantes me concernant, ou de me dire pourquoi vous devez les conserver : [CATÉGORIES DE DONNÉES].",
+              "Please erase the following personal data about me, or tell me why you must keep it: [DATA CATEGORIES].",
+            ),
+        t(
+          "[SI PUBLICATION : elles sont accessibles à l’adresse suivante : ADRESSE DE LA PAGE]",
+          "[IF PUBLISHED: it can be found at PAGE ADDRESS]",
+        ),
+        t(
+          "Motif : [EXEMPLE : je ne suis plus client et ces données ne sont plus nécessaires].",
+          "Reason: [EXAMPLE: I am no longer a customer and this data is no longer needed].",
+        ),
+        t(
+          "Merci de me confirmer l’effacement et d’en informer ceux à qui vous les avez transmises. Si vous devez en garder une partie, précisez lesquelles et pour quelle obligation.",
+          "Please confirm the erasure and inform those to whom you disclosed the data. If you must keep some of it, specify which data and under what obligation.",
+        ),
+        reply(erasure?.deadline),
+        close,
+      ),
     },
-    en: {
-      title: "Request erasure or removal",
-      when: "Your data is public, or the organization no longer needs it.",
-      subject: "Request for erasure of personal data (GDPR Article 17)",
-      body: `To [ORGANIZATION OR WEBSITE]
-
-Dear Sir or Madam,
-
-Under Article 17 of Regulation (EU) 2016/679, please erase the following personal data about me: [DATA CATEGORIES].
-
-[IF PUBLISHED: it can be found at PAGE ADDRESS]
-
-Reason (Article 17(1)): [EXAMPLE: I am no longer a customer and this data is no longer needed; it was published unlawfully].
-
-Please confirm the erasure and inform any recipients to whom you disclosed it (Article 19). If you believe you must keep some of it, specify which data and under what obligation.
-
-A reply is due within one month.
-
-Yours faithfully,
-
-[FULL NAME]
-[CONTACT DETAILS]`,
-    },
-  },
-  bank: {
-    source:
-      "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/prelevements-bancaires-comment-vous-opposer-des-prelevements-indus",
-    fr: {
-      title: "Contester une opération bancaire",
-      when: "Vous constatez un prélèvement ou un paiement non autorisé. Appelez d’abord votre banque.",
-      subject: "Contestation d’une opération non autorisée",
-      body: `À l’attention de [BANQUE]
-
-Madame, Monsieur,
-
-Je constate sur mon compte [QUATRE DERNIERS CARACTÈRES SEULEMENT] l’opération suivante, que je n’ai pas autorisée :
+    {
+      id: "bank",
+      title: t(
+        "Contester une opération bancaire",
+        "Dispute a bank transaction",
+      ),
+      when:
+        t(
+          "Vous constatez un débit que vous n’avez pas autorisé. Appelez d’abord votre banque. ",
+          "You see a payment you did not authorize. Call your bank first. ",
+        ) + (rule.payment?.note ?? rule.paymentNote ?? ["", ""])[L],
+      subject: t(
+        "Contestation d’une opération non autorisée",
+        "Dispute of an unauthorized transaction",
+      ),
+      body: join(
+        t("À l’attention de [BANQUE]", "To [BANK]"),
+        open,
+        t(
+          `Je constate sur mon compte [QUATRE DERNIERS CARACTÈRES SEULEMENT] l’opération suivante, que je n’ai pas autorisée :
 - date : [DATE]
 - montant : [MONTANT]
-- bénéficiaire ou créancier : [NOM AFFICHÉ]
-
-Conformément aux articles L. 133-18 et L. 133-24 du code monétaire et financier, je vous demande de me rembourser cette opération immédiatement, au plus tard à la fin du premier jour ouvrable suivant ce signalement, et de bloquer tout nouveau prélèvement de ce créancier.
-
-Mes coordonnées ont été concernées par une violation de données annoncée le [DATE] par [ORGANISME]. Je joins une copie de cet avis.
-
-Merci de me confirmer la prise en compte de cette contestation.
-
-Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
-
-[NOM ET PRÉNOM]`,
-    },
-    en: {
-      title: "Dispute a bank transaction",
-      when: "You see an unauthorized debit or payment. Call your bank first.",
-      subject: "Dispute of an unauthorized transaction",
-      body: `To [BANK]
-
-Dear Sir or Madam,
-
-The following transaction on my account [LAST FOUR CHARACTERS ONLY] was not authorized by me:
+- bénéficiaire ou créancier : [NOM AFFICHÉ]`,
+          `The following transaction on my account [LAST FOUR CHARACTERS ONLY] was not authorized by me:
 - date: [DATE]
 - amount: [AMOUNT]
-- payee or creditor: [NAME SHOWN]
-
-Please refund it under the applicable payment services rules (in France, Articles L. 133-18 and L. 133-24 of the Monetary and Financial Code) and block any further debit by this creditor.
-
-My details were involved in a data breach announced on [DATE] by [ORGANIZATION]. A copy of the notice is enclosed.
-
-Please confirm that this dispute has been registered.
-
-Yours faithfully,
-
-[FULL NAME]`,
+- payee or creditor: [NAME SHOWN]`,
+        ),
+        rule.payment
+          ? t(
+              `En application de ${rule.payment.basis[0]}, je vous demande de me rembourser cette opération au plus tard à la fin du premier jour ouvrable suivant ce signalement, et de bloquer tout nouveau débit de ce créancier.`,
+              `Under ${rule.payment.basis[1]}, please refund this transaction at the latest by the end of the next business day, and block any further debit by this creditor.`,
+            )
+          : t(
+              "Je vous demande de me rembourser cette opération selon les règles applicables à mon compte et de bloquer tout nouveau débit de ce créancier.",
+              "Please refund this transaction under the rules that apply to my account and block any further debit by this creditor.",
+            ),
+        known(situation) &&
+          t(
+            "Mes coordonnées ont été concernées par une violation de données annoncée le [DATE] par [ORGANISME]. Je joins une copie de cet avis.",
+            "My details were involved in a data breach announced on [DATE] by [ORGANIZATION]. A copy of the notice is enclosed.",
+          ),
+        t(
+          "Merci de me confirmer par écrit la prise en compte de cette contestation.",
+          "Please confirm in writing that this dispute has been registered.",
+        ),
+        close,
+      ),
     },
-  },
-  cnil: {
-    source: "https://www.cnil.fr/fr/plaintes",
-    fr: {
-      title: "Préparer une plainte à la CNIL",
-      when: "L’organisme n’a pas répondu à votre demande après un mois, ou il protège mal vos données. Dans ce second cas, inutile d’attendre.",
-      subject: "Éléments pour une plainte en ligne auprès de la CNIL",
-      body: `Organisme concerné : [ORGANISME]
-Date à laquelle j’ai appris la violation : [DATE]
-Catégories de données concernées : [CATÉGORIES]
-
-Ma demande : le [DATE], j’ai demandé [ACCÈS / EFFACEMENT / PRÉCISIONS] par [E-MAIL / COURRIER].
-Réponse reçue : [AUCUNE APRÈS UN MOIS / RÉPONSE INCOMPLÈTE : PRÉCISER]
-
-Conséquences constatées : [EXEMPLE : appels frauduleux depuis le …]
-
-Pièces à joindre : avis de violation, copie de ma demande, preuve d’envoi, réponse éventuelle.
-
-La plainte se dépose sur le site cnil.fr. Une plainte pénale (police, gendarmerie) est une démarche distincte.`,
+    {
+      id: "cnil",
+      title: t(
+        "Préparer une plainte à l’autorité",
+        "Prepare a complaint to the regulator",
+      ),
+      when: authority
+        ? authority.before[L]
+        : t(
+            "Cherchez l’autorité de protection des données du pays de l’organisme. Beaucoup demandent que vous lui ayez d’abord écrit.",
+            "Look for the data protection authority of the organization’s country. Many expect you to have written to it first.",
+          ),
+      subject: t(
+        "Éléments pour une plainte sur la protection des données",
+        "Notes for a data protection complaint",
+      ),
+      body: join(
+        t(
+          `Organisme concerné : [ORGANISME]
+Ce que je sais de l’incident : [${known(situation) ? "DATE ET SOURCE DE L’INFORMATION" : "SOUPÇON, MESSAGE REÇU, RÉPONSE DE L’ORGANISME"}]
+Catégories de données concernées ou supposées : [CATÉGORIES]`,
+          `Organization: [ORGANIZATION]
+What I know about the incident: [${known(situation) ? "DATE AND SOURCE OF THE INFORMATION" : "SUSPICION, MESSAGE RECEIVED, REPLY FROM THE ORGANIZATION"}]
+Affected or suspected data categories: [CATEGORIES]`,
+        ),
+        t(
+          `Ma demande : le [DATE], j’ai demandé [ACCÈS / EFFACEMENT / PRÉCISIONS] par [E-MAIL / COURRIER].
+Réponse reçue : [AUCUNE / RÉPONSE INCOMPLÈTE : PRÉCISER]`,
+          `My request: on [DATE] I requested [ACCESS / ERASURE / DETAILS] by [EMAIL / LETTER].
+Reply received: [NONE / INCOMPLETE: EXPLAIN]`,
+        ),
+        t(
+          "Conséquences constatées : [EXEMPLE : appels frauduleux depuis le …, ou AUCUNE]",
+          "Consequences observed: [EXAMPLE: fraudulent calls since …, or NONE]",
+        ),
+        t(
+          "Pièces à joindre : avis reçu, copie de ma demande, preuve d’envoi, réponse éventuelle.",
+          "Attachments: notice received, copy of my request, proof of sending, any reply.",
+        ),
+        authority
+          ? t(
+              `À adresser à ${authority.name[0]} : ${authority.url}`,
+              `File it with ${authority.name[1]}: ${authority.url}`,
+            )
+          : t(
+              "À adresser à l’autorité de protection des données compétente : [NOM ET SITE DE L’AUTORITÉ]",
+              "File it with the competent data protection authority: [NAME AND WEBSITE OF THE AUTHORITY]",
+            ),
+        t(
+          "Une plainte pénale (police) est une démarche distincte.",
+          "A police report is a separate step.",
+        ),
+      ),
     },
-    en: {
-      title: "Prepare a complaint to the regulator",
-      when: "The organization has not replied to your request after one month, or it protects data poorly. In the second case, there is no need to wait.",
-      subject: "Notes for a data protection complaint",
-      body: `Organization: [ORGANIZATION]
-Date I learned of the breach: [DATE]
-Affected data categories: [CATEGORIES]
-
-My request: on [DATE] I requested [ACCESS / ERASURE / DETAILS] by [EMAIL / LETTER].
-Reply received: [NONE AFTER ONE MONTH / INCOMPLETE: EXPLAIN]
-
-Consequences observed: [EXAMPLE: fraudulent calls since …]
-
-Attachments: breach notice, copy of my request, proof of sending, any reply.
-
-File it with your data protection authority (in France, cnil.fr). A police report is a separate step.`,
-    },
-  },
-};
-export function allLetters(en: boolean): Letter[] {
-  return (Object.keys(letters) as LetterId[]).map((id) => ({
-    id,
-    source: letters[id].source,
-    ...letters[id][en ? "en" : "fr"],
-  }));
+  ];
 }
