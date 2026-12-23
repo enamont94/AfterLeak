@@ -8,7 +8,7 @@ Evidence decides, not dates. Current state: [road to 1.0](docs/V1_READINESS.md),
 | **0.8.3-beta.1** | Trusted remediation. Current | Independent AI audit, every cited page read, actions shown first. No new feature                                          |
 | 0.8.2-beta.1     | Product value fixes          | Password advice always complete, missed data easy to add. New features are now frozen until ten people have been observed |
 | **0.8.1-beta.1** | Evidence and trust           | Causes of every error, sources compared with their pages, a fairer test on real letters                                   |
-| 0.9.0            | Public beta with people      | 20 to 50 testers, real phones, screen reader, one [professional review](docs/PROFESSIONAL_REVIEW.md), real French notices |
+| 0.9.0            | Public beta with people      | 20 to 50 testers, real phones, screen reader, one [professional review](docs/HUMAN_VALIDATION.md), real French notices |
 | 1.0.0            | Stable                       | The 14 conditions of the [road to 1.0](docs/V1_READINESS.md)                                                              |
 | 1.1.0            | Reuse                        | The remediation framework below, once reviewed                                                                            |
 

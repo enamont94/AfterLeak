@@ -62,7 +62,7 @@ Une tentative par page, deux pour celle qui était en panne, sans contourner les
 
 ## 3. Le protocole de test
 
-Vérification de `USER_VALIDATION.md`, prévu pour 20 personnes.
+Vérification de `HUMAN_VALIDATION.md`, prévu pour 20 personnes.
 
 | Question                                    | Constat                                                                                                   | Correction pour les dix premières séances                                                                                            |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |

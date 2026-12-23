@@ -76,7 +76,11 @@ const signalText: Record<Signal["id"], [string, string]> = {
     "The message has an attachment. AfterLeak did not open it.",
   ],
 };
-const problems: Record<ImportError, [string, string]> = {
+const problems: Record<ImportError | "nothing", [string, string]> = {
+  nothing: [
+    "Collez d’abord le message reçu, ou importez-le.",
+    "First paste the message you received, or import it.",
+  ],
   "too-large": [
     "Le fichier dépasse 5 Mo. Copiez plutôt le passage utile.",
     "The file exceeds 5 MB. Copy the relevant passage instead.",
@@ -134,7 +138,7 @@ export function Intake({
   const t = translate(en);
   const file = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<
-    "" | "loading" | "done" | "cut" | ImportError
+    "" | "loading" | "done" | "cut" | "nothing" | ImportError
   >("");
   // The automatic check misses most scams: the person’s own reading counts.
   const [asks, setAsks] = useState(false);
@@ -205,7 +209,10 @@ export function Intake({
     }
   }
   async function proceed() {
-    if (!input.trim()) return document.getElementById("notice")?.focus();
+    if (!input.trim()) {
+      setState("nothing");
+      return document.getElementById("notice")?.focus();
+    }
     let readings;
     // Someone quick may get here before the reader was found on the device.
     if (reader === "present" || (reader === "absent" && (await installed()))) {

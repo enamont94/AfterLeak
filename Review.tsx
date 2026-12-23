@@ -1,3 +1,4 @@
+import { languageOf } from "./lib/language";
 import { useRef } from "react";
 import { definitions } from "./definitions";
 import type { Status } from "./engine";
@@ -180,7 +181,9 @@ export function Review({
                   <div key={f.id} className="mention" data-check="true">
                     <h3>{category(f.id, en)}</h3>
                     <small>{definitions[f.id][en ? 1 : 0]}</small>
-                    <blockquote>{f.evidence}</blockquote>
+                    <blockquote lang={languageOf(f.evidence)}>
+                      {f.evidence}
+                    </blockquote>
                     <div
                       className="answers"
                       role="group"
@@ -252,7 +255,9 @@ export function Review({
                     {f.date &&
                       t(" Date citée : ", " Date mentioned: ") + f.date}
                   </p>
-                  <blockquote>{f.evidence}</blockquote>
+                  <blockquote lang={languageOf(f.evidence)}>
+                    {f.evidence}
+                  </blockquote>
                 </details>
               </div>
             ))}
@@ -289,7 +294,7 @@ export function Review({
             <ul>
               {unread.map((words) => (
                 <li key={words}>
-                  <q>{words}</q>
+                  <q lang={languageOf(words)}>{words}</q>
                 </li>
               ))}
             </ul>
@@ -341,7 +346,9 @@ export function Review({
             {cited.map((f) => (
               <div key={f.id} className="mention">
                 <h3>{category(f.id, en)}</h3>
-                <blockquote>{f.evidence}</blockquote>
+                <blockquote lang={languageOf(f.evidence)}>
+                  {f.evidence}
+                </blockquote>
               </div>
             ))}
           </details>

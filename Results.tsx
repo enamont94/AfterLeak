@@ -1,3 +1,4 @@
+import { languageOf } from "./lib/language";
 import { assess, type Context, type Country } from "./risk";
 import { Delivery } from "./Delivery";
 import { CaseFile } from "./CaseFile";
@@ -383,7 +384,11 @@ export function Results({
                           {names([id])} : {labels[file.choices[id]][en ? 1 : 0]}
                           , {settledBy[file.settled[id] ?? "analysis"]}
                           {f && " (" + provenance(f, en) + ")"}.
-                          {quotes && f && <blockquote>{f.evidence}</blockquote>}
+                          {quotes && f && (
+                            <blockquote lang={languageOf(f.evidence)}>
+                              {f.evidence}
+                            </blockquote>
+                          )}
                         </li>
                       );
                     })}

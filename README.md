@@ -99,7 +99,7 @@ Check with `npm test`, then `npm run build && npm run e2e`. Serve `dist/` over H
 
 - **State of the project:** [road to 1.0](docs/V1_READINESS.md), [decision](docs/FINAL_GO_NO_GO.md), [score](docs/QUALITY_SCORE.md), [browsers](docs/BROWSER_COMPATIBILITY.md), [roadmap](ROADMAP.md)
 - **Why it exists:** [comparison](docs/COMPETITIVE_ANALYSIS.md), [product audit](docs/history/PRODUCT_AUDIT.md)
-- **Take part:** [contribute](CONTRIBUTING.md), [test it with people](docs/USER_VALIDATION.md), [review it as a professional](docs/PROFESSIONAL_REVIEW.md)
+- **Take part:** [contribute](CONTRIBUTING.md), [test it with people](docs/HUMAN_VALIDATION.md), [review it as a professional](docs/HUMAN_VALIDATION.md)
 
 The code is under MIT. The reader is derived from a [published MIT model](docs/ENGINE_V4_ARCHITECTURE.md#licence-caution); read the caution before commercial reuse.
 

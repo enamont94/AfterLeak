@@ -12,9 +12,9 @@
 |   6 | No transfer without consent                                       | **Yes**, every request is tested                            | —                                                                                                                                                            |
 |   7 | Main paths work without the AI model                              | **Yes**                                                     | —                                                                                                                                                            |
 |   8 | Regression tests pass                                             | **Yes**: 139 unit tests, 49 browser checks on three engines | —                                                                                                                                                            |
-|   9 | Tests with people, done and analyzed                              | **No**                                                      | At least ten people ([protocol](USER_VALIDATION.md))                                                                                                         |
+|   9 | Tests with people, done and analyzed                              | **No**                                                      | At least ten people ([protocol](HUMAN_VALIDATION.md))                                                                                                         |
 |  10 | Real iPhone and Android                                           | **No**                                                      | Two phones ([steps](OPERATIONS.md#after-deployment))                                                                                                         |
-|  11 | Professional review of the sensitive advice                       | **No**                                                      | One security or privacy professional, one lawyer ([pack](PROFESSIONAL_REVIEW.md))                                                                            |
+|  11 | Professional review of the sensitive advice                       | **No**                                                      | One security or privacy professional, one lawyer ([pack](HUMAN_VALIDATION.md))                                                                            |
 |  12 | Vulnerability reporting works                                     | **No**                                                      | One click by the owner in the GitHub settings                                                                                                                |
 |  13 | Limits clearly shown                                              | **Partly**                                                  | Shown on every plan and export. Whether people understand them is unknown until condition 9                                                                  |
 |  14 | Screen, PDF, text and saved file agree                            | **Yes**, tested                                             | —                                                                                                                                                            |
@@ -26,7 +26,7 @@ Also wanted: real French notices from volunteers, labelled by two people; a chec
 1. Turn on private vulnerability reporting: one click.
 2. Check the site on one iPhone and one Android phone: 20 minutes each.
 3. Have a security professional read the ten scenarios and their expected answers ([scenarios](PRE_USER_TEST_REVIEW.md)), then the advice. Have a lawyer read the letters.
-4. Run the [test with ten people](USER_VALIDATION.md): AfterLeak against free web search.
+4. Run the [test with ten people](HUMAN_VALIDATION.md): AfterLeak against free web search.
 5. Collect real French notices from people who agree, anonymized and [labelled by two people](BENCHMARK_PROTOCOL.md#human-double-annotation-ready-not-done).
 6. Fix what these show, measure on unseen notices, decide.
 

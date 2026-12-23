@@ -99,7 +99,7 @@ Vérifiez avec `npm test`, puis `npm run build && npm run e2e`. Servez `dist/` e
 
 - **État du projet :** [vers la 1.0](docs/V1_READINESS.md), [décision](docs/FINAL_GO_NO_GO.md), [note](docs/QUALITY_SCORE.md), [navigateurs](docs/BROWSER_COMPATIBILITY.md), [feuille de route](ROADMAP.md)
 - **Raison d’être :** [comparaison](docs/COMPETITIVE_ANALYSIS.md), [audit produit](docs/history/PRODUCT_AUDIT.md)
-- **Participer :** [contribuer](CONTRIBUTING.md), [tester avec des personnes](docs/USER_VALIDATION.md), [relire en tant que professionnel](docs/PROFESSIONAL_REVIEW.md)
+- **Participer :** [contribuer](CONTRIBUTING.md), [tester avec des personnes](docs/HUMAN_VALIDATION.md), [relire en tant que professionnel](docs/HUMAN_VALIDATION.md)
 
 Le code est sous licence MIT. Le lecteur dérive d’un [modèle publié sous MIT](docs/ENGINE_V4_ARCHITECTURE.md#licence-caution) ; lisez l’avertissement avant tout usage commercial.
 

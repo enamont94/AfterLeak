@@ -1019,6 +1019,61 @@ checks.vitals = () =>
       )
     : undefined;
 
+// From typing to the plan, on a phone slowed four times: every tap answers.
+checks.responsive = () =>
+  engine === "chromium"
+    ? visit(
+        async ({ page, context }) => {
+          const cdp = await context.newCDPSession(page);
+          await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+          await page.evaluate(() => {
+            window.slowest = [0, ""];
+            new PerformanceObserver((l) => {
+              for (const e of l.getEntries())
+                if (e.interactionId && e.duration > window.slowest[0])
+                  window.slowest = [
+                    e.duration,
+                    e.name + " " + (e.target?.className ?? ""),
+                  ];
+            }).observe({ type: "event", durationThreshold: 16 });
+          });
+          await page
+            .locator("#notice")
+            .fill(
+              "Votre nom, votre IBAN et votre mot de passe ont été volés. Votre carte bancaire n’est pas concernée. Votre numéro de sécurité sociale a pu être consulté. " +
+                "Restez vigilant face aux messages inattendus. ".repeat(60),
+            );
+          await page.locator("#notice").press("End");
+          await page.locator("#notice").pressSequentially(" Merci.");
+          await next(page);
+          await page.locator(".waiting [data-leaning]").first().click();
+          await page.locator(".mention summary").first().click();
+          await page.locator(".review .primary").click();
+          const tick = page.locator(".task input").first();
+          await tick.waitFor();
+          await tick.click();
+          await page.waitForTimeout(400);
+          const [ms, what] = await page.evaluate(() => window.slowest);
+          console.log(`     slowest interaction ${ms} ms (${what})`);
+          assert.ok(ms > 0 && ms <= 200, `${ms} ms, ${what}`);
+        },
+        { viewport: { width: 390, height: 800 } },
+      )
+    : undefined;
+
+// Asking for a result without any text says what is missing.
+checks.nothing = () =>
+  visit(async ({ page }) => {
+    await page.locator("#notice-panel .primary").click();
+    await page.getByText("Collez d’abord le message").waitFor();
+    assert.equal(
+      await page.evaluate(() => document.activeElement.id),
+      "notice",
+    );
+    await page.locator("#notice").fill("Votre IBAN a été volé.");
+    assert.equal(await page.getByText("Collez d’abord le message").count(), 0);
+  });
+
 // A clean-looking scam: the person's own answer triggers the safe path.
 checks.asked = () =>
   visit(async ({ page }) => {
@@ -1537,7 +1592,7 @@ const names = Object.keys(checks).filter(
 );
 let failed = 0;
 // Checks that measure time run alone: other pages would slow them down.
-const timed = ["speed", "analysis-away", "vitals"];
+const timed = ["speed", "analysis-away", "vitals", "responsive"];
 const run = async (queue) => {
   for (let name; (name = queue.shift());) {
     const start = Date.now();

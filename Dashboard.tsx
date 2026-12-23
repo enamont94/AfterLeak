@@ -1,3 +1,4 @@
+import { languageOf } from "./lib/language";
 import {
   useLayoutEffect,
   useMemo,
@@ -610,7 +611,9 @@ export function Matrix({
                   {f ? (
                     <>
                       <h4>{t("Passage du texte", "Passage in the text")}</h4>
-                      <blockquote>{f.evidence}</blockquote>
+                      <blockquote lang={languageOf(f.evidence)}>
+                        {f.evidence}
+                      </blockquote>
                       <p>
                         {en ? f.reasonEn : f.reason}
                         {f.date &&

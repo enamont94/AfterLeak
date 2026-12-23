@@ -35,3 +35,10 @@ f6392aaa3bc862bdefce15870fdc05aa73011d3605b5e5a4b52338ddeecf1664  real-7, labels
 938c9b8e1473bc670a1f78cc1e5285f30df3e7f6f69904701f63620b57f588fd  real-fr-3 notices (21 French-language public texts, about 11 incidents, text not redistributed)
 87654d0a43d1f111bc89745147a24aec3071747620eed1c937478d4b9fbc5c0e  real-fr-3, labels of the first annotator
 6f61345d9eacdffa09b6cb421f0ddcd36f458e1579b84d250f18252c9518c9b7  real-fr-3, labels of the second annotator
+6bb8fe1dc55d4b725e77b420679dc409b3670ae72c8de2571553e4a160b047e6  evaluation/final-13fr.psv (80 fictional French notices)
+41f2d5848675dfa0c1bc5c0aafcde8cdb7513f107c9e5e4cb00fd264277be204  final-13fr, kinds
+6031a6a1ce9d2057b5e0f124b9f04317784cea2c2614f255a44becafdab8cd57  evaluation/final-13en.psv (80 fictional notices, 76 English, 4 mixed)
+c91d3dfdd6dd87b895dfcfbe9938dc42b2103b01828a3cf2d9e31bbf40376d3c  final-13en, kinds
+82ad54164a52d99b9ee24f02cd661a20423bf89a1c701e28f4f6f12f0eb45c10  real-8 notices with settled labels (18 real letters to individuals, California, text not redistributed)
+705a6f8bec3d4cae51b9a2b9a6f8c74857107aa4fc78ca6c48b81abafee59adb  real-8, first annotator
+20a51071276775ba443eb9f66e6532c60c0b10433662acd1db13ce7ef22efd1d  real-8, labels of the second annotator

@@ -172,6 +172,14 @@ body:has(.results) main {
 .gauge .steps li {
   overflow-wrap: normal;
 }
+/* Five words do not fit side by side: a line that wraps instead. */
+@media (max-width: 379px) {
+  .results .gauge .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+}
 .gauge .steps [data-on] {
   color: #fff;
   font-weight: 700;

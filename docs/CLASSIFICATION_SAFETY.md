@@ -34,7 +34,7 @@ The scores of the model are not probabilities that a claim is true. They only de
 ## What this does not solve
 
 - "No automatic false exclusion" holds **by construction**, because no exclusion is automatic. A person can still confirm a wrong proposal. The benchmark therefore also counts wrong exclusions _proposed_.
-- People may click "Yes" without reading. Only a [test with people](USER_VALIDATION.md) can tell how often.
+- People may click "Yes" without reading. Only a [test with people](HUMAN_VALIDATION.md) can tell how often.
 - A mistaken "reported" or "possible" is accepted without a question when the engine is confident.
 
 Measured rates: [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md).

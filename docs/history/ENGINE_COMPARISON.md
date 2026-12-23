@@ -45,4 +45,4 @@ Micro-F1 of category and status. Columns are different corpora: compare down, ne
 
 ## Decision
 
-C + B + E ships as an optional download; B + E runs without it. Automatic reading stays a proposal, never a verdict. If a [test with people](../USER_VALIDATION.md) shows that they confirm without reading, or that a checklist does as well, automatic reading should be removed.
+C + B + E ships as an optional download; B + E runs without it. Automatic reading stays a proposal, never a verdict. If a [test with people](../HUMAN_VALIDATION.md) shows that they confirm without reading, or that a checklist does as well, automatic reading should be removed.

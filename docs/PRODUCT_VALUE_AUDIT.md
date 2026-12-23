@@ -164,7 +164,7 @@ Le résultat de la ligne 2 est optimiste : la liste a été choisie en partie su
 
 ## 9. Ce qui demande une personne
 
-- **Dix observations.** Le [protocole](USER_VALIDATION.md) est prêt ; commencer par dix personnes au lieu de vingt suffit pour voir les gros problèmes. Chacune traite un cas avec AfterLeak et un autre avec une recherche web, une page officielle ou un assistant IA.
+- **Dix observations.** Le [protocole](HUMAN_VALIDATION.md) est prêt ; commencer par dix personnes au lieu de vingt suffit pour voir les gros problèmes. Chacune traite un cas avec AfterLeak et un autre avec une recherche web, une page officielle ou un assistant IA.
 - **Quatre questions à trancher :** quelle action font-elles en premier ? En combien de temps ? Où s'arrêtent-elles ? Ont-elles lu la phrase avant de confirmer ?
 - La relecture des conseils par un professionnel de la sécurité, et des courriers par un juriste.
 - De vraies lettres françaises, avec l'accord des personnes, annotées par des humains.

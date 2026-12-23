@@ -117,13 +117,19 @@ function App() {
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
+  const target = React.useRef(0);
   function move(n: number) {
-    if (n !== step) history.pushState({ step: n }, "");
+    if (n !== target.current) history.pushState({ step: n }, "");
     show(n);
   }
   function show(n: number) {
-    go(n);
-    turn((x) => x + 1);
+    target.current = n;
+    // The plan is long: drawn in slices, so that the button answers at once
+    // on a slow phone.
+    React.startTransition(() => {
+      go(n);
+      turn((x) => x + 1);
+    });
   }
   // With the new screen, never a frame later: a late focus would take the
   // keyboard from someone already typing, and cut their passphrase short.
