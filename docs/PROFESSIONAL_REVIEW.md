@@ -33,7 +33,7 @@ Use five fictional notices of your own.
 
 ## Lawyer (privacy or consumer law)
 
-1. The four [letter templates](../lib/letters.ts) state rights correctly, in French and English, and ask for nothing excessive.
+1. The [letter templates](../lib/letters.ts) and [legal facts](../lib/law.ts) are correct for France, the European Union, the United Kingdom, the United States, Canada and Switzerland. One lawyer per country is needed.
 2. The wording on compensation, complaints and deadlines is accurate and does not amount to individual legal advice.
 3. The site's limits of liability and privacy notice are sufficient for a free tool published by an individual.
 4. Reusing the Have I Been Pwned catalogue (CC BY 4.0) with the credit shown is compliant.

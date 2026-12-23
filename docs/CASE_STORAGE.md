@@ -12,7 +12,7 @@ A person can choose to keep an **encrypted** copy, either in this browser or as 
 | Passphrase     | 12 characters minimum. Never stored, logged or sent.                  |
 | Key            | Derived when needed, not extractable, discarded afterwards            |
 
-**Saved:** statuses chosen, context answers, completed actions, notes, history, and the public breach title when one was used. **Never saved:** the notice, its excerpts, the imported file, the first name and the passphrase.
+**Saved:** statuses chosen, context answers, completed actions, notes, letters you edited, history, and the public breach title when one was used. **Never saved:** the notice, its excerpts, the imported file, the first name and the passphrase.
 
 ## Limits
 
