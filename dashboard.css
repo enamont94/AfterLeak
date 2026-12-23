@@ -687,3 +687,11 @@ body:has(.results) main {
     display: none !important;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .results *,
+  .results *::before,
+  .results *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

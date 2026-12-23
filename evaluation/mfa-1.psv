@@ -1,0 +1,120 @@
+en|totp:C recovery:C email:C|Dear customer, on 4 March an intruder copied part of our login database. The copy contained your email address, the secret key behind your authenticator app and your unused backup codes.
+en|session:C ip:C password:X|Between 2 and 5 May, a malicious browser extension published under our name stole session cookies and IP addresses from people who had installed it. Passwords were not captured.
+en|apikey:C token:C username:C|Heads up from Larkspine Hosting: a misconfigured log server exposed account usernames, API keys and personal access tokens for six days.\nRevoke them from your dashboard today.
+en|privatekey:C apikey:C|We are writing because the SSH private keys and API keys you stored in our build service were downloaded by an unauthorised person on 11 January.
+en|passkey:X hash:C email:C|The stolen file holds your email address and a bcrypt hash of your password. If you sign in with a passkey, that passkey is not affected: it never leaves your own hardware.
+en|refresh:C token:C|During the intrusion, the attacker took OAuth access tokens and the matching refresh tokens for every app connected to your Pellmoor account.
+en|otp:C phone:C|A supplier that sends text messages for Hartwell Mutual Bank was breached. The attacker could read, and did read, the one-time codes we texted you between 8 and 10 June, along with your mobile number.
+en|otp:U password:P username:P|Someone may have obtained your login ID and password through a fake version of our site. We will never ring you to ask for the six-digit code we text you. If anybody asks for it, hang up.
+en|recovery:P totp:P name:C|Your full name was in the leaked export. We cannot rule out that your two-factor seed and your recovery codes were also viewed, because our monitoring was down that day.
+en|passkey:C email:C|The registration table for security keys was exfiltrated. It lists, for you, the email on file and the public identifier and nickname of each hardware security key you enrolled.
+en|session:C|We signed you out this morning because your active login session was hijacked by a third party.
+en|token:X refresh:X email:C name:C|An employee mailbox was compromised and the attacker downloaded a list of customers with full names and email addresses. Access tokens and refresh tokens are stored in a separate vault, which was not reached.
+en|apikey:C email:C invoice:C|Brindlecast developer platform: secret API keys, billing emails and past invoices belonging to your workspace were published on a forum last night.
+en|privatekey:X apikey:P|Our investigation into the CI outage continues. Your API keys may have been visible to other tenants for about forty minutes. Signing keys (private) sit in a hardware module and were not exposed.
+en|totp:X recovery:X password:C username:C|What was taken: usernames and passwords.\nWhat was not taken: the shared secrets used by authenticator apps, and backup codes.
+en|wallet:C privatekey:C email:C|Notice to Quillcoin users. The criminal gained access to encrypted backups that turned out to be readable. They contained your wallet recovery phrase, the private keys derived from it and your contact email.
+en|pin:C cardpartial:C otp:X|A skimming tool recorded the PIN you typed and the last four digits of your card. The one-off passcodes we send you by text were not intercepted.
+en|question:C hash:C birthdate:C|The database dump includes your date of birth, your salted password hash and the answers you gave to your security questions, such as your first pet's name.
+en|session:P token:P|Update for Tarnfield Cloud customers: a flaw in our caching layer may have served your session identifier or bearer token to another visitor on 19 August. The flaw is fixed.
+en|refresh:C token:X email:C|The attacker's haul included refresh tokens and account emails. Short-lived access tokens were not in the affected table, as we never write them to disk.
+en|passkey:U password:C|Your password was stolen in plain text from an old test server. Please change it, and consider adding a passkey, which is much harder to phish.
+en|recovery:C|We regret to inform you that a support agent's laptop was stolen, unlocked. A spreadsheet on it listed the ten emergency backup codes we generated for your account.
+en|totp:C apikey:C hash:C|Security bulletin: an SQL injection let an outsider extract hashed passwords, TOTP seeds and API credentials (key and secret) from our customer table. Your account is among those extracted.
+en|token:U email:C|Your email address was exposed by our newsletter provider. We are still checking whether the access token linking your account to that provider was copied as well.
+en|privatekey:C ip:C|A backup of your virtual server was downloaded by a stranger. In it were the TLS private key for your site and the server's IP addresses.
+en|otp:U recovery:U name:C phone:C|Your name and phone number were leaked by a former contractor. Expect scam calls! Never read out a texted verification code, and keep your backup codes offline.
+en|session:X password:X name:C address:C|An envelope-printing partner lost a file with your name and home address. No passwords were in it, and your login sessions were not compromised.
+en|apikey:D email:C|Your email address was copied. According to the summary at the top of this page, API keys were stolen in the attack.\nAccording to the table below, API keys were not touched in the attack.
+en|totp:D username:C|Affected data: usernames, authenticator app secrets.\nUnaffected data: authenticator app secrets, our public website.
+en|passkey:X session:X otp:X email:P|Some email addresses may have been scraped through our account search form. Nothing else is involved: passkeys, open sessions and texted login codes all stayed safe.
+en|refresh:P apikey:X|We suspect that long-lived refresh tokens for our mobile app were read by a rogue plugin. API keys issued through the developer console were not accessible to that plugin.
+en|token:C privatekey:C jobtitle:C name:C|To all Ostrel Engineering staff: the intruder who entered the source code server obtained your full name, job title, personal access tokens and any SSH private keys you had committed.
+en|privatekey:X password:X email:C name:C|From your password manager, Vaultmere: a marketing list with your name and email address was accessed. Your vault passwords and the private key protecting your shared folders were not, since that list lives on a different network.
+en|recovery:X totp:C|On Monday we said backup codes had been exposed. That was a mistake, and we correct it here: the backup codes were not in the stolen archive. The stolen archive did contain your authenticator setup keys.
+en|session:C device:C location:C|A spyware kit embedded in a partner's app harvested your session cookies, your device ID and your approximate location.
+en|otp:P phone:P|Marlow Telecom suspects a dishonest employee looked up subscribers' phone numbers and incoming SMS passcodes. Your line might be one of those consulted.
+en|passkey:C username:C logs:C|Leaked from our identity service: your username, your sign-in history and the credential IDs of your registered passkeys.
+en|refresh:C session:C password:X|An attacker extracted refresh tokens and live session records from our cache. Your password is not stored in that cache and was not exposed.
+en|apikey:U name:C employer:C|The exposed attendee list shows your name and the company you work for. As a precaution, developers may wish to rotate their API keys, although this is general good practice.
+en|token:C messages:C|A bug let a third-party bot pull the access token of your chat account and use it to read your private messages.
+en|privatekey:P password:P|If you ran version 4.2 of our installer between 1 and 3 October, assume that private keys and saved passwords on your computer may have been sent to a criminal's server.
+en|hash:C password:X email:C|Your email and an Argon2 hash of your password were in the stolen backup. The password itself was never stored and therefore was not stolen.
+en|totp:P email:C|The email address you use to log in was taken. It is possible that the QR code seed for your 2FA app was taken too. We will write again when we know more.
+en|recovery:C passkey:X email:C|Taken: your email address and your printable recovery codes. Not taken: the passkeys saved on your laptop.
+en|otp:C bank:C name:C|A fraudster set up a mirror of our online banking page. You entered your name, bank account number and the one-time password we texted you; all three were recorded by the fraudster.
+en|session:U hash:C|The password hashes of all members, yours included, were stolen. We recommend closing all open sessions from the settings page.
+en|refresh:X token:P|Access tokens valid for one hour may have appeared in an error report shared outside the company. Refresh tokens never appear in such reports and are not affected.
+en|apikey:C customerid:C|Your customer number and the secret key you use to call our payments API were found in a public repository.
+en|privatekey:U wallet:X email:C|Only the emails of our newsletter readers leaked. Your seed phrase was not involved. Reminder: nobody from Fennock Exchange will ever ask for your private key.
+en|passkey:P totp:P username:C|Usernames were definitely exposed. Enrolment data for security keys and the secrets for authenticator apps might have been exposed; the forensic team has not excluded it.
+en|recovery:U totp:U hash:C|The incident revealed your password hash. We store two-factor secrets and recovery codes on another cluster, and we cannot yet confirm whether that cluster was reached.
+en|token:C email:C calls:C|A criminal used a hacked supplier account to copy your call history, your email address and the authorisation token tied to your voice app.
+en|pin:X question:C phone:C|Your telephone number and the memorable answer you chose for account recovery were disclosed to a caller posing as you. Your PIN was not disclosed.
+en|refresh:U token:C apikey:C|An archive holding access tokens and API keys was stolen from our integration partner. We have no evidence that refresh tokens were in the archive. All credentials will be reissued by Friday.
+en|session:D ip:C|IP addresses were stolen. Session cookies were stolen. Please note that session cookies were not stolen.
+en|otp:X totp:C recovery:C|What the thief copied from our authentication server: the seeds that generate the codes in your authenticator app and your list of single-use rescue codes. Codes sent by text message were not copied.
+en|passkey:U recovery:U name:U email:U|To restore your account after last week's outage, please reply with your full name and email. You will then be able to register a new security key and print fresh recovery codes.
+en|privatekey:C refresh:C username:C|Tell your administrators: the attacker holds the private signing key of your single sign-on connector, the user IDs of your staff including your own, and refresh tokens issued since April.
+fr|totp:C recovery:C email:C|Bonjour, un pirate a copié notre base d’authentification le 12 février. Il détient votre adresse e-mail, la clé secrète de votre application d’authentification et vos codes de secours.
+fr|session:C ip:C|Des cookies de session et des adresses IP d’abonnés, dont les vôtres, ont été volés par un script malveillant placé sur notre page d’accueil.
+fr|apikey:C token:C email:C|Hébergement Valdrome vous informe : votre adresse mail, vos clés API et vos jetons d’accès personnels figuraient dans un journal technique resté public pendant trois jours.
+fr|privatekey:C username:C|L’attaquant a téléchargé les clés privées SSH déposées sur votre espace de déploiement ainsi que votre identifiant de connexion.
+fr|passkey:X hash:C|L’empreinte de votre mot de passe a été dérobée. Vos passkeys, elles, ne sont pas concernées par l’incident.
+fr|refresh:C token:C|Lors de l’intrusion du 7 juillet, les jetons d’accès et les jetons de rafraîchissement de votre compte ont été extraits de nos serveurs.
+fr|otp:C phone:C|Notre prestataire d’envoi de SMS a été piraté. Les codes à usage unique que vous avez reçus entre le 3 et le 6 avril, et votre numéro de portable, ont été consultés par un tiers.
+fr|otp:U name:C phone:C|Votre nom et votre numéro de téléphone ont été divulgués. Un faux conseiller pourrait vous appeler : ne lui communiquez jamais le code de validation reçu par SMS.
+fr|recovery:P totp:P email:C|Votre courriel a fuité. Nous n’excluons pas que vos codes de récupération et le secret de votre double authentification aient également été lus.
+fr|passkey:C username:C|La table des clés de sécurité enregistrées a été exfiltrée. Elle contient, pour votre compte, votre pseudo de connexion et les références de vos clés de sécurité physiques.
+fr|session:C messages:C|Quelqu’un a détourné votre session ouverte sur la messagerie Corvelle et a lu vos messages privés.
+fr|token:X refresh:X name:C firstname:C address:C|Un fichier de livraison contenant vos nom, prénom et adresse postale a été perdu par un sous-traitant. Les jetons d’accès et les jetons d’actualisation n’y figuraient pas.
+fr|apikey:C invoice:C|Un ancien salarié est parti avec une copie de vos factures et de la clé d’API de votre boutique en ligne.
+fr|privatekey:X apikey:P|Vos clés API ont pu être visibles par d’autres clients pendant une vingtaine de minutes. Vos clés privées de signature, conservées dans un coffre matériel, n’ont pas été exposées.
+fr|totp:X password:C username:C|Données volées : identifiants et mots de passe. Données non touchées : les graines des applications d’authentification.
+fr|wallet:C email:C|Chère cliente, cher client, la phrase secrète de votre portefeuille crypto et votre adresse électronique ont été récupérées par des malfaiteurs.
+fr|pin:C card:C otp:X|Le terminal piégé a enregistré votre numéro de carte et votre code confidentiel. Les codes temporaires envoyés par texto n’ont pas été interceptés.
+fr|question:C birthdate:C hash:C|Ont été extraits de la base : votre date de naissance, votre mot de passe haché et la réponse à votre question secrète.
+fr|session:P token:P|Une erreur de cache a peut-être transmis votre identifiant de session ou votre jeton d’authentification à un autre internaute le 21 septembre.
+fr|refresh:C token:X email:C|Les refresh tokens et les adresses e-mail des comptes ont été dérobés. Les jetons d’accès, qui expirent au bout de dix minutes et ne sont pas enregistrés, n’ont pas été dérobés.
+fr|passkey:U password:C|Votre mot de passe a été publié sur un forum. Changez-le sans attendre et pensez à créer une clé d’accès (passkey), plus résistante à l’hameçonnage.
+fr|recovery:C name:C|Un dossier papier a été volé dans notre agence. Il comportait votre nom et la feuille imprimée de vos codes de secours.
+fr|totp:C apikey:C email:C|Une injection SQL a permis d’aspirer votre e-mail, le secret TOTP lié à votre compte et vos clés d’API. Régénérez l’ensemble dès aujourd’hui.
+fr|token:U email:C|Votre adresse e-mail a été exposée par notre outil d’envoi. Nous vérifions encore si le jeton d’accès reliant votre compte à cet outil a été copié.
+fr|privatekey:C iban:C|Le voleur a emporté une sauvegarde renfermant la clé privée de votre certificat professionnel et l’IBAN de votre société individuelle.
+fr|recovery:U otp:U firstname:C email:C|Votre prénom et votre mail ont été rendus publics. Par prudence, activez la double authentification, rangez vos codes de secours en lieu sûr et ne donnez jamais un code reçu par SMS.
+fr|session:X password:X loyalty:C|Vos points de fidélité ont été consultés par une personne non autorisée. Vos mots de passe et vos sessions n’ont pas été compromis.
+fr|apikey:D email:C|Votre e-mail a été volé. Les clés API ont été volées également, indique notre équipe technique. Les clés API n’ont pas été volées, indique notre service juridique dans ce même courrier.
+fr|recovery:D username:C|Éléments compromis : identifiant de connexion, codes de récupération.\nÉléments restés protégés : codes de récupération, notre site vitrine.
+fr|passkey:X session:X email:P|Il est possible que votre adresse e-mail ait été aspirée via le formulaire de contact. Les sessions en cours et les clés de sécurité ne sont pas touchées.
+fr|refresh:P apikey:X|Nous soupçonnons un module tiers d’avoir lu les jetons de renouvellement de l’application mobile. Les clés API de l’espace développeur, inaccessibles à ce module, ne sont pas concernées.
+fr|token:C privatekey:C employeeid:C|À l’ensemble du personnel : le serveur de code source a été copié. Vos jetons d’accès personnels, vos clés SSH privées et votre matricule s’y trouvaient.
+fr|privatekey:X password:X email:C|Votre gestionnaire de mots de passe Coffrelune vous écrit : une liste de diffusion avec votre courriel a été consultée. Les mots de passe de votre coffre et votre clé privée de partage n’ont pas été exposés.
+fr|totp:X recovery:C|Correctif à notre message du 3 mars, qui annonçait à tort le vol des secrets de double authentification : l’enquête est close et ces secrets n’ont pas été volés. En revanche, vos codes de récupération l’ont bien été.
+fr|session:C device:C software:C|Un logiciel espion a relevé vos cookies de connexion, l’identifiant de votre appareil et la version de votre navigateur.
+fr|otp:P calls:P|Un agent de Télécom Brévanne est soupçonné d’avoir consulté des relevés d’appels et des codes de validation reçus par SMS. Votre ligne pourrait faire partie de celles visées.
+fr|passkey:C logs:C email:C|Ce qui a fuité depuis notre service d’identité : votre e-mail, votre historique de connexions et les identifiants techniques de vos passkeys.
+fr|refresh:C session:C|Le cache de notre serveur a été vidé par un intrus, qui a ainsi récupéré vos sessions actives et vos jetons de rafraîchissement.
+fr|apikey:U name:C jobtitle:C|La liste des participants au salon, avec votre nom et votre fonction, a été mise en ligne par erreur. Nous rappelons aux développeurs qu’il est sain de renouveler régulièrement ses clés API.
+fr|token:C photo:C|Une application partenaire a obtenu frauduleusement le jeton d’accès de votre compte et s’en est servie pour télécharger vos photos.
+fr|privatekey:P password:P wallet:P|Si vous avez installé la mise à jour du 14 novembre, vos mots de passe enregistrés, vos clés privées et votre portefeuille de cryptomonnaies ont pu être envoyés à un serveur pirate.
+fr|hash:C email:C|Votre e-mail et l’empreinte chiffrée de votre mot de passe étaient dans le fichier dérobé. Rien n’indique que ces données aient été utilisées à des fins frauduleuses.
+fr|totp:P username:C|Votre nom d’utilisateur a été récupéré par les attaquants. Le secret contenu dans le QR code de votre application d’authentification l’a peut-être été aussi.
+fr|passkey:P recovery:P email:C|Votre adresse mail est compromise, c’est certain. Pour les clés de sécurité enregistrées et les codes de secours, une consultation reste envisageable.
+fr|otp:C bank:C password:C|Sur le faux site de notre banque, vous avez saisi votre mot de passe, votre numéro de compte bancaire et le code à six chiffres reçu par SMS. Les escrocs ont tout enregistré.
+fr|session:U hash:C username:C|Les identifiants et les mots de passe hachés ont été volés. Nous vous conseillons de fermer toutes vos sessions ouvertes.
+fr|refresh:X token:P|Un rapport d’erreur transmis à l’extérieur contenait peut-être votre jeton d’accès temporaire. Votre jeton de rafraîchissement n’en faisait pas partie.
+fr|apikey:C customerid:C balance:C|Votre numéro client, le solde de votre compte marchand et votre clé d’API de paiement ont été retrouvés dans un dépôt de code public.
+fr|passkey:U totp:X email:C|Seule votre adresse e-mail a été exposée. Le secret de votre générateur de codes n’a pas été touché. Pour aller plus loin, vous pouvez acheter une clé de sécurité.
+fr|recovery:X otp:X name:C email:C|Le fichier volé mentionne votre nom et votre e-mail. Il ne contient ni vos codes de récupération ni les codes à usage unique que nous vous envoyons.
+fr|totp:U hash:C|Le hash de votre mot de passe a été dérobé. Nous conservons les secrets de double authentification sur un autre serveur ; nous ne pouvons pas confirmer, à ce stade, si celui-ci a été atteint.
+fr|token:C email:C appointments:C|Un compte prestataire piraté a servi à copier vos rendez-vous médicaux, votre e-mail et le jeton d’accès de votre application de téléconsultation.
+fr|pin:X question:C|La réponse à votre question de sécurité a été communiquée par erreur à un tiers. Votre code PIN n’a pas été communiqué.
+fr|refresh:U token:C|Des jetons d’accès, dont le vôtre, ont été dérobés chez notre partenaire. Nous n’avons aucune preuve que des jetons de rafraîchissement l’aient été.
+fr|session:D email:C|Les adresses e-mail ont été copiées. Les cookies de session ont été copiés. Aucun cookie de session n’a été copié.
+fr|otp:U username:U|Suite à l’incident de la semaine dernière, veuillez confirmer votre compte en nous renvoyant votre identifiant et le code provisoire que vous venez de recevoir.
+fr|privatekey:C refresh:C recovery:C|Administrateurs, attention : l’intrus possède la clé privée de votre connecteur d’authentification unique, vos jetons de rafraîchissement et vos codes de secours administrateur.
+fr|passkey:C refresh:X phone:C|Votre numéro de téléphone et les données d’enregistrement de vos clés d’accès (passkeys) ont été volés. Les jetons de rafraîchissement de nos applications n’ont pas été volés.
+mix|refresh:C passkey:X email:C|Security notice / Avis de sécurité\nYour email address and refresh tokens were stolen on 9 June.\nVos passkeys ne sont pas concernées par ce vol.
+mix|otp:C username:C session:X|Un pirate a intercepté votre identifiant et les codes à usage unique envoyés par SMS. Your open sessions were not compromised.
+mix|refresh:P totp:C|The setup secret of your authenticator app was copied by an intruder. Vos jetons de rafraîchissement ont peut-être été copiés eux aussi.
+mix|privatekey:U recovery:X apikey:C|Vos clés API ont été divulguées dans un dépôt public. Your backup codes were not disclosed. Conseil général : ne partagez jamais votre clé privée.

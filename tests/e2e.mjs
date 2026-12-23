@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGzip } from "node:zlib";
 import * as playwright from "playwright";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -38,7 +39,11 @@ const answer = (req, res) => {
   for (const { key, value } of vercel.headers[0].headers)
     res.setHeader(key, value);
   res.setHeader("Content-Type", types[extname(file)] ?? "text/plain");
-  createReadStream(file).pipe(res);
+  // Compressed like production, or loading times would mean nothing.
+  if (/\.(?:html|m?js|css|svg|json)$/.test(file)) {
+    res.setHeader("Content-Encoding", "gzip");
+    createReadStream(file).pipe(createGzip()).pipe(res);
+  } else createReadStream(file).pipe(res);
 };
 async function serve() {
   const server = createServer(answer).listen(0);
@@ -873,11 +878,13 @@ checks.vitals = () =>
           const { cls, lcp } = await page.evaluate(() => window.vitals);
           console.log(`     LCP ${Math.round(lcp)} ms, CLS ${cls.toFixed(3)}`);
           assert.ok(cls < 0.1, "CLS " + cls);
-          assert.ok(lcp > 0 && lcp < 4000, "LCP " + lcp);
+          assert.ok(lcp > 0 && lcp < 2500, "LCP " + lcp);
         },
         {
           viewport: { width: 390, height: 800 },
           reducedMotion: "no-preference",
+          // A first visit, with nothing kept from before.
+          serviceWorkers: "block",
         },
       )
     : undefined;
@@ -1040,7 +1047,7 @@ if (engine === "chromium")
         /Exposition déclarée/,
         /Données examinées/,
         /Sur quoi repose chaque ligne/,
-        /Méthode et limites/,
+        /méthode et limites/,
         /Chronologie/,
         /Sources/,
       ])
@@ -1059,6 +1066,224 @@ checks.speed = () =>
     await page.locator("#notice").fill(long);
     await page.locator(".insight li").first().waitFor();
     assert.ok(Date.now() - start < 1500, "typing " + (Date.now() - start));
+  });
+
+// The dashboard. Every figure is compared with the plan on the page.
+const story =
+  "Votre nom, votre adresse e-mail, votre numéro de téléphone et votre IBAN ont été volés. Votre mot de passe a pu être consulté. Votre carte bancaire n’est pas concernée.";
+async function toPlan(page, text = story) {
+  await page.locator("#notice").fill(text);
+  await page.locator("#notice-panel .primary").click();
+  // Answer every question with its first proposal.
+  for (const q = page.locator(".waiting button"); await q.count();)
+    await q.first().click();
+  await page.locator(".review .primary").click();
+  await page.locator("#timeline").waitFor();
+}
+const boxes = ".task-card input";
+for (const width of [320, 390, 768, 1024, 1440, 1920])
+  checks["board-" + width] = () =>
+    visit(
+      async ({ page }) => {
+        await toPlan(page);
+        // The figures come from the plan.
+        const tile = (i) =>
+          page
+            .locator(".tiles dd")
+            .nth(i)
+            .evaluate((n) => n.firstChild.textContent);
+        const total = await page.locator(boxes).count();
+        const matrix = (s) => page.locator(`#data [data-status=${s}]`).count();
+        assert.equal(+(await tile(1)), await matrix("CONFIRMED_EXPOSURE"));
+        assert.equal(+(await tile(2)), await matrix("POSSIBLE_EXPOSURE"));
+        assert.equal(await tile(5), "0/" + total);
+        assert.equal(await matrix("EXPLICITLY_EXCLUDED"), 1);
+        // The level shown is the highest level of the risk cards.
+        const levels = [
+          "Information",
+          "Vigilance",
+          "Modéré",
+          "Élevé",
+          "Prioritaire",
+        ];
+        const cards = await page.locator("#risks summary").allInnerTexts();
+        const top = Math.max(
+          ...cards.map((c) => levels.findIndex((l) => c.includes(l))),
+        );
+        assert.match(
+          await page.locator(".gauge").innerText(),
+          new RegExp(levels[top]),
+        );
+        // Checking an action moves the progress, not the level.
+        const before = await page.locator("#risks").innerText();
+        await page.locator(boxes).nth(1).check();
+        assert.equal(await tile(5), "1/" + total);
+        assert.equal(await page.locator(".blocks [data-on]").count(), 1);
+        assert.equal(await page.locator("#risks").innerText(), before);
+        await page.locator(boxes).nth(1).uncheck();
+        assert.equal(await tile(5), "0/" + total);
+        // The map follows the category chosen, down to its actions.
+        const wires = () => page.locator("#map svg path").count();
+        await page.locator('#map [data-node="data:iban"]').click();
+        assert.equal(
+          await page
+            .locator('#map [data-node="data:iban"]')
+            .getAttribute("aria-pressed"),
+          "true",
+        );
+        const harms = await page.locator('#map [data-node^="harm:"]').count();
+        assert.equal(
+          await page.locator('#map [data-node^="risk:"]').count(),
+          harms,
+        );
+        if (width >= 1024) assert.ok((await wires()) >= harms * 2);
+        await page.locator('#map [data-node="action:bank"]').click();
+        assert.ok(await page.locator('[data-action="bank"]').isVisible());
+        // The matrix shows the passage behind each answer.
+        await page.locator("#data [data-status=EXPLICITLY_EXCLUDED]").click();
+        const detail = await page.locator("#data .detail").innerText();
+        assert.match(detail, /carte bancaire n’est pas concernée/);
+        assert.match(detail, /AL[34]-/);
+        await inspect(page, "board " + width);
+        if (folder)
+          await page.screenshot({
+            path: `${folder}/board-${width}.png`,
+            fullPage: true,
+          });
+      },
+      { viewport: { width, height: 900 } },
+    );
+checks["board-filters"] = () =>
+  visit(async ({ page }) => {
+    await toPlan(page);
+    const total = await page.locator(boxes).count();
+    const seen = () => page.locator(".task-card:visible").count();
+    await page.locator("#filter-data").selectOption("iban");
+    const few = await seen();
+    assert.ok(few > 0 && few < total);
+    assert.match(
+      await page.locator(".filtered").innerText(),
+      /PDF les contient toutes/,
+    );
+    // Whatever the filter, paper holds the whole plan.
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await seen(), total);
+    await page.emulateMedia({ media: "screen" });
+    await page.locator("#filter-data").selectOption("");
+    // "To do" hides finished actions, without making one vanish when checked.
+    await page.locator(boxes).first().check();
+    await page.locator("#filter-state").selectOption("open");
+    assert.equal(await seen(), total - 1);
+    await page.locator(boxes).nth(2).check();
+    assert.equal(await seen(), total - 1);
+    await page.locator("#filter-state").selectOption("all");
+    await page.locator(boxes).first().uncheck();
+    assert.equal(await page.locator(boxes + ":checked").count(), 1);
+    await page.locator("#sort").selectOption("theme");
+    assert.equal(await seen(), total);
+    assert.match(await page.locator("#timeline").innerText(), /Banque/);
+  });
+checks["board-anchors"] = () =>
+  visit(async ({ page }) => {
+    // Section links once sent people back to the home page.
+    await page.locator('header a[href="#faq"]').click();
+    await page.waitForTimeout(100);
+    assert.ok(await page.locator("#notice").isVisible());
+    await toPlan(page);
+    await page.getByRole("button", { name: /Voir toutes les actions/ }).click();
+    for (const b of await page.locator(".jump button").all()) await b.click();
+    await page.evaluate(() => (location.hash = "#timeline"));
+    await page.waitForTimeout(100);
+    assert.ok(await page.locator("#timeline").isVisible());
+    await page.goBack();
+    await page.goBack();
+    assert.ok(await page.locator(".review").isVisible());
+  });
+checks["board-prevention"] = () =>
+  visit(async ({ page }) => {
+    await page.locator("[data-door=protect]").click();
+    for (const n of ["E-mail", "Mot de passe", "IBAN"])
+      await page
+        .locator(".pick")
+        .filter({ hasText: n })
+        .first()
+        .locator("input")
+        .check();
+    await page.locator("#protect .primary").click();
+    const body = await page.locator("main").innerText();
+    assert.doesNotMatch(
+      body,
+      /Déclarées exposées|Exposition déclarée|sont exposés|a été exposé|compte concerné/,
+    );
+    assert.equal(await page.locator(".gauge").count(), 0);
+    assert.equal(await page.locator("#data [data-status]").count(), 0);
+    // Back to where those answers were given, still ticked.
+    await page
+      .getByRole("button", { name: /Modifier/ })
+      .first()
+      .click();
+    assert.equal(await page.locator("#protect input:checked").count(), 3);
+    // "I think my data has leaked" keeps them, as still to be settled.
+    page.once("dialog", (d) => d.accept());
+    await page
+      .getByRole("button", { name: /Je pense que mes données/ })
+      .click();
+    await page.locator(".review .primary").click();
+    assert.equal(await page.locator("#data [data-status=UNKNOWN]").count(), 3);
+    assert.equal(
+      await page.locator("#data [data-status=CONFIRMED_EXPOSURE]").count(),
+      0,
+    );
+  });
+for (const motion of ["no-preference", "reduce"])
+  checks["board-motion-" + motion] = () =>
+    visit(
+      async ({ page }) => {
+        await page.waitForTimeout(motion === "reduce" ? 0 : 2600);
+        await toPlan(page);
+        const running = () =>
+          page.evaluate(() =>
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.target?.closest(".results"))
+              .map((a) => a.effect.getTiming())
+              .map(({ duration, delay }) => [duration, delay]),
+          );
+        await page.locator('#map [data-node="data:iban"]').click();
+        const map = await running();
+        await page.locator(boxes).first().check();
+        const check = await running();
+        if (motion === "reduce") {
+          assert.deepEqual(map, []);
+          assert.deepEqual(check, []);
+          return;
+        }
+        assert.ok(map.length && check.length);
+        for (const [duration, delay] of [...map, ...check]) {
+          assert.ok(duration <= 350, "duration " + duration);
+          assert.ok(delay <= 400, "delay " + delay);
+        }
+      },
+      { reducedMotion: motion },
+    );
+checks["board-export"] = () =>
+  visit(async ({ page }) => {
+    await toPlan(page);
+    const blocked = () =>
+      page.evaluate(
+        () => !dispatchEvent(new Event("beforeunload", { cancelable: true })),
+      );
+    assert.ok(await blocked());
+    await page.locator("#passphrase").fill("une phrase assez longue");
+    const file = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: /Exporter un fichier chiffré/ })
+      .click();
+    await file;
+    await page.getByText("Fichier chiffré exporté").waitFor();
+    assert.ok(!(await blocked()));
+    await page.locator(boxes).first().check();
+    assert.ok(await blocked());
   });
 
 const names = Object.keys(checks).filter(

@@ -321,9 +321,10 @@
     font-size: 10pt;
     margin-top: 7mm;
   }
-  .results .exposure,
-  .results #timeline {
-    break-before: page;
+  /* Sections follow each other: a forced break left pages almost empty. */
+  .results h2,
+  .results h3 {
+    break-after: avoid;
   }
   .results .exposure h2:first-child,
   .results #timeline h2:first-child {
