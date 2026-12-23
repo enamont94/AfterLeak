@@ -170,16 +170,23 @@ if (process.argv[1].endsWith("evaluate.mjs")) {
   const predictions =
     source === "rules" ? null : JSON.parse(readFileSync(source, "utf8"));
   const kept = predictions ? rows.filter((r) => predictions[r.key]) : rows;
+  // Corpora labelled before version 5 only know 46 categories: compare on those.
+  const known = process.env.IDS
+    ? new Set(JSON.parse(readFileSync(process.env.IDS, "utf8")))
+    : null;
+  const scope = (list) => (known ? list.filter((p) => known.has(p.id)) : list);
   const proposals = kept.map((r) => {
-    if (!predictions) return judgeByRules(r.text);
+    if (!predictions) return scope(judgeByRules(r.text));
     const at = sort(r.text).reported;
-    return judge(
-      r.text,
-      Object.entries(predictions[r.key]).map(([id, probabilities]) => ({
-        id,
-        probabilities,
-        spans: at.filter((s) => s.id === id),
-      })),
+    return scope(
+      judge(
+        r.text,
+        Object.entries(predictions[r.key]).map(([id, probabilities]) => ({
+          id,
+          probabilities,
+          spans: at.filter((s) => s.id === id),
+        })),
+      ),
     );
   });
   for (const set of new Set(kept.map((r) => r.set))) {
