@@ -289,3 +289,54 @@ test("hostile spacing and repeated phrases stay fast", () => {
     assert.ok(performance.now() - start < 1000, JSON.stringify(unit));
   }
 });
+test("a contrast settles each side of the sentence", () => {
+  const read = (text) =>
+    Object.fromEntries(analyze(text).map((f) => [f.id, f.status]));
+  const yes = "CONFIRMED_EXPOSURE",
+    no = "EXPLICITLY_EXCLUDED";
+  const nouns = [
+    ["votre IBAN", "iban", "your IBAN"],
+    ["votre mot de passe", "password", "your password"],
+    ["votre téléphone", "phone", "your phone number"],
+    ["votre passeport", "passport", "your passport"],
+    ["votre salaire", "income", "your salary"],
+  ];
+  for (const [a, x, ea] of nouns)
+    for (const [b, y, eb] of nouns) {
+      if (x === y) continue;
+      const cap = (s) => s[0].toUpperCase() + s.slice(1);
+      for (const [text, first, second] of [
+        [`${cap(a)} a été divulgué, mais pas ${b}.`, yes, no],
+        [`${cap(a)} a été divulgué, pas ${b}.`, yes, no],
+        [`${cap(a)}, mais pas ${b}, a été volé.`, yes, no],
+        [`${cap(a)} a fuité, contrairement à ${b}.`, yes, no],
+        [`Ni ${a} ni ${b} n’ont été volés.`, no, no],
+        [`${cap(ea)} was disclosed, but not ${eb}.`, yes, no],
+        [`${cap(ea)} was stolen, unlike ${eb}.`, yes, no],
+        [`Neither ${ea} nor ${eb} was taken.`, no, no],
+      ])
+        assert.deepEqual(read(text), { [x]: first, [y]: second }, text);
+    }
+});
+test("sign-in secrets are told apart", () => {
+  const ids = (text) =>
+    analyze(text)
+      .map((f) => f.id)
+      .sort();
+  for (const [text, ...wanted] of [
+    ["Your one-time code was intercepted.", "otp"],
+    ["Le code reçu par SMS a été volé.", "otp"],
+    ["Votre secret TOTP a été copié.", "totp"],
+    ["Your recovery codes were stolen.", "recovery"],
+    ["Vos codes de secours ont fuité.", "recovery"],
+    ["Your passkey was exposed.", "passkey"],
+    ["Vos cookies de session ont été volés.", "session"],
+    ["Your refresh token was stolen.", "refresh"],
+    ["Your access token was stolen.", "token"],
+    ["Votre clé API a fuité.", "apikey"],
+    ["Your private SSH key was copied.", "privatekey"],
+    ["L’empreinte de votre mot de passe a été volée.", "hash"],
+    ["Votre code PIN a été volé.", "pin"],
+  ])
+    assert.deepEqual(ids(text), wanted, text);
+});

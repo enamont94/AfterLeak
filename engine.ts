@@ -1,3 +1,4 @@
+import { scope } from "./lib/scope.ts";
 import { mentions, taxonomy } from "./taxonomy.ts";
 export { taxonomy, taxonomyVersion } from "./taxonomy.ts";
 export type Status =
@@ -869,6 +870,32 @@ export function analyze(text: string): Finding[] {
         });
       }
     }
+    // A contrast settles each side at once: "your IBAN, but not your password".
+    if (
+      current.length > 1 &&
+      !raw.endsWith("?") &&
+      (inBreach || affirmative.test(whole) || disclosure.test(whole)) &&
+      !solicitation.test(whole) &&
+      !unconfirmed.test(whole) &&
+      !noEvidence.test(whole)
+    )
+      for (const { id, side } of scope(raw)) {
+        const status =
+          side === "against"
+            ? excluded
+            : uncertainty.test(whole)
+              ? possible
+              : confirmed;
+        const [reason, reasonEn] = explanation(status, whole);
+        for (const c of current)
+          if (c.id === id && c.status !== status)
+            Object.assign(c, {
+              status,
+              rule: "contrast-scope",
+              reason,
+              reasonEn,
+            });
+      }
     // "…encrypted and not readable, but the file was taken": the theft wins.
     if (current.some((c) => c.rule === "misuse-only")) {
       const rest = withoutMisuse(whole);

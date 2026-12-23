@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Finding } from "./engine";
+import type { Proposal } from "./lib/judge";
 import { breaches, passwords, type Breach, type Failure } from "./providers";
 import { breachFindings, mapClasses, searchBreaches } from "./providers/hibp";
 import { category, translate } from "./ui";
@@ -24,9 +24,12 @@ const failures: Record<Failure, [string, string]> = {
 export function Lookup({
   en,
   review,
+  replace,
 }: {
   en: boolean;
-  review: (findings: Finding[], origin: string) => void;
+  review: (findings: Proposal[], origin: string) => void;
+  /** Plan for a password found in a public list. The password is not passed. */
+  replace: () => void;
 }) {
   const t = translate(en);
   const [query, setQuery] = useState("");
@@ -269,12 +272,12 @@ export function Lookup({
           </div>
         </article>
       )}
-      <PasswordCheck en={en} />
+      <PasswordCheck en={en} replace={replace} />
     </div>
   );
 }
 
-function PasswordCheck({ en }: { en: boolean }) {
+function PasswordCheck({ en, replace }: { en: boolean; replace: () => void }) {
   const t = translate(en);
   const [result, setResult] = useState<number | "loading" | Failure | "">("");
   return (
@@ -332,8 +335,8 @@ function PasswordCheck({ en }: { en: boolean }) {
           : typeof result === "number"
             ? result
               ? t(
-                  `Ce mot de passe apparaît ${result.toLocaleString("fr-FR")} fois dans des fuites connues. Remplacez-le partout où il sert.`,
-                  `This password appears ${result.toLocaleString("en-GB")} times in known breaches. Replace it everywhere you use it.`,
+                  `Ce mot de passe apparaît ${result.toLocaleString("fr-FR")} fois dans des fuites connues. Ne l’utilisez plus.`,
+                  `This password appears ${result.toLocaleString("en-GB")} times in known breaches. Stop using it.`,
                 )
               : t(
                   "Ce mot de passe n’est pas dans cette liste. Cela ne prouve pas qu’il est sûr.",
@@ -341,6 +344,33 @@ function PasswordCheck({ en }: { en: boolean }) {
                 )
             : result && failures[result][en ? 1 : 0]}
       </p>
+      {typeof result === "number" && result > 0 && (
+        <>
+          <p>
+            {t(
+              "Cela ne veut pas dire que votre compte a été ouvert : une autre personne a pu choisir le même mot de passe. Mais des robots l’essaient sur de nombreux sites.",
+              "This does not mean your account was opened: someone else may have chosen the same password. But bots try it on many websites.",
+            )}
+          </p>
+          <button className="primary" onClick={replace}>
+            {t("Voir comment le remplacer", "See how to replace it")} →
+          </button>
+          <small>
+            {t(
+              "Le mot de passe n’est pas transmis au plan.",
+              "The password is not passed to the plan.",
+            )}
+          </small>
+        </>
+      )}
+      {result === 0 && (
+        <p>
+          {t(
+            "Gardez-le seulement s’il est long et ne sert qu’à un seul compte.",
+            "Only keep it if it is long and used for a single account.",
+          )}
+        </p>
+      )}
     </details>
   );
 }

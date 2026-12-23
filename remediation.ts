@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "3.1.0";
+export const policyVersion = "4.0.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -65,6 +65,26 @@ export const sources = {
     "2026-12-21",
   ],
   help: ["https://17cyber.gouv.fr/", "2026-12-22"],
+  secrets: ["https://pages.nist.gov/800-63-4/sp800-63b.html", "2026-12-23"],
+  code: [
+    "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it",
+    "2026-12-23",
+  ],
+  wallet: [
+    "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0",
+    "2026-12-23",
+  ],
+  watermark: ["https://filigrane.beta.gouv.fr/", "2026-12-23"],
+  plate: [
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F34300",
+    "2026-12-23",
+  ],
+  uk: ["https://www.ncsc.gov.uk/guidance/data-breaches", "2026-12-23"],
+  canada: [
+    "https://www.priv.gc.ca/en/privacy-topics/identities/identity-theft/guide_idt/",
+    "2026-12-23",
+  ],
+  swiss: ["https://www.bacs.admin.ch/fr/piratage-fuite", "2026-12-23"],
   scam: [
     "https://www.cnil.fr/fr/spam-phishing-arnaques-signaler-pour-agir",
     "2026-12-22",
@@ -85,8 +105,20 @@ export type Situation = {
   /** The case started from a message; suspect when scam signs were found. */
   notice: boolean;
   suspect: boolean;
+  /** Steps the person says they already took. */
+  blocked?: boolean;
+  mfa?: boolean;
+  /** How long ago the incident happened, when known. */
+  age?: Age;
+  purpose?: Purpose;
 };
-export type Country = "FR" | "EU" | "US" | "XX";
+export type Country = "FR" | "EU" | "UK" | "US" | "CA" | "CH" | "XX";
+export type Age = "" | "recent" | "months" | "old";
+/**
+ * Why the plan is made. Only "incident" is about a breach. "prevention" and
+ * "password" never treat the person as a victim.
+ */
+export type Purpose = "incident" | "prevention" | "password";
 type Facts = Situation & {
   has: (keys: string) => boolean;
   empty: boolean;
@@ -97,7 +129,7 @@ type Entry = {
   when: number;
   source: keyof typeof sources;
   /** Where the procedure exists. ANY: general practice. */
-  jurisdiction: "FR" | "EU" | "US" | "ANY";
+  jurisdiction: Exclude<Country, "XX"> | "ANY";
   group: Pair;
   applies: (f: Facts) => boolean;
   title: Pair;
@@ -106,11 +138,14 @@ type Entry = {
   verify: Pair;
   limits: Pair;
   letter?: string;
+  /** Kept in a plan where no breach is claimed. Others are left out. */
+  preventive?: true;
 };
 const secret = "password hash",
-  access = "token session",
+  access = "token session refresh",
   account = "iban bank bic",
-  papers = "passport idcard licence identity signature biometric tax ssn proof";
+  papers =
+    "passport idcard licence residence birthcert identity signature biometric tax ssn proof";
 const incident: Pair = ["Incident", "Incident"],
   bank: Pair = ["Banque", "Banking"],
   login: Pair = ["Compte", "Account"],
@@ -208,7 +243,7 @@ export const catalogue: readonly Entry[] = [
     source: "card",
     jurisdiction: "ANY",
     group: bank,
-    applies: (f) => f.has("card cvv"),
+    applies: (f) => f.has("card cvv") && !f.blocked,
     title: ["Sécuriser votre carte", "Secure your card"],
     steps: (f) =>
       f.cardComplete
@@ -251,7 +286,7 @@ export const catalogue: readonly Entry[] = [
     source: "account",
     jurisdiction: "ANY",
     group: login,
-    applies: (f) => f.has(secret) && !f.secured,
+    applies: (f) => f.has(secret) && !f.secured && f.purpose !== "password",
     title: ["Changer le mot de passe exposé", "Change the exposed password"],
     steps: () => [
       [
@@ -259,8 +294,8 @@ export const catalogue: readonly Entry[] = [
         "Open the service from your bookmark or its app.",
       ],
       [
-        "Choisissez un mot de passe long, utilisé nulle part ailleurs.",
-        "Choose a long password you use nowhere else.",
+        "Choisissez un mot de passe long, utilisé nulle part ailleurs. Si le service propose une clé d’accès (passkey), c’est encore mieux.",
+        "Choose a long password you use nowhere else. If the service offers a passkey, that is even better.",
       ],
     ],
     why: [
@@ -279,7 +314,7 @@ export const catalogue: readonly Entry[] = [
     source: "account",
     jurisdiction: "ANY",
     group: login,
-    applies: (f) => f.has(secret) && f.reuse,
+    applies: (f) => f.has(secret) && f.reuse && f.purpose !== "password",
     title: [
       "Changer ce mot de passe partout ailleurs",
       "Change this password everywhere else",
@@ -313,7 +348,7 @@ export const catalogue: readonly Entry[] = [
     source: "account",
     jurisdiction: "ANY",
     group: login,
-    applies: (f) => f.has(`${secret} ${access} question`),
+    applies: (f) => f.has(`${secret} ${access}`),
     title: ["Fermer les accès ouverts", "Close open access"],
     steps: () => [
       [
@@ -372,7 +407,8 @@ export const catalogue: readonly Entry[] = [
     source: "breach",
     jurisdiction: "ANY",
     group: incident,
-    applies: (f) => f.notice || f.suspect,
+    applies: (f) =>
+      (f.notice || f.suspect) && (!f.purpose || f.purpose === "incident"),
     title: ["Vérifier l’alerte à la source", "Check the alert at its source"],
     steps: () => [
       [
@@ -403,7 +439,8 @@ export const catalogue: readonly Entry[] = [
     source: "breach",
     jurisdiction: "ANY",
     group: incident,
-    applies: (f) => f.pending || f.empty,
+    applies: (f) =>
+      (f.pending || f.empty) && (!f.purpose || f.purpose === "incident"),
     title: ["Lever les incertitudes", "Resolve the uncertainty"],
     steps: () => [
       [
@@ -424,8 +461,8 @@ export const catalogue: readonly Entry[] = [
       "Reply received or request dated.",
     ],
     limits: [
-      "Dans l’Union européenne, l’organisme a en principe un mois pour répondre, ou trois si la demande est complexe.",
-      "In the European Union, the organization generally has one month to reply, or three for complex requests.",
+      "Le délai de réponse dépend de la loi applicable à l’organisme : voir les modèles de courriers.",
+      "The time to reply depends on the law that applies to the organization: see the letter templates.",
     ],
     letter: "access",
   },
@@ -435,7 +472,12 @@ export const catalogue: readonly Entry[] = [
     source: "auth",
     jurisdiction: "ANY",
     group: login,
-    applies: (f) => f.has(`${secret} ${access} question username email`),
+    preventive: true,
+    applies: (f) =>
+      !f.mfa &&
+      f.has(
+        `${secret} ${access} question username email social recovery totp otp passkey`,
+      ),
     title: [
       "Activer la double authentification",
       "Turn on two-factor authentication",
@@ -455,8 +497,8 @@ export const catalogue: readonly Entry[] = [
       "A stolen password is then no longer enough to sign in.",
     ],
     verify: [
-      "Second facteur actif, codes de secours rangés.",
-      "Second factor active, backup codes stored.",
+      "Second facteur actif, codes de secours rangés hors ligne.",
+      "Second factor active, backup codes stored offline.",
     ],
     limits: [
       "Un code communiqué à un escroc annule cette protection.",
@@ -536,7 +578,8 @@ export const catalogue: readonly Entry[] = [
     jurisdiction: "ANY",
     group: identity,
     applies: (f) =>
-      f.has(`${papers} payslip`) || (f.has("address") && f.has("birthdate")),
+      f.has(`${papers} payslip cv student`) ||
+      (f.has("address") && f.has("birthdate")),
     title: [
       "Préparer un dossier en cas d’usurpation",
       "Prepare a file in case of identity theft",
@@ -571,7 +614,9 @@ export const catalogue: readonly Entry[] = [
     jurisdiction: "US",
     group: identity,
     applies: (f) =>
-      f.has("ssn tax licence passport idcard identity") ||
+      f.has(
+        "ssn tax licence passport idcard residence identity creditscore loan",
+      ) ||
       (f.has("birthdate") && f.has("address")),
     title: ["Geler votre dossier de crédit", "Freeze your credit"],
     steps: () => [
@@ -600,7 +645,10 @@ export const catalogue: readonly Entry[] = [
     source: "help",
     jurisdiction: "ANY",
     group: privacy,
-    applies: (f) => f.has("health messages prescription intimate"),
+    applies: (f) =>
+      f.has(
+        "health messages prescription intimate genetic recordings judicial",
+      ),
     title: ["Ne pas céder à un chantage", "Do not give in to extortion"],
     steps: () => [
       [
@@ -632,8 +680,8 @@ export const catalogue: readonly Entry[] = [
     jurisdiction: "ANY",
     group: ["Travail", "Work"],
     applies: (f) =>
-      f.has("workaddress") ||
-      (f.has("employer") && f.has(`${secret} username`)),
+      f.has("workaddress employeeid") ||
+      (f.has("employer jobtitle") && f.has(`${secret} ${access} username`)),
     title: ["Prévenir votre employeur", "Tell your employer"],
     steps: () => [
       [
@@ -655,9 +703,12 @@ export const catalogue: readonly Entry[] = [
     id: "records",
     when: 2,
     source: "breach",
-    jurisdiction: "EU",
+    jurisdiction: "ANY",
     group: health,
-    applies: (f) => f.has("health prescription insurance mutual"),
+    applies: (f) =>
+      f.has(
+        "health prescription insurance mutual genetic disability appointments",
+      ),
     title: [
       "Demander quels documents de santé sont touchés",
       "Ask which health records are affected",
@@ -687,10 +738,12 @@ export const catalogue: readonly Entry[] = [
     id: "privacy",
     when: 2,
     source: "breach",
-    jurisdiction: "EU",
+    jurisdiction: "ANY",
     group: privacy,
     applies: (f) =>
-      f.has("health messages prescription history location family"),
+      f.has(
+        "health messages prescription history location family genetic disability recordings photo intimate judicial evaluation grades calls",
+      ),
     title: ["Faire retirer ce qui est public", "Have public copies removed"],
     steps: () => [
       [
@@ -722,7 +775,7 @@ export const catalogue: readonly Entry[] = [
     source: "breach",
     jurisdiction: "ANY",
     group: incident,
-    applies: () => true,
+    applies: (f) => !f.purpose || f.purpose === "incident",
     title: ["Relire les nouvelles de l’organisme", "Read the latest updates"],
     steps: () => [
       [
@@ -749,7 +802,8 @@ export const catalogue: readonly Entry[] = [
     source: "debit",
     jurisdiction: "ANY",
     group: bank,
-    applies: (f) => f.has(`${account} card cvv expiry`),
+    applies: (f) =>
+      f.has(`${account} card cvv expiry pin balance transactions`),
     title: ["Contrôler le relevé suivant", "Check your next statement"],
     steps: () => [
       [
@@ -859,7 +913,581 @@ export const catalogue: readonly Entry[] = [
     ],
   },
   {
+    id: "pin",
+    when: 0,
+    source: "card",
+    jurisdiction: "ANY",
+    group: bank,
+    applies: (f) => f.has("pin") && !f.blocked,
+    title: ["Changer le code PIN exposé", "Change the exposed PIN"],
+    steps: () => [
+      [
+        "Code de carte : demandez à votre banque un nouveau code, ou une nouvelle carte.",
+        "Card PIN: ask your bank for a new PIN, or a new card.",
+      ],
+      [
+        "Code de téléphone ou de SIM : changez-le dans les réglages de l’appareil.",
+        "Phone or SIM PIN: change it in the device settings.",
+      ],
+    ],
+    why: [
+      "Un code PIN ne sert qu’avec la carte ou l’appareil, mais il ne change pas tout seul.",
+      "A PIN is only useful with the card or device, but it does not change on its own.",
+    ],
+    verify: ["Nouveau code actif.", "New PIN active."],
+    limits: [
+      "Selon la banque, changer de code peut imposer de changer de carte.",
+      "Some banks must replace the card to change the PIN.",
+    ],
+  },
+  {
+    id: "totp",
+    when: 0,
+    source: "secrets",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("totp"),
+    title: [
+      "Refaire votre double authentification",
+      "Set up two-factor authentication again",
+    ],
+    steps: () => [
+      [
+        "Dans les réglages du compte, supprimez l’application d’authentification, puis ajoutez-la de nouveau : un nouveau secret est créé.",
+        "In the account settings, remove the authenticator app, then add it again: this creates a new secret.",
+      ],
+      [
+        "Supprimez l’ancienne entrée de votre application, puis testez une connexion.",
+        "Delete the old entry from your app, then test a sign-in.",
+      ],
+    ],
+    why: [
+      "Ce secret fabrique vos codes. Il reste valable tant que vous ne le remplacez pas, même après un changement de mot de passe.",
+      "This secret generates your codes. It stays valid until you replace it, even after a password change.",
+    ],
+    verify: [
+      "Nouveau QR code scanné et connexion réussie.",
+      "New QR code scanned and sign-in tested.",
+    ],
+    limits: [
+      "Gardez un autre moyen de connexion avant de supprimer l’ancien.",
+      "Keep another way to sign in before removing the old one.",
+    ],
+  },
+  {
+    id: "recovery",
+    when: 0,
+    source: "secrets",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("recovery"),
+    title: [
+      "Créer de nouveaux codes de récupération",
+      "Create new recovery codes",
+    ],
+    steps: () => [
+      [
+        "Générez une nouvelle série dans les réglages de sécurité du compte.",
+        "Generate a new set in the account’s security settings.",
+      ],
+      [
+        "Vérifiez que le service annule les anciens, puis rangez les nouveaux hors ligne.",
+        "Check that the service cancels the old ones, then store the new ones offline.",
+      ],
+    ],
+    why: [
+      "Un code de récupération contourne la double authentification.",
+      "A recovery code bypasses two-factor authentication.",
+    ],
+    verify: ["Nouvelle série rangée.", "New set stored."],
+    limits: [
+      "Si le service n’annonce pas l’annulation des anciens codes, contactez son support.",
+      "If the service does not say the old codes are cancelled, contact its support.",
+    ],
+  },
+  {
+    id: "passkey",
+    when: 0,
+    source: "secrets",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("passkey"),
+    title: ["Remplacer la passkey concernée", "Replace the affected passkey"],
+    steps: () => [
+      [
+        "Demandez au service ce qui a été pris : la partie publique d’une passkey ne permet pas de se connecter.",
+        "Ask the service what was taken: the public part of a passkey cannot be used to sign in.",
+      ],
+      [
+        "En cas de doute, ou si votre gestionnaire de clés est touché, supprimez la passkey du compte et créez-en une autre.",
+        "If in doubt, or if your passkey manager was affected, remove the passkey from the account and create another.",
+      ],
+    ],
+    why: [
+      "Le site ne garde que la partie publique. Le danger vient d’une fuite de l’appareil ou du gestionnaire qui garde la partie privée.",
+      "The website only keeps the public part. The danger is a leak from the device or manager that holds the private part.",
+    ],
+    verify: [
+      "Réponse du service obtenue, ou passkey remplacée.",
+      "Answer received, or passkey replaced.",
+    ],
+    limits: [
+      "Gardez un second moyen de connexion pendant le remplacement.",
+      "Keep a second way to sign in while you replace it.",
+    ],
+  },
+  {
+    id: "keys",
+    when: 0,
+    source: "secrets",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("apikey privatekey"),
+    title: ["Révoquer les clés exposées", "Revoke the exposed keys"],
+    steps: () => [
+      [
+        "Révoquez chaque clé dans le service qui l’a émise, puis créez-en une nouvelle avec le minimum de droits.",
+        "Revoke each key in the service that issued it, then create a new one with the fewest permissions.",
+      ],
+      [
+        "Clé SSH ou de signature : retirez-la de tous les serveurs et prévenez ceux qui lui font confiance.",
+        "SSH or signing key: remove it from every server and tell those who trust it.",
+      ],
+      [
+        "Relisez les journaux d’usage et la facturation depuis la date de la fuite.",
+        "Review usage logs and billing since the date of the breach.",
+      ],
+    ],
+    why: [
+      "Une clé donne un accès direct, sans mot de passe ni double authentification.",
+      "A key gives direct access, without a password or second factor.",
+    ],
+    verify: [
+      "Ancienne clé refusée, nouvelle clé en place.",
+      "Old key rejected, new key in place.",
+    ],
+    limits: [
+      "Changer le mot de passe du compte ne révoque pas ses clés.",
+      "Changing the account password does not revoke its keys.",
+    ],
+  },
+  {
+    id: "apps",
+    when: 0,
+    source: "account",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("token refresh"),
+    title: ["Retirer les accès d’applications", "Remove app access"],
+    steps: () => [
+      [
+        "Dans les réglages du compte, ouvrez les applications connectées et retirez celles qui sont touchées ou inutiles.",
+        "In the account settings, open connected apps and remove those affected or unused.",
+      ],
+      [
+        "Reconnectez ensuite celles dont vous avez besoin : un nouveau jeton est créé.",
+        "Then reconnect the ones you need: this creates a new token.",
+      ],
+    ],
+    why: [
+      "Un jeton de rafraîchissement peut rouvrir un accès longtemps, sans mot de passe.",
+      "A refresh token can keep reopening access for a long time, without a password.",
+    ],
+    verify: [
+      "Liste des applications connectées vérifiée.",
+      "Connected apps reviewed.",
+    ],
+    limits: [
+      "Un jeton d’accès simple expire souvent en quelques heures, un jeton de rafraîchissement non.",
+      "A plain access token often expires within hours; a refresh token does not.",
+    ],
+  },
+  {
+    id: "wallet",
+    when: 0,
+    source: "wallet",
+    jurisdiction: "ANY",
+    group: bank,
+    applies: (f) => f.has("wallet"),
+    title: ["Protéger votre portefeuille crypto", "Protect your crypto wallet"],
+    steps: () => [
+      [
+        "Phrase secrète ou clé exposée : créez un nouveau portefeuille et transférez-y vos fonds vous-même, sans attendre.",
+        "Seed phrase or key exposed: create a new wallet and move your funds there yourself, right away.",
+      ],
+      [
+        "Adresse seule exposée : aucun transfert n’est nécessaire, mais attendez-vous à des messages frauduleux.",
+        "Only the address exposed: no transfer is needed, but expect fraudulent messages.",
+      ],
+    ],
+    why: [
+      "Quiconque connaît la phrase secrète contrôle les fonds. Elle ne peut pas être changée.",
+      "Whoever knows the seed phrase controls the funds. It cannot be changed.",
+    ],
+    verify: [
+      "Vous savez ce qui a été exposé, fonds déplacés si besoin.",
+      "You know what was exposed, funds moved if needed.",
+    ],
+    limits: [
+      "Aucun service sérieux ne vous demandera cette phrase, même pour vous aider.",
+      "No legitimate service will ask for this phrase, even to help you.",
+    ],
+  },
+  {
+    id: "question",
+    when: 1,
+    source: "account",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("question"),
+    title: ["Changer vos réponses secrètes", "Change your security answers"],
+    steps: () => [
+      [
+        "Remplacez-les partout où elles servent, par des réponses inventées et différentes.",
+        "Replace them wherever you use them, with made-up and different answers.",
+      ],
+      [
+        "Notez-les dans un gestionnaire de mots de passe.",
+        "Store them in a password manager.",
+      ],
+    ],
+    why: [
+      "La même réponse protège souvent plusieurs comptes.",
+      "The same answer often protects several accounts.",
+    ],
+    verify: ["Réponses remplacées.", "Answers replaced."],
+    limits: [
+      "Certains services ne permettent pas de les supprimer.",
+      "Some services do not let you remove them.",
+    ],
+  },
+  {
+    id: "code",
+    when: 0,
+    source: "code",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.has("otp"),
+    title: ["Vérifier les connexions récentes", "Check recent sign-ins"],
+    steps: (f) =>
+      f.age === "months" || f.age === "old"
+        ? [
+            [
+              "Ce code a expiré depuis longtemps : il n’y a rien à remplacer.",
+              "This code expired long ago: there is nothing to replace.",
+            ],
+            [
+              "Relisez l’historique de connexion du compte autour de la date de l’incident.",
+              "Review the account’s sign-in history around the date of the incident.",
+            ],
+          ]
+        : [
+            [
+              "Un code à usage unique expire en quelques minutes. Regardez s’il a servi : ouvrez l’historique de connexion du compte.",
+              "A one-time code expires within minutes. See whether it was used: open the account’s sign-in history.",
+            ],
+            [
+              "Connexion inconnue : changez le mot de passe et déconnectez les autres appareils.",
+              "Unknown sign-in: change the password and sign out other devices.",
+            ],
+          ],
+    why: [
+      "Le code seul ne sert plus après expiration. Ce qui compte est l’accès obtenu avant.",
+      "The code is useless once expired. What matters is any access gained before then.",
+    ],
+    verify: [
+      "Aucune connexion inconnue, ou accès repris.",
+      "No unknown sign-in, or access recovered.",
+    ],
+    limits: [
+      "Tous les services n’affichent pas l’historique de connexion.",
+      "Not every service shows its sign-in history.",
+    ],
+  },
+  {
+    id: "circulating",
+    when: 0,
+    source: "account",
+    jurisdiction: "ANY",
+    group: login,
+    preventive: true,
+    applies: (f) => f.purpose === "password",
+    title: [
+      "Remplacer ce mot de passe partout",
+      "Replace this password everywhere",
+    ],
+    steps: () => [
+      [
+        "Commencez par votre messagerie, puis la banque et les services publics.",
+        "Start with your email account, then banking and public services.",
+      ],
+      [
+        "Donnez à chaque compte un mot de passe différent. Un gestionnaire de mots de passe les retient pour vous.",
+        "Give each account a different password. A password manager remembers them for you.",
+      ],
+    ],
+    why: [
+      "Des robots essaient les mots de passe connus. Rien n’indique pour autant qu’un de vos comptes a été ouvert.",
+      "Bots try known passwords. That does not mean any of your accounts was opened.",
+    ],
+    verify: [
+      "Ce mot de passe ne sert plus nulle part.",
+      "This password is no longer used anywhere.",
+    ],
+    limits: [
+      "La liste ne dit ni de quel site vient le mot de passe, ni à qui il appartenait.",
+      "The list tells neither which site the password came from, nor whose it was.",
+    ],
+  },
+  {
+    id: "unique",
+    when: 2,
+    source: "auth",
+    jurisdiction: "ANY",
+    group: login,
+    preventive: true,
+    applies: (f) => f.purpose === "prevention",
+    title: ["Un mot de passe différent par compte", "One password per account"],
+    steps: () => [
+      [
+        "Commencez par la messagerie, la banque et les impôts.",
+        "Start with email, banking and taxes.",
+      ],
+      [
+        "Un gestionnaire de mots de passe les crée et les retient pour vous.",
+        "A password manager creates and remembers them for you.",
+      ],
+    ],
+    why: [
+      "Une fuite sur un site n’ouvre alors aucun autre compte.",
+      "A breach on one site then opens no other account.",
+    ],
+    verify: [
+      "Vos comptes importants ont chacun leur mot de passe.",
+      "Each important account has its own password.",
+    ],
+    limits: [
+      "Protégez bien le mot de passe principal du gestionnaire.",
+      "Protect the manager’s main password well.",
+    ],
+  },
+  {
+    id: "alerts",
+    when: 2,
+    source: "breach",
+    jurisdiction: "ANY",
+    group: bank,
+    preventive: true,
+    applies: (f) =>
+      f.purpose === "prevention" && f.has(`${account} card cvv expiry pin`),
+    title: ["Activer les alertes de votre banque", "Turn on bank alerts"],
+    steps: () => [
+      [
+        "Dans l’application de la banque, activez une notification pour chaque paiement et prélèvement.",
+        "In your bank’s app, turn on a notification for each payment and debit.",
+      ],
+      [
+        "Pour les achats en ligne, utilisez une carte virtuelle si votre banque en propose.",
+        "For online shopping, use a virtual card if your bank offers one.",
+      ],
+    ],
+    why: [
+      "Une opération inconnue se conteste plus facilement quand elle est vue tôt.",
+      "An unknown transaction is easier to dispute when spotted early.",
+    ],
+    verify: ["Alertes actives.", "Alerts on."],
+    limits: ["Les options varient selon les banques.", "Options vary by bank."],
+  },
+  {
+    id: "watermark",
+    when: 2,
+    source: "watermark",
+    jurisdiction: "ANY",
+    group: identity,
+    preventive: true,
+    applies: (f) =>
+      f.purpose === "prevention" &&
+      f.has(
+        "passport idcard licence residence identity proof payslip tax birthcert",
+      ),
+    title: [
+      "Marquer vos copies de documents",
+      "Watermark copies of your documents",
+    ],
+    steps: () => [
+      [
+        "Avant d’envoyer une copie, écrivez dessus le destinataire, l’usage et la date. En France, Filigrane Facile le fait gratuitement.",
+        "Before sending a copy, write the recipient, purpose and date across it.",
+      ],
+      [
+        "Ne gardez pas ces copies dans votre messagerie.",
+        "Do not keep such copies in your mailbox.",
+      ],
+    ],
+    why: [
+      "Une copie marquée est plus difficile à réutiliser.",
+      "A marked copy is harder to reuse.",
+    ],
+    verify: [
+      "Vos prochaines copies sont marquées.",
+      "Your next copies are marked.",
+    ],
+    limits: [
+      "Cela ne protège pas les copies déjà envoyées.",
+      "This does not protect copies already sent.",
+    ],
+  },
+  {
+    id: "less",
+    when: 3,
+    source: "breach",
+    jurisdiction: "ANY",
+    group: privacy,
+    preventive: true,
+    applies: (f) => f.purpose === "prevention",
+    title: ["Laisser moins de données en ligne", "Leave less data online"],
+    steps: () => [
+      [
+        "Supprimez les comptes que vous n’utilisez plus et les cartes enregistrées sur les sites marchands.",
+        "Delete accounts you no longer use and cards saved on shopping sites.",
+      ],
+      [
+        "Ne remplissez que les champs obligatoires.",
+        "Only fill in mandatory fields.",
+      ],
+    ],
+    why: [
+      "Une donnée absente ne peut pas fuiter.",
+      "Data that is not there cannot leak.",
+    ],
+    verify: ["Anciens comptes supprimés.", "Old accounts deleted."],
+    limits: [
+      "Un organisme peut devoir garder certaines données par obligation légale.",
+      "An organization may have to keep some data by law.",
+    ],
+  },
+  {
+    id: "report-uk",
+    when: 1,
+    source: "uk",
+    jurisdiction: "UK",
+    group: incident,
+    applies: (f) => f.fraud || f.phished || f.suspect,
+    title: ["Signaler au Royaume-Uni", "Report it in the UK"],
+    steps: () => [
+      [
+        "Transférez l’e-mail suspect à report@phishing.gov.uk et le SMS suspect au 7726.",
+        "Forward a suspicious email to report@phishing.gov.uk and a suspicious text to 7726.",
+      ],
+      [
+        "Argent perdu : prévenez la banque, puis Report Fraud. En Écosse, appelez la police au 101.",
+        "Money lost: tell your bank, then Report Fraud. In Scotland, call the police on 101.",
+      ],
+    ],
+    why: [
+      "Un signalement aide à couper les adresses et numéros des escrocs.",
+      "Reports help take down scammers’ addresses and numbers.",
+    ],
+    verify: ["Signalement envoyé.", "Report sent."],
+    limits: [
+      "Un signalement ne garantit pas une enquête individuelle.",
+      "A report does not guarantee an individual investigation.",
+    ],
+  },
+  {
+    id: "alert-ca",
+    when: 1,
+    source: "canada",
+    jurisdiction: "CA",
+    group: identity,
+    applies: (f) =>
+      f.has(
+        "ssn tax licence passport idcard residence identity creditscore loan",
+      ) ||
+      (f.has("birthdate") && f.has("address")),
+    title: ["Demander une alerte de fraude", "Ask for a fraud alert"],
+    steps: () => [
+      [
+        "Contactez Equifax Canada et TransUnion Canada : demandez votre dossier de crédit et une alerte de fraude.",
+        "Contact Equifax Canada and TransUnion Canada: ask for your credit report and a fraud alert.",
+      ],
+      [
+        "Usage inconnu : prévenez le créancier, la police et le Centre antifraude du Canada.",
+        "Unknown activity: tell the creditor, the police and the Canadian Anti-Fraud Centre.",
+      ],
+    ],
+    why: [
+      "Les prêteurs sont invités à vérifier votre identité avant d’ouvrir un crédit.",
+      "Lenders are asked to confirm your identity before opening credit.",
+    ],
+    verify: ["Deux alertes demandées.", "Both alerts requested."],
+    limits: [
+      "Des frais peuvent s’appliquer. Les règles varient selon la province.",
+      "A fee may apply. Rules vary by province.",
+    ],
+  },
+  {
+    id: "report-ch",
+    when: 1,
+    source: "swiss",
+    jurisdiction: "CH",
+    group: incident,
+    applies: (f) => f.fraud || f.phished || f.suspect,
+    title: ["Signaler en Suisse", "Report it in Switzerland"],
+    steps: () => [
+      [
+        "Annoncez l’incident à l’Office fédéral de la cybersécurité : le formulaire donne une première évaluation.",
+        "Report the incident to the National Cyber Security Centre: the form gives a first assessment.",
+      ],
+      [
+        "Compte piraté ou argent perdu : déposez une plainte pénale à la police.",
+        "Hacked account or money lost: file a criminal complaint with the police.",
+      ],
+    ],
+    why: [
+      "L’office conseille, la police enquête.",
+      "The centre advises, the police investigate.",
+    ],
+    verify: ["Annonce ou plainte faite.", "Report or complaint made."],
+    limits: [
+      "L’annonce à l’office est volontaire et ne remplace pas une plainte.",
+      "Reporting to the centre is voluntary and does not replace a police complaint.",
+    ],
+  },
+  {
+    id: "plate",
+    when: 2,
+    source: "plate",
+    jurisdiction: "FR",
+    group: identity,
+    applies: (f) => f.has("vehicle") && f.fraud,
+    title: [
+      "Contester une amende qui n’est pas la vôtre",
+      "Dispute a fine that is not yours",
+    ],
+    steps: () => [
+      [
+        "Déposez plainte pour usurpation de plaque et gardez le récépissé.",
+        "Report number plate cloning to the police and keep the receipt.",
+      ],
+      [
+        "Contestez l’amende avec ce récépissé, sans la payer, puis demandez un nouveau numéro sur le site de l’ANTS.",
+        "Dispute the fine with that receipt, without paying it, then request a new number on the ANTS website.",
+      ],
+    ],
+    why: [
+      "Payer revient à reconnaître l’infraction.",
+      "Paying means admitting the offence.",
+    ],
+    verify: ["Plainte et contestation envoyées.", "Report and dispute sent."],
+    limits: [
+      "Utile seulement si une amende inconnue arrive.",
+      "Only useful if an unknown fine arrives.",
+    ],
+  },
+  {
     id: "phishing",
+    preventive: true,
     when: 5,
     source: "breach",
     jurisdiction: "ANY",
@@ -897,6 +1525,9 @@ const places: Record<Entry["jurisdiction"], Pair> = {
   FR: ["France", "France"],
   EU: ["Union européenne", "European Union"],
   US: ["États-Unis", "United States"],
+  UK: ["Royaume-Uni", "United Kingdom"],
+  CA: ["Canada", "Canada"],
+  CH: ["Suisse", "Switzerland"],
   ANY: ["Général", "General"],
 };
 export function recommend(
@@ -923,7 +1554,17 @@ export function recommend(
   const first = (id: string) =>
     situation.suspect && id === "scope" ? 0 : id === "phished" ? -1 : 1;
   return catalogue
-    .filter((entry) => here(entry.jurisdiction) && entry.applies(facts))
+    .filter(
+      (entry) =>
+        here(entry.jurisdiction) &&
+        (entry.preventive ||
+          !situation.purpose ||
+          situation.purpose === "incident" ||
+          // Something abnormal happened after all.
+          (entry.id === "respond" && situation.fraud) ||
+          (entry.id === "phished" && situation.phished)) &&
+        entry.applies(facts),
+    )
     .sort((a, b) => a.when - b.when || first(a.id) - first(b.id))
     .map((entry) => {
       const steps = entry.steps(facts).map(say);

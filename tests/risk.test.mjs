@@ -9,6 +9,9 @@ const clean = {
   reuse: false,
   secured: false,
   phished: false,
+  blocked: false,
+  mfa: false,
+  age: "",
   country: "FR",
 };
 const run = (ids, maybe = [], ctx = {}, en = true, origin) =>
@@ -175,4 +178,78 @@ test("weak data does not trigger strong levels", () => {
   assert.ok(run(["cardpartial"]).rank <= 1);
   assert.ok(!keys(run(["cardpartial"])).includes("card"));
   assert.ok(risks(run(["intimate", "email"])).extortion >= 2);
+});
+const protect = (watch, ctx = {}, en = true) =>
+  run([], [], ctx, en, {
+    unresolved: false,
+    notice: false,
+    suspect: false,
+    purpose: "prevention",
+    watch,
+  });
+test("prevention never treats anyone as the victim of a breach", () => {
+  const incidentOnly =
+    /respond|phished|scope|clarify|follow|^password$|reuse|session|^card$|totp|recovery|keys|freeze|statement|records|watch90/;
+  for (const { id } of taxonomy)
+    for (const country of ["FR", "UK", "US", "CA", "CH", "EU", "XX"]) {
+      const plan = protect([id], { country });
+      assert.ok(plan.rank <= 1, id);
+      assert.ok(plan.actions.length >= 3, id);
+      for (const key of keys(plan)) assert.doesNotMatch(key, incidentOnly, id);
+      assert.ok(plan.risks.length && plan.risks.every((r) => !r.uncertain));
+      assert.doesNotMatch(
+        JSON.stringify(plan.actions),
+        /has been exposed|was exposed|were exposed|your leaked/i,
+      );
+    }
+  // Something abnormal still comes first, whatever the starting point.
+  assert.equal(keys(protect(["iban"], { fraud: true }))[0], "respond");
+});
+test("a known password leads to replacing it, not to a compromised account", () => {
+  const plan = run([], [], {}, true, {
+    unresolved: false,
+    notice: false,
+    suspect: false,
+    purpose: "password",
+    watch: ["password"],
+  });
+  assert.equal(keys(plan)[0], "circulating");
+  assert.deepEqual(Object.keys(risks(plan)), ["credential-stuffing"]);
+});
+test("each sign-in secret gets its own action", () => {
+  for (const [id, wanted, never] of [
+    ["otp", "code", /password|totp|keys|recovery|apps/],
+    ["totp", "totp", /password|keys|recovery|apps/],
+    ["recovery", "recovery", /password|totp|keys/],
+    ["passkey", "passkey", /password|totp|keys/],
+    ["session", "session", /password|totp|keys|apps/],
+    ["token", "apps", /password|totp|keys/],
+    ["refresh", "apps", /password|totp|keys/],
+    ["apikey", "keys", /password|totp|recovery/],
+    ["privatekey", "keys", /password|totp|recovery/],
+    ["pin", "pin", /password|totp|keys/],
+    ["question", "question", /password|totp|keys/],
+    ["wallet", "wallet", /password|totp|keys/],
+    ["hash", "password", /totp|keys|recovery/],
+  ]) {
+    const found = keys(run([id]));
+    assert.ok(found.includes(wanted), id + " " + found);
+    for (const key of found) assert.doesNotMatch(key, never, id);
+  }
+  // An expired code calls for no replacement.
+  const old = run(["otp"], [], { age: "old" });
+  assert.match(old.actions.find((a) => a.id === "code").action, /expired/);
+  assert.ok(old.rank <= 1);
+  assert.equal(risks(run(["password", "totp"]))["account-takeover"], 4);
+  assert.equal(risks(run(["session", "email"]))["account-takeover"], 4);
+  assert.equal(risks(run(["card", "pin"]))["card-fraud"], 4);
+});
+test("steps already taken are not asked again", () => {
+  assert.ok(
+    !keys(run(["card", "cvv"], [], { blocked: true })).includes("card"),
+  );
+  assert.ok(
+    risks(run(["card", "cvv"], [], { blocked: true }))["card-fraud"] <= 1,
+  );
+  assert.ok(!keys(run(["password"], [], { mfa: true })).includes("mfa"));
 });

@@ -1,14 +1,25 @@
 import { taxonomy } from "./taxonomy.ts";
-import { recommend, type Action, type Country } from "./remediation.ts";
-export type { Action, Country } from "./remediation.ts";
+import {
+  recommend,
+  type Action,
+  type Age,
+  type Country,
+  type Purpose,
+} from "./remediation.ts";
+export type { Action, Age, Country, Purpose } from "./remediation.ts";
 export type Context = {
   fraud: boolean;
   reuse: boolean;
   secured: boolean;
   phished: boolean;
+  /** The card is already blocked or replaced. */
+  blocked: boolean;
+  /** Two-factor authentication is already on. */
+  mfa: boolean;
+  age: Age;
   country: Country;
 };
-export const riskVersion = "3.1.0";
+export const riskVersion = "4.0.0";
 
 type Pair = readonly [fr: string, en: string];
 export const levels: readonly Pair[] = [
@@ -36,16 +47,27 @@ export type Risk = {
 const set = (s: string) => s.split(" ");
 const groups = {
   person: set("name firstname identity"),
-  papers: set("passport idcard licence identity signature biometric"),
+  papers: set(
+    "passport idcard licence residence identity signature biometric birthcert",
+  ),
   secret: set("password hash"),
-  access: set("token session"),
+  access: set("token session refresh apikey privatekey"),
+  second: set("totp recovery otp"),
   card: set("card cvv"),
   account: set("iban bank bic"),
-  admin: set("ssn tax insurance mutual payslip income proof"),
-  work: set("employer workaddress payslip contract"),
-  intimate: set("health messages prescription intimate"),
+  admin: set("ssn tax insurance mutual payslip income proof benefits claim"),
+  money: set("transactions balance loan savings creditscore invoice"),
+  work: set(
+    "employer workaddress payslip contract jobtitle employeeid evaluation cv absences",
+  ),
+  intimate: set(
+    "health messages prescription intimate genetic recordings judicial",
+  ),
+  habits: set(
+    "purchases preferences travel loyalty support customerid student grades vehicle claim absences cv jobtitle employeeid social contacts emergency gender photo",
+  ),
   context: set(
-    "contract employer payslip income health messages iban bank card history family insurance mutual",
+    "contract employer payslip income health messages iban bank card history family insurance mutual transactions balance loan savings purchases travel support customerid claim benefits student appointments invoice",
   ),
 };
 // [data, aggravated priority or 0 for text only, explanation]
@@ -72,8 +94,9 @@ const rules: Rule[] = [
       "These items can support an account, loan or application opened in your name.",
     ],
     data: [
-      [set("passport idcard licence identity biometric"), 3],
-      [set("signature ssn tax proof"), 2],
+      [set("passport idcard licence residence identity biometric"), 3],
+      [set("signature ssn tax proof birthcert"), 2],
+      [set("photo cv vehicle student"), 1],
     ],
     combos: [
       [[g.person, set("birthdate"), set("address birthplace")], 2],
@@ -103,7 +126,7 @@ const rules: Rule[] = [
         "Was it a full copy of the document or only its number?",
       ],
     ],
-    actions: set("identity freeze ficoba watch90 phishing"),
+    actions: set("identity freeze alert-ca ficoba plate watch90 phishing"),
   },
   {
     id: "bank-fraud",
@@ -145,9 +168,12 @@ const rules: Rule[] = [
     ],
     data: [
       [set("card"), 3],
-      [set("cvv expiry"), 1],
+      [set("cvv expiry pin"), 1],
     ],
-    combos: [[[set("card"), set("cvv")], 4]],
+    combos: [
+      [[set("card"), set("cvv")], 4],
+      [[set("card"), set("pin")], 4],
+    ],
     more: [
       [
         set("expiry"),
@@ -157,11 +183,19 @@ const rules: Rule[] = [
           "The expiry date is also affected.",
         ],
       ],
+      [
+        set("pin"),
+        0,
+        [
+          "Avec le code, une carte volée ou copiée permet des retraits.",
+          "With the PIN, a stolen or copied card allows cash withdrawals.",
+        ],
+      ],
     ],
     unknown: [
       ["Numéro complet ou partiel ?", "Was the number complete or truncated?"],
     ],
-    actions: set("card statement phishing"),
+    actions: set("card pin statement phishing"),
   },
   {
     id: "account-takeover",
@@ -171,17 +205,51 @@ const rules: Rule[] = [
       "Someone could sign in as you or abuse account recovery.",
     ],
     data: [
-      [set("password token session"), 3],
-      [set("hash question"), 2],
+      [set("password token session refresh apikey privatekey recovery"), 3],
+      [set("hash question totp passkey"), 2],
+      [set("otp"), 1],
     ],
-    combos: [[[set("password"), set("email username")], 4]],
+    combos: [
+      [[set("password"), set("email username")], 4],
+      [[set("password hash"), set("totp recovery")], 4],
+      // Open access and no way for the person to notice it.
+      [[set("session refresh"), set("token email username")], 4],
+    ],
+    more: [
+      [
+        set("totp recovery"),
+        0,
+        [
+          "Le second facteur est touché : la double authentification ne protège plus ce compte.",
+          "The second factor is affected: two-factor authentication no longer protects this account.",
+        ],
+      ],
+      [
+        set("session token refresh"),
+        0,
+        [
+          "Un accès déjà ouvert n’a besoin ni du mot de passe ni du code.",
+          "Access that is already open needs neither the password nor the code.",
+        ],
+      ],
+      [
+        set("apikey privatekey"),
+        0,
+        [
+          "Une clé reste valable tant qu’elle n’est pas révoquée.",
+          "A key stays valid until it is revoked.",
+        ],
+      ],
+    ],
     unknown: [
       [
         "Votre mot de passe était-il lisible ou stocké sous forme d’empreinte ?",
         "Was your password readable or stored as a hash?",
       ],
     ],
-    actions: set("password session mfa"),
+    actions: set(
+      "password session totp recovery passkey keys apps question code mfa",
+    ),
   },
   {
     id: "credential-stuffing",
@@ -203,13 +271,29 @@ const rules: Rule[] = [
     actions: set("reuse password mfa"),
   },
   {
+    id: "wallet-theft",
+    title: ["Vol de cryptomonnaies", "Crypto theft"],
+    why: [
+      "Une phrase secrète exposée suffit à vider un portefeuille. Une adresse seule ne le permet pas.",
+      "An exposed seed phrase is enough to empty a wallet. An address alone is not.",
+    ],
+    data: [[set("wallet"), 3]],
+    unknown: [
+      [
+        "La phrase secrète est-elle touchée, ou seulement l’adresse ?",
+        "Was the seed phrase affected, or only the address?",
+      ],
+    ],
+    actions: set("wallet phishing"),
+  },
+  {
     id: "phishing",
     title: ["Hameçonnage ciblé par e-mail", "Targeted email phishing"],
     why: [
       "Un message frauduleux qui cite des informations exactes paraît plus crédible.",
       "A fraudulent message that quotes accurate details looks more credible.",
     ],
-    data: [[set("email username"), 1]],
+    data: [[set("email username social contacts"), 1]],
     combos: [[[set("email"), g.context], 2]],
     more: [
       [
@@ -250,8 +334,11 @@ const rules: Rule[] = [
       "Un appelant peut se faire passer pour votre banque et citer des détails exacts pour vous convaincre.",
       "A caller can pose as your bank and quote accurate details to convince you.",
     ],
-    data: [[set("phone cardpartial"), 1]],
-    combos: [[[set("phone"), [...g.account, ...g.card]], 3]],
+    data: [[[...set("phone cardpartial calls"), ...g.money], 1]],
+    combos: [
+      [[set("phone"), [...g.account, ...g.card]], 3],
+      [[set("phone"), g.money], 2],
+    ],
     more: [
       [
         [...g.account, ...g.card],
@@ -298,9 +385,13 @@ const rules: Rule[] = [
     ],
     data: [
       [
-        set(
-          "name firstname birthdate birthplace nationality employer workaddress contract income payslip family history",
-        ),
+        [
+          ...set(
+            "name firstname birthdate birthplace nationality employer workaddress contract income payslip family history evaluation",
+          ),
+          ...g.habits,
+          ...g.money,
+        ],
         1,
       ],
     ],
@@ -329,7 +420,7 @@ const rules: Rule[] = [
     ],
     data: [
       [g.intimate, 2],
-      [set("history"), 1],
+      [set("history photo evaluation"), 1],
     ],
     actions: set("extortion privacy"),
   },
@@ -342,25 +433,59 @@ const rules: Rule[] = [
     ],
     data: [
       [g.intimate, 3],
-      [set("location family history insurance mutual"), 2],
-      [set("address ip device birthdate income payslip"), 1],
+      [
+        set(
+          "location family history insurance mutual disability appointments calls photo transactions balance evaluation",
+        ),
+        2,
+      ],
+      [
+        [
+          ...set(
+            "address ip device mac software logs birthdate income payslip gender nationality",
+          ),
+          ...g.habits,
+          ...g.money,
+        ],
+        1,
+      ],
     ],
     combos: [[[set("address"), set("family")], 3]],
     actions: set("privacy records phishing"),
   },
 ];
 
+export type Origin = {
+  unresolved: boolean;
+  notice: boolean;
+  suspect: boolean;
+  purpose?: Purpose;
+  /** Data to protect when no breach is claimed. */
+  watch?: string[];
+};
+/** Without a breach nothing is at a level: only what a leak would allow. */
+const calm = 1;
 export function assess(
   en: boolean,
   confirmed: string[],
   possible: string[],
   context: Context,
   /** Anything still unknown or contradictory calls for a question. */
-  origin = { unresolved: false, notice: true, suspect: false },
+  origin: Origin = { unresolved: false, notice: true, suspect: false },
 ): { rank: number; level: string; risks: Risk[]; actions: Action[] } {
   const lang = en ? 1 : 0;
+  const old = context.age === "months" || context.age === "old";
+  const onlyCodes = (known: Set<string>) =>
+    known.has("otp") &&
+    ![...g.secret, ...g.access, ...set("totp recovery passkey question")].some(
+      (k) => known.has(k),
+    );
   const certain = new Set(confirmed);
-  const all = new Set([...confirmed, ...possible]);
+  const incident = (origin.purpose ?? "incident") === "incident";
+  const all = new Set(
+    incident ? [...confirmed, ...possible] : (origin.watch ?? []),
+  );
+  if (!incident) certain.clear();
   const label = new Map(taxonomy.map((x) => [x.id, en ? x.en : x.fr]));
   const risks: Risk[] = [];
   for (const rule of rules) {
@@ -383,12 +508,20 @@ export function assess(
     let rank = Math.max(sure, maybe > sure ? Math.max(1, maybe - 1) : 0);
     const exposedSecret = g.secret.some((k) => all.has(k));
     if (rule.id === "credential-stuffing" && context.reuse) rank = 4;
+    // A blocked card can no longer be used; its details still help scammers.
+    if (rule.id === "card-fraud" && context.blocked) rank = Math.min(rank, 1);
     if (
       rule.id === "account-takeover" &&
       context.secured &&
       !g.access.some((k) => all.has(k))
     )
       rank = Math.min(rank, 2);
+    // Known for months or years: urgency has passed, the exposure has not.
+    if (rule.id === "account-takeover" && old && onlyCodes(all)) rank = 1;
+    if (!incident && origin.purpose !== "password") rank = calm;
+    if (origin.purpose === "password")
+      rank = rule.id === "credential-stuffing" ? (context.reuse ? 3 : 2) : 0;
+    if (!rank) continue;
     const relevant = new Set([
       ...rule.data.flatMap(([keys]) => keys),
       ...(rule.combos ?? [])
@@ -414,6 +547,12 @@ export function assess(
           ? "The email address and password are exposed together."
           : "L’adresse e-mail et le mot de passe sont exposés ensemble.",
       );
+    if (rule.id === "account-takeover" && context.mfa && !all.has("totp"))
+      aggravators.push(
+        en
+          ? "Two-factor authentication, which you already use, limits this risk."
+          : "La double authentification, déjà active chez vous, limite ce risque.",
+      );
     const unknowns = (rule.unknown ?? []).map((x) => x[lang]);
     risks.push({
       id: rule.id,
@@ -429,7 +568,7 @@ export function assess(
         rule.id === "credential-stuffing" && (context.reuse || !exposedSecret)
           ? []
           : unknowns,
-      uncertain: maybe > sure,
+      uncertain: incident && maybe > sure,
       actions: rule.actions,
     });
   }
@@ -475,6 +614,7 @@ export function assess(
     origin.unresolved || possible.some((k) => !certain.has(k)),
     {
       ...context,
+      purpose: origin.purpose,
       notice: origin.notice,
       suspect: origin.suspect,
       // The full card, with its code, justifies replacement without waiting.

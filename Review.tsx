@@ -1,13 +1,14 @@
 import { taxonomy, type Status } from "./engine";
-import type { Selections } from "./lib/case";
+import type { Case, Selections } from "./lib/case";
 import type { Proposal } from "./lib/judge";
-import type { Context } from "./risk";
-import { category, groupNames, labels, translate } from "./ui";
+import type { Age, Context } from "./risk";
+import { category, groupNames, labels, provenance, translate } from "./ui";
 import "./review.css";
 export function Review({
   en,
   findings,
   choices,
+  settled,
   setChoices,
   context,
   setContext,
@@ -20,7 +21,8 @@ export function Review({
   en: boolean;
   findings: Proposal[];
   choices: Selections;
-  setChoices: (v: Selections) => void;
+  settled: Case["settled"];
+  setChoices: (v: Selections, settled: Case["settled"]) => void;
   context: Context;
   setContext: (c: Context) => void;
   first: string;
@@ -32,14 +34,23 @@ export function Review({
 }) {
   const t = translate(en);
   const update = (id: string, v: string) => {
-    const updated = { ...choices };
-    if (!v) delete updated[id];
-    else updated[id] = v as Status;
-    setChoices(updated);
+    const updated = { ...choices },
+      how = { ...settled };
+    const proposal = findings.find((f) => f.id === id && !f.cited);
+    if (v) updated[id] = v as Status;
+    else delete updated[id];
+    // The plan tells an automatic reading from what the person decided.
+    how[id] = !proposal
+      ? "added"
+      : proposal.status === v
+        ? "agreed"
+        : "corrected";
+    if (!v && !proposal) delete how[id];
+    setChoices(updated, how);
     if (findings.some((f) => f.id === id && f.check)) answer(id);
   };
   const waiting = findings.filter((f) => f.check);
-  const settled = findings.filter((f) => !f.check && !f.cited);
+  const read = findings.filter((f) => !f.check && !f.cited);
   const cited = findings.filter((f) => f.cited);
   function control(id: string, title = category(id, en)) {
     return (
@@ -117,7 +128,7 @@ export function Review({
                 ))}
               </div>
             )}
-            {settled.length > 0 && (
+            {read.length > 0 && (
               <>
                 <h2>{t("Mentions retenues", "Items kept")}</h2>
                 <p>
@@ -128,7 +139,7 @@ export function Review({
                 </p>
               </>
             )}
-            {settled.map((f) => (
+            {read.map((f) => (
               <div key={f.id} className="mention">
                 {control(f.id)}
                 <details>
@@ -136,7 +147,11 @@ export function Review({
                     {t("Pourquoi ce résultat ?", "Why this match?")}
                   </summary>
                   <small>
-                    {f.ruleId} · {labels[f.status][en ? 1 : 0]}
+                    {t("Lecture proposée : ", "Proposed reading: ")}
+                    {labels[f.status][en ? 1 : 0]} · {provenance(f, en)} ·{" "}
+                    {f.ruleId}
+                    {settled[f.id] === "corrected" &&
+                      t(" · corrigée par vous", " · corrected by you")}
                   </small>
                   <p>
                     {en ? f.reasonEn : f.reason}
@@ -245,6 +260,20 @@ export function Review({
                 "I already changed the affected account password.",
               ),
             ],
+            [
+              "mfa",
+              t(
+                "La double authentification est déjà active sur ce compte.",
+                "Two-factor authentication is already on for this account.",
+              ),
+            ],
+            [
+              "blocked",
+              t(
+                "Ma carte est déjà bloquée ou remplacée.",
+                "My card is already blocked or replaced.",
+              ),
+            ],
           ] as const
         ).map(([key, title]) => (
           <label key={key} className="item">
@@ -258,6 +287,27 @@ export function Review({
             {title}
           </label>
         ))}
+        <label className="scope">
+          {t("L’incident date de", "The incident happened")}
+          <select
+            id="age"
+            value={context.age}
+            onChange={(e) =>
+              setContext({ ...context, age: e.target.value as Age })
+            }
+          >
+            <option value="">{t("Je ne sais pas", "I do not know")}</option>
+            <option value="recent">
+              {t("Moins d’un mois", "Less than a month ago")}
+            </option>
+            <option value="months">
+              {t("Un mois à un an", "One month to a year ago")}
+            </option>
+            <option value="old">
+              {t("Plus d’un an", "More than a year ago")}
+            </option>
+          </select>
+        </label>
         <label className="personal">
           {t(
             "Prénom ou pseudo (facultatif)",

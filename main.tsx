@@ -35,7 +35,8 @@ function likelyCountry(): Country {
   const region = /-([a-z]{2})$/i.exec(navigator.language)?.[1].toUpperCase();
   if (/^fr/i.test(navigator.language) && (!region || region === "FR"))
     return "FR";
-  if (region === "US") return "US";
+  if (region === "GB") return "UK";
+  if (region === "US" || region === "CA" || region === "CH") return region;
   return region &&
     "AT BE BG CY CZ DE DK EE ES FI GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".includes(
       region,
@@ -79,6 +80,7 @@ function App() {
     file.notes ||
     first ||
     Object.keys(choices).length ||
+    file.watch.length ||
     Object.values(context).some((x) => x === true) ||
     Object.keys(file.letters).length,
   );
@@ -127,22 +129,28 @@ function App() {
     );
   function begin(
     next: Proposal[],
-    from: { origin?: string; notice?: boolean; suspect?: boolean },
-    preset: string[],
+    from: Partial<
+      Pick<Case, "origin" | "notice" | "suspect" | "purpose" | "watch">
+    >,
     target: number,
   ) {
     if (!replaceAllowed()) return;
     setKept(undefined);
     setFindings(next);
-    const selection: Selections = Object.fromEntries([
-      ...preset.map((id) => [id, "POSSIBLE_EXPOSURE"]),
-      ...next
-        .filter((row) => !row.cited)
-        .map((row) => [row.id, untilAnswered(row)]),
-    ]);
+    const kept = next.filter((row) => !row.cited);
+    const selection: Selections = Object.fromEntries(
+      kept.map((row) => [row.id, untilAnswered(row)]),
+    );
     setFile(
       note(
-        { ...newCase(context.country), ...from, choices: selection },
+        {
+          ...newCase(context.country),
+          ...from,
+          choices: selection,
+          settled: Object.fromEntries(
+            kept.filter((r) => !r.check).map((r) => [r.id, "analysis"]),
+          ),
+        },
         t("Dossier ouvert", "Case opened"),
       ),
     );
@@ -237,15 +245,18 @@ function App() {
               </div>
             </div>
             {hasWork && (
-              <button className="resume" onClick={() => move(1)}>
+              <button
+                className="resume"
+                onClick={() => move(file.purpose === "incident" ? 1 : 2)}
+              >
                 {t("Reprendre le dossier en cours", "Resume the current case")}{" "}
                 →
               </button>
             )}
             <Start
               {...{ en, door, setDoor, input, edit, mail, setMail }}
-              review={(f, from) => begin(f, from, [], 1)}
-              protect={(ids) => begin([], {}, ids, 2)}
+              review={(f, from) => begin(f, from, 1)}
+              protect={(purpose, watch) => begin([], { purpose, watch }, 2)}
             />
             <Unlock
               key={String(saved)}
@@ -285,12 +296,15 @@ function App() {
         {step === 1 && (
           <Review
             {...{ en, findings, choices, context, first, setFirst }}
+            settled={file.settled}
             answer={(id) =>
               setFindings(
                 findings.map((f) => (f.id === id ? { ...f, check: false } : f)),
               )
             }
-            setChoices={(c) => setFile({ ...file, choices: c })}
+            setChoices={(choices, settled) =>
+              setFile({ ...file, choices, settled })
+            }
             setContext={(c) => setFile({ ...file, context: c })}
             back={() => move(0)}
             next={() => {
@@ -333,7 +347,8 @@ function App() {
                 ),
               );
             }}
-            back={() => move(1)}
+            findings={findings}
+            back={() => move(file.purpose === "incident" ? 1 : 0)}
           />
         )}
         <footer>

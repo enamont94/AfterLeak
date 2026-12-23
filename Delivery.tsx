@@ -5,10 +5,13 @@ export function Delivery({
   en,
   rows,
   name,
+  situation,
 }: {
   en: boolean;
   rows: Row[];
   name: string;
+  /** What the plan rests on, so that a shared plan never overstates it. */
+  situation: string;
 }) {
   const t = translate(en);
   const [email, setEmail] = useState("");
@@ -16,7 +19,7 @@ export function Delivery({
   const [status, setStatus] = useState("");
   const [open, expand] = useState(false);
   const preview = React.useRef<HTMLTextAreaElement>(null);
-  const { body, subject } = report(en, rows, include ? name : "");
+  const { body, subject } = report(en, rows, include ? name : "", situation);
   const uri = draft(email, subject, body);
   React.useEffect(() => {
     setStatus("");

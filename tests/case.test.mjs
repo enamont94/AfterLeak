@@ -63,13 +63,25 @@ test("imported cases are rebuilt from known fields only", () => {
     reuse: true,
     secured: false,
     phished: false,
+    blocked: false,
+    mfa: false,
+    age: "",
     country: "FR",
   });
+  // A case saved by an earlier version opens as an incident, nothing invented.
+  assert.equal(c.purpose, "incident");
+  assert.deepEqual([c.watch, c.settled, c.law], [[], {}, "XX"]);
+  const bad = restore({ v: 1, purpose: "x", watch: ["iban", "no"], law: "ZZ" });
+  assert.deepEqual(
+    [bad.purpose, bad.watch, bad.law],
+    ["incident", ["iban"], "XX"],
+  );
   assert.deepEqual(c.done, ["bank"]);
   assert.equal(c.notes.length, 4000);
   assert.equal(c.history.length, 1);
   assert.ok(!("extra" in c) && !("polluted" in c));
-  for (const bad of [null, 3, {}, { v: 2 }]) assert.throws(() => restore(bad));
+  for (const wrong of [null, 3, {}, { v: 2 }])
+    assert.throws(() => restore(wrong));
 });
 test("edited letters are kept, bounded and filtered", () => {
   const c = restore({

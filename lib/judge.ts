@@ -2,7 +2,7 @@ import { analyze, explanations, type Finding, type Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
 import { report, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
-import { unwrap } from "./spans.ts";
+import { spans, unwrap } from "./spans.ts";
 /**
  * A proposal, and whether the person must answer before it counts. Until then
  * the item is never treated as cleared: see `untilAnswered`.
@@ -11,6 +11,10 @@ export type Proposal = Finding & {
   check?: boolean;
   /** Named without any claim, for instance in the advice pages. */
   cited?: boolean;
+  /** Where the proposal comes from. A person's correction is kept apart. */
+  source: "rules" | "model" | "both" | "disagreement" | "catalogue" | "unread";
+  /** Where the item is named in the text that was read. */
+  at: { start: number; end: number }[];
 };
 /** Below these probabilities the reader abstains and asks. */
 export const thresholds = { exposed: 0.8, noise: 0.9 };
@@ -58,6 +62,9 @@ export function passages(text: string, at: { start: number; end: number }[]) {
   return quoted.join(" […] ");
 }
 
+const places = (at: { id: string; start: number; end: number }[], id: string) =>
+  at.filter((s) => s.id === id).map(({ start, end }) => ({ start, end }));
+
 /**
  * Items no claim was read about. Named in the advice only: shown apart, without
  * a question. Named in the report itself: ask.
@@ -75,6 +82,8 @@ function others(text: string, known: Set<string>): Proposal[] {
         group: taxonomy.find((x) => x.id === id)!.group,
         status: unknown as Status,
         ...kind,
+        source: "unread",
+        at: places(at, id),
         evidence: passages(
           text,
           at.filter((s) => s.id === id),
@@ -87,8 +96,16 @@ function others(text: string, known: Set<string>): Proposal[] {
   );
 }
 
-/** Proposals made by the language model, with its doubts kept. */
+/** Rules that settle an item from the grammar of one plain sentence. */
+const plain = /^AL3-(?:contrast-scope|neither-nor|scope-denial|denial|table)-/;
+
+/**
+ * Proposals made by the language model and compared with the rules. The model is
+ * never alone in clearing an item, and an opposite reading by the rules always
+ * leads to a question.
+ */
 export function judge(text: string, readings: Reading[]): Proposal[] {
+  const second = new Map(analyze(report(text)).map((f) => [f.id, f]));
   const claims = readings.flatMap(({ id, probabilities: p, spans }) => {
     const group = taxonomy.find((x) => x.id === id)!.group;
     const noise = p[5];
@@ -100,7 +117,11 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
     }
     const status = answers[top] as Status;
     const sure = p[top];
+    const other = second.get(id);
+    const denied =
+      other?.status === excluded && plain.test(other.ruleId) && top < 2;
     const check =
+      denied ||
       // Clearing an exposed item is the costliest error: always ask.
       status === excluded ||
       status === conflict ||
@@ -114,8 +135,20 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
         group,
         status,
         check,
+        source: denied
+          ? "disagreement"
+          : other?.status === status
+            ? "both"
+            : other && other.status !== unknown && status !== unknown
+              ? "disagreement"
+              : "model",
+        at: spans.map(({ start, end }) => ({ start, end })),
         evidence: passages(text, spans),
-        confidence: check ? "low" : sure >= 0.95 ? "high" : "medium",
+        confidence: check
+          ? "low"
+          : sure >= 0.95 && other?.status === status
+            ? "high"
+            : "medium",
         reason,
         reasonEn,
         ruleId: "AL4-reader-" + id,
@@ -128,8 +161,11 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
 /** Proposals made by the rules alone, when the reader is not installed. */
 export function judgeByRules(raw: string): Proposal[] {
   const text = unwrap(raw);
-  const claims = analyze(report(text)).map((f) => ({
+  const named = spans(text);
+  const claims = analyze(report(text)).map((f): Proposal => ({
     ...f,
+    source: "rules",
+    at: places(named, f.id),
     // Measured: the rules are reliable when they report an exposure, much less
     // when they clear an item or cannot tell.
     check:

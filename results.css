@@ -75,6 +75,18 @@
   margin-top: 8px;
   font-size: 15px;
 }
+.results .situation {
+  border-left: 2px solid #8a8a90;
+  padding: 2px 0 2px 18px;
+  margin: 26px auto 0;
+  max-width: 620px;
+}
+.results .situation p {
+  margin: 6px 0 0;
+}
+.results blockquote {
+  overflow-wrap: anywhere;
+}
 .results .exposure dl {
   margin: 0;
 }
@@ -240,6 +252,7 @@
   .results summary {
     list-style: none;
   }
+  .results .screen-only,
   .results .delivery,
   .results .report-end,
   .results .next-action a,

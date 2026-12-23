@@ -2,7 +2,9 @@ import { useState } from "react";
 import type { Proposal } from "./lib/judge";
 import { Intake } from "./Intake";
 import { Lookup } from "./Lookup";
-import { category, translate } from "./ui";
+import { category, groupNames, translate } from "./ui";
+import { taxonomy } from "./taxonomy";
+import type { Case } from "./lib/case";
 import type { Mail } from "./lib/eml";
 
 export type Door = "search" | "notice" | "protect";
@@ -31,12 +33,29 @@ export function Start({
   setMail: (m: Mail | undefined) => void;
   review: (
     findings: Proposal[],
-    from: { origin?: string; notice?: boolean; suspect?: boolean },
+    from: Partial<Pick<Case, "origin" | "notice" | "suspect">>,
   ) => void;
-  protect: (ids: string[]) => void;
+  /** Never about a breach: the person wants to protect these. */
+  protect: (purpose: "prevention" | "password", ids: string[]) => void;
 }) {
   const t = translate(en);
   const [picked, pick] = useState<string[]>([]);
+  const choice = (id: string) => (
+    <label key={id} className="pick">
+      <input
+        type="checkbox"
+        checked={picked.includes(id)}
+        onChange={() =>
+          pick(
+            picked.includes(id)
+              ? picked.filter((x) => x !== id)
+              : [...picked, id],
+          )
+        }
+      />
+      {category(id, en)}
+    </label>
+  );
   const doors: [Door, string, string][] = [
     [
       "notice",
@@ -51,7 +70,7 @@ export function Start({
     [
       "protect",
       t("Je souhaite me protéger", "I want to protect myself"),
-      t("Partir des données exposées", "Start from the exposed data"),
+      t("Agir avant toute fuite", "Act before any breach"),
     ],
   ];
   return (
@@ -83,43 +102,48 @@ export function Start({
         />
       )}
       {door === "search" && (
-        <Lookup en={en} review={(f, origin) => review(f, { origin })} />
+        <Lookup
+          en={en}
+          review={(f, origin) => review(f, { origin })}
+          replace={() => protect("password", ["password"])}
+        />
       )}
       {door === "protect" && (
         <div id="protect">
           <p>
             {t(
-              "Cochez ce qui pourrait circuler. Votre plan s’affiche ensuite, sans autre question.",
-              "Tick whatever may be in circulation. Your plan appears next, with no further questions.",
+              "Cochez ce que vous voulez protéger. Votre plan de prévention s’affiche ensuite. Il ne dit pas que ces données ont fuité.",
+              "Tick what you want to protect. Your prevention plan appears next. It does not say this data has leaked.",
             )}
           </p>
-          <div className="picks">
-            {common.map((id) => (
-              <label key={id} className="pick">
-                <input
-                  type="checkbox"
-                  checked={picked.includes(id)}
-                  onChange={() =>
-                    pick(
-                      picked.includes(id)
-                        ? picked.filter((x) => x !== id)
-                        : [...picked, id],
-                    )
-                  }
-                />
-                {category(id, en)}
-              </label>
+          <div className="picks">{common.map(choice)}</div>
+          <details className="more">
+            <summary>
+              {t("Voir toutes les catégories", "See all categories")}
+            </summary>
+            {groupNames.map((names, i) => (
+              <fieldset key={i}>
+                <legend>{names[en ? 1 : 0]}</legend>
+                <div className="picks">
+                  {taxonomy
+                    .filter((x) => x.group === i && !common.includes(x.id))
+                    .map((x) => choice(x.id))}
+                </div>
+              </fieldset>
             ))}
-          </div>
+          </details>
           <div className="row actions">
             <button onClick={() => review([], {})}>
-              {t("Voir toutes les catégories", "See all categories")}
+              {t(
+                "Je pense que mes données ont fuité",
+                "I think my data has leaked",
+              )}
             </button>
-            <button className="primary" onClick={() => protect(picked)}>
-              {picked.length
-                ? t("Créer mon plan", "Create my plan")
-                : t("Voir le plan général", "See the general plan")}{" "}
-              →
+            <button
+              className="primary"
+              onClick={() => protect("prevention", picked)}
+            >
+              {t("Créer mon plan de prévention", "Create my prevention plan")} →
             </button>
           </div>
         </div>

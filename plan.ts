@@ -12,7 +12,7 @@ export function displayName(raw: string) {
     .replace(/ +/g, " ")
     .slice(0, 32);
 }
-export function report(en: boolean, rows: Row[], name: string) {
+export function report(en: boolean, rows: Row[], name: string, situation = "") {
   const who = displayName(name);
   const subject = en
     ? "AfterLeak — Your action plan"
@@ -22,6 +22,7 @@ export function report(en: boolean, rows: Row[], name: string) {
   const body = [
     greeting,
     subject + " (" + completed + "/" + rows.length + ")",
+    ...(situation ? [situation] : []),
     ...rows.map(
       (r) =>
         (r.checked ? "[x] " : "[ ] ") +

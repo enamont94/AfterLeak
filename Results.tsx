@@ -5,7 +5,13 @@ import { CaseFile } from "./CaseFile";
 import { Letters } from "./Letters";
 import { advisories } from "./providers";
 import type { Case } from "./lib/case";
-import { translate } from "./ui";
+import { situationOf, situations } from "./lib/situation";
+import { policyVersion } from "./remediation";
+import { riskVersion } from "./risk";
+import { taxonomyVersion } from "./taxonomy";
+import type { Proposal } from "./lib/judge";
+import { useState } from "react";
+import { labels, provenance, translate } from "./ui";
 import "./results.css";
 
 type Props = {
@@ -22,6 +28,7 @@ type Props = {
   context: Context;
   file: Case;
   setFile: (c: Case) => void;
+  findings: Proposal[];
   toggle: (id: string, title: string) => void;
   back: () => void;
 };
@@ -40,11 +47,24 @@ export function Results({
   context,
   file,
   setFile,
+  findings,
   toggle,
   back,
 }: Props) {
   const t = translate(en);
-  const { done, origin } = file;
+  const { done, origin, purpose, watch } = file;
+  const [quotes, showQuotes] = useState(false);
+  const incident = purpose === "incident";
+  const situation = situationOf({
+    purpose,
+    suspect: file.suspect,
+    confirmed,
+    possible,
+    conflicting,
+    excluded,
+    unknown,
+  });
+  const { name: state, happened, means } = situations[situation];
   const { level, risks, actions } = assess(
     en,
     confirmed,
@@ -55,6 +75,8 @@ export function Results({
       unresolved: unknown.length > 0,
       notice: file.notice,
       suspect: file.suspect,
+      purpose,
+      watch,
     },
   );
   const stages = [...new Set(actions.map((x) => x.priority))];
@@ -65,14 +87,34 @@ export function Results({
     dateStyle: "long",
   }).format(new Date());
   const groups = [
-    { label: t("Déclarées", "Reported"), ids: confirmed },
+    {
+      label: file.suspect
+        ? t("Annoncées par le message", "Claimed by the message")
+        : t("Déclarées", "Reported"),
+      ids: confirmed,
+    },
     { label: t("Possibles", "Possible"), ids: possible },
     { label: t("Écartées", "Excluded"), ids: excluded },
-    {
-      label: t("À clarifier", "Unresolved"),
-      ids: [...conflicting, ...unknown],
-    },
+    { label: t("Contradictoires", "Conflicting"), ids: conflicting },
+    { label: t("À préciser", "Unknown"), ids: unknown },
   ];
+  const chosen = [
+    ...confirmed,
+    ...possible,
+    ...conflicting,
+    ...excluded,
+    ...unknown,
+  ];
+  const settledBy = {
+    analysis: t("lu par l’analyse", "read by the analysis"),
+    agreed: t("confirmé par vous", "confirmed by you"),
+    corrected: t("corrigé par vous", "corrected by you"),
+    added: t("ajouté par vous", "added by you"),
+  };
+  const moment = new Intl.DateTimeFormat(en ? "en-GB" : "fr-FR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
   const names = (ids: string[]) =>
     taxonomy
       .filter((x) => ids.includes(x.id))
@@ -88,22 +130,19 @@ export function Results({
         <h1 tabIndex={-1}>
           {name
             ? t("Plan pour " + name, name + "’s action plan")
-            : t("Votre plan d’action", "Your action plan")}
+            : purpose === "prevention"
+              ? t("Votre plan de prévention", "Your prevention plan")
+              : t("Votre plan d’action", "Your action plan")}
         </h1>
-        <p>
-          {t(
-            "Ce plan suit vos réponses. Il ne confirme pas la fuite et ne mesure pas sa probabilité.",
-            "This plan follows your answers. It does not confirm the breach or estimate its probability.",
-          )}
-        </p>
-        {file.suspect && (
-          <p className="problem" role="note">
-            {t(
-              "Le message d’origine présente des signes d’arnaque. Ne le suivez pas avant d’avoir vérifié auprès de l’organisme.",
-              "The original message shows signs of a scam. Do not follow it until you have checked with the organization.",
-            )}
-          </p>
-        )}
+        <section
+          className="situation"
+          data-situation={situation}
+          aria-label={t("Votre situation", "Your situation")}
+        >
+          <small>{state[en ? 1 : 0]}</small>
+          <p>{t(...happened)}</p>
+          <p className={file.suspect ? "problem" : undefined}>{t(...means)}</p>
+        </section>
         <div className="next-action" aria-live="polite">
           {todo.length ? (
             <>
@@ -129,7 +168,9 @@ export function Results({
         <div className="report-stats">
           <div>
             <small>{t("Niveau de priorité", "Priority level")}</small>
-            <div className="report-value">{level}</div>
+            <div className="report-value">
+              {purpose === "prevention" ? t("Prévention", "Prevention") : level}
+            </div>
           </div>
           <div>
             <small>{t("Actions faites", "Actions done")}</small>
@@ -159,11 +200,14 @@ export function Results({
             <option value="EU">
               {t("Autre pays de l’Union européenne", "Another EU country")}
             </option>
+            <option value="UK">{t("Royaume-Uni", "United Kingdom")}</option>
             <option value="US">{t("États-Unis", "United States")}</option>
+            <option value="CA">Canada</option>
+            <option value="CH">{t("Suisse", "Switzerland")}</option>
             <option value="XX">{t("Autre pays", "Elsewhere")}</option>
           </select>
         </label>
-        {context.country !== "FR" && context.country !== "US" && (
+        {(context.country === "XX" || context.country === "EU") && (
           <p className="report-caption">
             {t(
               "AfterLeak connaît surtout les démarches françaises. Cherchez aussi le site officiel d’aide aux victimes de votre pays.",
@@ -181,6 +225,7 @@ export function Results({
       <Delivery
         en={en}
         name={name}
+        situation={state[en ? 1 : 0] + ". " + happened[en ? 1 : 0]}
         rows={actions.map((x) => ({
           priority: x.priority,
           title: x.title,
@@ -266,15 +311,24 @@ export function Results({
         ))}
       </div>
       <div className="exposure">
-        <h2>{t("Ce que vous risquez", "What you are up against")}</h2>
+        <h2>
+          {incident
+            ? t("Ce que vous risquez", "What you are up against")
+            : t(
+                "Ce que ces données permettraient",
+                "What this data would allow",
+              )}
+        </h2>
         {risks.length ? (
           risks.map((risk, i) => (
             <details key={risk.id} className="risk" open={i < 2}>
               <summary>
                 {risk.title}
-                <span className="flag" data-rank={risk.rank}>
-                  {risk.level}
-                </span>
+                {purpose !== "prevention" && (
+                  <span className="flag" data-rank={risk.rank}>
+                    {risk.level}
+                  </span>
+                )}
               </summary>
               <p>{risk.why}</p>
               <dl>
@@ -317,20 +371,69 @@ export function Results({
         ) : (
           <p>
             {t(
-              "Vérifiez d’abord quelles données ont été touchées.",
-              "First check which data was affected.",
+              incident
+                ? "Vérifiez d’abord quelles données ont été touchées."
+                : "Choisissez des données à protéger pour voir ce qu’elles permettraient.",
+              incident
+                ? "First check which data was affected."
+                : "Choose data to protect to see what it would allow.",
             )}
           </p>
         )}
-        <h2>{t("Données examinées", "Data reviewed")}</h2>
-        <dl>
-          {groups.map(({ label, ids }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{names(ids) || t("Aucune", "None")}</dd>
-            </div>
-          ))}
-        </dl>
+        <h2>
+          {incident
+            ? t("Données examinées", "Data reviewed")
+            : t("Données à protéger", "Data to protect")}
+        </h2>
+        {incident ? (
+          <>
+            <dl id="reviewed">
+              {groups.map(({ label, ids }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{names(ids) || t("Aucune", "None")}</dd>
+                </div>
+              ))}
+            </dl>
+            {chosen.length > 0 && (
+              <details id="reasons">
+                <summary>
+                  {t("Sur quoi repose chaque ligne", "What each line rests on")}
+                </summary>
+                <ul>
+                  {chosen.map((id) => {
+                    const f = findings.find((x) => x.id === id);
+                    return (
+                      <li key={id}>
+                        {names([id])} : {labels[file.choices[id]][en ? 1 : 0]},{" "}
+                        {settledBy[file.settled[id] ?? "analysis"]}
+                        {f && " (" + provenance(f, en) + ")"}.
+                        {quotes && f && <blockquote>{f.evidence}</blockquote>}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {findings.length > 0 && (
+                  <label className="item screen-only">
+                    <input
+                      type="checkbox"
+                      checked={quotes}
+                      onChange={() => showQuotes(!quotes)}
+                    />
+                    {t(
+                      "Citer les phrases de la notification ici et dans le PDF",
+                      "Quote the notice’s sentences here and in the PDF",
+                    )}
+                  </label>
+                )}
+              </details>
+            )}
+          </>
+        ) : (
+          <p>
+            {names(watch) || t("Aucune en particulier", "None in particular")}
+          </p>
+        )}
         <button type="button" onClick={back}>
           {t("Modifier mes réponses", "Edit answers")}
         </button>
@@ -353,6 +456,57 @@ export function Results({
             </li>
           ))}
         </ul>
+      </div>
+      <div className="method">
+        <h2>{t("Méthode et limites", "Method and limits")}</h2>
+        <ul>
+          <li>
+            {t(
+              "L’analyse lit le texte sur votre appareil, avec des règles et, si vous l’avez installé, un petit modèle local. Elle peut se tromper : vos corrections l’emportent toujours.",
+              "The analysis reads the text on your device, with rules and, if you installed it, a small local model. It can be wrong: your corrections always prevail.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Ce plan ne confirme pas une fuite. Le niveau de priorité classe les actions : ce n’est ni une note ni une probabilité.",
+              "This plan does not confirm a breach. The priority level ranks the actions: it is neither a score nor a probability.",
+            )}
+          </li>
+          <li>
+            {t(
+              "Chaque action cite une source officielle et sa date de consultation. Une démarche peut avoir changé depuis.",
+              "Each action cites an official source and the date it was checked. A procedure may have changed since.",
+            )}
+          </li>
+        </ul>
+        <small>
+          {t("Versions : ", "Versions: ")}
+          {t("catégories", "categories")} {taxonomyVersion} ·{" "}
+          {t("risques", "risks")} {riskVersion} · {t("actions", "actions")}{" "}
+          {policyVersion}
+        </small>
+        <div className="print-only">
+          {file.history.length > 0 && (
+            <>
+              <h3>{t("Chronologie", "Timeline")}</h3>
+              <ul>
+                {file.history.map((h, i) => (
+                  <li key={i}>
+                    {moment.format(new Date(h.at))} · {h.what}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h3>{t("Sources", "Sources")}</h3>
+          <ul>
+            {[...new Set(actions.map((a) => a.source))].map((s) => (
+              <li key={s}>
+                {s} ({actions.find((a) => a.source === s)!.checkedOn})
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="report-end">
         <a href="#plan-top">{t("Haut du plan", "Back to top")} ↑</a>
