@@ -1,12 +1,50 @@
 # Benchmark of version 0.8.3
 
-23 December 2026. Engine frozen at commit `2e1d993`, with the fingerprints of the sealed texts in the same commit ([SEALED](../evaluation/SEALED)). The texts were then opened once, and the engine was not tuned on them. Rules set beforehand: [protocol](../evaluation/PROTOCOL-7.md). Previous report: [0.8.1](history/BENCHMARK_0.8.1.md).
+23 December 2026. Rules set beforehand: [protocol](../evaluation/PROTOCOL-7.md). Previous report: [0.8.1](history/BENCHMARK_0.8.1.md).
 
 **What these figures are.** Automatic measures. The expected answers come from AI agents, not people. Nobody using the product was observed.
 
 ## Verdict
 
-**The fixes of 0.8.3 correct the defects they aimed at, but hardly change the results on unseen texts.** No exposed data was proposed as spared. The V1 goals are missed.
+**0.8.3 is safer on wordings that were found and fixed, but its scores on unseen texts are those of 0.8.2.** The V1 goals are missed.
+
+## Three tests, three states of the engine
+
+The engine changed between them, so no single figure describes the shipped version on wholly unseen texts.
+
+| Test                                                 | Engine    | Unseen by it?            |                      Exposures never shown | Exposed data suggested as spared |
+| ---------------------------------------------------- | --------- | ------------------------ | -----------------------------------------: | -------------------------------: |
+| A. 18 real American letters and 80 fictional notices | `2e1d993` | Yes                      |                                  15 of 369 |                                0 |
+| B. 80 more fictional notices, 68 French              | `4702b38` | Yes                      |                                   4 of 243 |      **2**, each with a question |
+| C. 100 plain sentences by the auditor                | `6fd1334` | Yes                      | 6 of 101, 2 of them quoted as unrecognized |                                0 |
+| A and B again                                        | shipped   | **No**, regression check |                                  19 of 612 |                                0 |
+
+Default rules; the reader gives 17 for A, 4 for B and never a wrong "spared". Fingerprints were committed before each opening ([SEALED](../evaluation/SEALED)).
+
+**Test A missed a serious regression.** An [independent AI auditor](#what-the-audit-found) then found that `2e1d993` ignored "Your passwords were stolen". 98 texts had not shown it. A good score on such a set does not prove safety. After the corrections, B and C were written afresh. The two wrong suggestions of B, two items that "may have been" published or seen, were corrected afterwards, as were two of the four silent misses of C.
+
+### Test B in detail
+
+| Engine         | Micro-F1, 0.8.2 → 0.8.3 | 95% interval | Macro-F1, category / status | Critical exposures missed | Questions per notice | Right when it does not ask |
+| -------------- | ----------------------: | -----------: | --------------------------: | ------------------------: | -------------------: | -------------------------: |
+| Precise reader |             89.5 → 88.9 |        86–92 |                 82.1 / 88.0 |                   0 of 28 |                  0.9 |                        94% |
+| Rules, default |             80.9 → 80.8 |        74–86 |                 76.5 / 70.2 |                   1 of 28 |                  2.4 |                        90% |
+
+Plans on its 64 notices that are not scams, once the questions are answered right: 62 complete with the rules, 63 with the reader, **no urgent action missing out of 96**. With no answer at all: 7 and 1 missing. On 12 messages without a breach, neither engine claimed one.
+
+### What the audit found
+
+An AI agent that had not written the fixes looked for failures in three rounds, with sentences of its own. It is not a human or professional audit.
+
+| Round | Findings                            | Serious                                                                                                                                                                |
+| ----- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 11                                  | "Your passwords…" ignored (new); "without encryption" read as "spared" (old); login details without password advice; "I think my data has leaked" led to an empty plan |
+| 2     | 7, and 15 of 83 new sentences wrong | "was not encrypted" read as "spared"; access codes, password manager and patient file missed                                                                           |
+| 3     | 5, none critical                    | A card's "code secret" read as a password (corrected)                                                                                                                  |
+
+In round 3, 1 of 21 items really cleared was shown as exposed: "phone numbers were left alone". Not corrected. The [100 sentences](../evaluation/audit-sentences.mjs) with their expected answers are published.
+
+## Test A in detail
 
 | Unseen texts                    | Engine         | Exposures never shown | Proposed as spared by mistake | Critical exposures missed | Micro-F1, 0.8.2 → 0.8.3 | 95% interval |
 | ------------------------------- | -------------- | --------------------: | ----------------------------: | ------------------------: | ----------------------: | -----------: |
@@ -38,7 +76,7 @@ This matters more than the score. The plan drawn from the answers is compared wi
 
 The last case supposes a person who makes no mistake. It is an upper limit, not a result with people. The two urgent actions missing there are telling the employer and the advice against blackmail: the data that triggers them is not among the 19 common boxes.
 
-0.8.2 and 0.8.3 give the same figures in this table.
+0.8.2 and `2e1d993` give the same figures in this table. In the shipped version, browsing history also triggers the advice against blackmail, so on real letters this last row becomes 1 of 50: "history" is not among the common boxes.
 
 On the 61 older letters, the same calculation gives 56 complete plans and 193 of 195 urgent actions: the figures published for 0.8.2 were reproduced.
 
@@ -67,7 +105,7 @@ On the test machine, half of the fictional notices were read in under 0.2 s and 
 
 ## Reproduce
 
-The fictional notices are in [`evaluation/final-10.psv`](../evaluation/final-10.psv). The letters are public but not copied here: [labels and links](../evaluation/real-6.tsv).
+The fictional notices are in [`final-10.psv`](../evaluation/final-10.psv) and [`final-11.psv`](../evaluation/final-11.psv). The letters are public but not copied here: [labels and links](../evaluation/real-6.tsv).
 
 ```sh
 node research/dump.mjs /tmp/data.json evaluation/final-10.psv

@@ -2,6 +2,8 @@
 
 23 décembre 2026, version 0.8.2-beta.1, commit `40881f0`. L'application n'a pas été modifiée.
 
+> **Mise à jour, version 0.8.3-beta.1 :** le défaut de S5 est corrigé, il devient une question. Dans S3, le nom de la mutuelle aussi. Chaque page citée par une action a été lue ; quatre actions relèvent de l'usage courant. Le reste de ce rapport décrit la 0.8.2.
+
 **Aucune personne n'a été observée.** Tout ce qui suit vient de textes annotés par des agents d'IA, d'un robot et de pages officielles.
 
 ## Conclusion

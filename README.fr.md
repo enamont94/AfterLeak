@@ -8,7 +8,7 @@
 
 Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulent ? AfterLeak vous aide à comprendre ce qui s’est passé, ce que vous risquez et quoi faire en premier. C’est gratuit, sans compte, et tout se passe dans votre navigateur, en français ou en anglais.
 
-> **Bêta publique, version 0.8.2-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
+> **Bêta publique, version 0.8.3-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
 
 ## Ce que vous pouvez faire
 
@@ -36,19 +36,17 @@ Un organisme présent dans la liste ne signifie pas que vos données ont été p
 
 Sur des textes que le moteur n’avait jamais vus, scellés avant le test et ouverts une seule fois :
 
-| Test                            | Avec le lecteur précis | Sans lui |
-| ------------------------------- | ---------------------: | -------: |
-| 61 vraies lettres américaines   |             **67,1 %** |   58,5 % |
-| 8 vrais communiqués en français |             **42,2 %** |   27,8 % |
-| 120 notifications fictives      |             **83,2 %** |   67,3 % |
+| Test                          | Avec le lecteur précis | Sans lui |
+| ----------------------------- | ---------------------: | -------: |
+| 18 vraies lettres américaines |             **74,9 %** |   56,1 % |
+| 80 notifications fictives     |             **88,9 %** |   80,8 % |
 
-Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint.** Sur les mêmes textes, la version 0.8.0 obtenait 66,4 %, 41,1 % et 83,0 % : le progrès est faible.
+Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint,** et la version 0.8.2 obtenait à peu près autant sur ces textes. Le moteur a été corrigé après chaque test : aucun ne porte donc sur la version exacte en ligne ([détails](docs/BENCHMARK_RESULTS.md)). En 0.8.1, 61 autres vraies lettres donnaient 67,1 % et 8 communiqués publics français 42,2 %.
 
-- **Cette donnée est-elle exposée, oui ou non ?** Sur cette question plus simple, le score atteint 88,7 % sur les vraies lettres. Une grande part du reste concerne des données citées seulement dans les pages de conseils, ou la nuance entre « a été » et « a pu être ».
-- **Il ne voit pas tout :** 63 expositions sur 808 n’ont jamais été affichées, dont 12 des 192 plus sensibles. Les mots qu’il ne reconnaît pas sont listés, et vous pouvez toujours ajouter une donnée.
-- **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait jamais seul : il montre la phrase et vous interroge. Dans ce test, il ne l’a jamais proposé à tort ; dans le précédent, une fois sur 869.
-- **Il est trop sûr de lui sur les vraies lettres :** 39 % des réponses données sans question diffèrent de la réponse attendue.
-- **Le français n’est mesuré que sur 16 communiqués publics,** en deux tests. Aucune lettre personnelle pour l’instant.
+- **Il ne voit pas tout :** 19 expositions sur 612 n’ont jamais été affichées. Sur 100 phrases simples écrites par un auditeur IA indépendant, 6 sur 101. Les mots qu’il ne reconnaît pas sont souvent cités, et vous pouvez toujours ajouter une donnée. Relisez votre notification.
+- **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait jamais seul : il montre la phrase et vous interroge. Il l’a proposé deux fois à tort dans ces tests ; les deux cas sont corrigés.
+- **Il est trop sûr de lui sur les vraies lettres :** avec le lecteur, 31 % des réponses données sans question diffèrent de la réponse attendue.
+- **Aucune lettre personnelle en français** n’a encore été testée.
 - **Alerte sur les arnaques :** 91 arnaques fictives sur 100 signalées, mais aussi 4 vrais messages sur 100 (mesure de la version 0.7, inchangée depuis).
 - **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, des règles plus simples lisent le texte et posent plus de questions.
 - **Toutes les réponses attendues viennent d’agents d’IA**, pas de personnes. Les textes fictifs aussi.

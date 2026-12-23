@@ -1,6 +1,6 @@
 # Maturity score
 
-**70 out of 100**, on 23 December 2026, for 0.8.1-beta.1, unchanged by the two fixes of 0.8.2. The target was 95. This is an internal judgment, about five points either way, not a certification. Same grid since 0.7.0.
+**70 out of 100**, on 23 December 2026, for 0.8.3-beta.1, unchanged since 0.8.1. No area earned a point: the scores on unseen texts did not move, and what is missing now needs people. Figures in the table are those of 0.8.1. The target was 95. This is an internal judgment, about five points either way, not a certification. Same grid since 0.7.0.
 
 | Area               |     Max |  0.6.0 |  0.7.0 |  0.8.0 |  0.8.1 | Evidence                                                                                                                                  | Missing points                                                    |
 | ------------------ | ------: | -----: | -----: | -----: | -----: | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |

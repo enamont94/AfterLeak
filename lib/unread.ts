@@ -27,7 +27,7 @@ const debris =
   /^(?:dont|which|what|whether|tout|suite|also|aussi|yours|both|based|out|taken|leaked|exposed|scraped|first|heads|donc|so|as|one|cher|chère|chers|hi|compromise?|january|janvier|february|février|march|mars|april|avril|may|mai|june|juin|july|juillet|august|août|september|septembre|october|octobre|november|novembre|december|décembre|never|l['’]une?)(?![\p{L}])|^\p{L}+ed$/iu;
 // What a letter gives or asks for, rather than data that were held.
 const errand =
-  /(?<!\p{L})(?:codes?|membership|enrol?lment|activation|rights?|notices?|identity|consumer|circumstances|monitoring|services|authorities|permission|colis|agence|questions?|signalement|complaint|steps?|avis|réponse|demande)(?!\p{L})/iu;
+  /(?<!\p{L})(?:codes?|vie privée|private life|membership|enrol?lment|activation|rights?|notices?|identity|consumer|circumstances|monitoring|services|authorities|permission|colis|agence|questions?|signalement|complaint|steps?|avis|réponse|demande)(?!\p{L})/iu;
 const belongings =
   /(?<![\p{L}'’])(?:vos|votre|your)\s[\p{L}\p{N}'’ -]{3,60}?(?=\s(?:ont|a|sont|est|était|étaient|avaient|avait|figur\p{L}+|were|was|has|have|had|may|might|could|is|are|n['’]|peu\p{L}+|pourr\p{L}+)(?!\p{L})|[.,;:!?()\n]|$)/giu;
 export function unread(text: string): Unread[] {

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.8.3-beta.1 — 23 December 2026
+
+Reliability only: no new feature, category, animation or model.
+
+### Fixed
+
+- **Data that was exposed is no longer lost or suggested as spared** in wordings found by an independent AI audit: "without encryption", "was not encrypted", "savings account" in French ("épargne"), "may have been read". Doubtful wording now becomes a question.
+- "Your login details", "access codes" and "password manager" lead to a question about the password. Bank login details lead to one about bank details. A card's "code secret" is asked as a PIN.
+- When a message says that something of yours was taken and AfterLeak does not recognize it, it quotes the words and asks you to say what they are.
+- An online space "reachable without a password", or the organization's own passwords, no longer make your password look stolen.
+- "I think my data has leaked" now gives the advice for the data you ticked. It gave an almost empty plan.
+- Asking your bank about a card and blocking it are two separate actions, so an old tick cannot hide the second.
+- Blackmail advice also appears for photos, browsing history and personnel files. A step was added for a child's data.
+- The text export now holds the country, the data, the risks, the limits and the sources, like the PDF.
+- "Clear all" also unticks the first page. French letters no longer write "de les" or "à le".
+
+### Changed
+
+- The actions come right after the summary: on a phone, the list starts at 1.1 screens instead of 2.6 to 2.8.
+- Every page cited by an action has now been read, in full or in part. Four actions rest on common practice and say so.
+
+### Measured
+
+Scores on unseen texts did not improve. [Results, including what the first test failed to see](docs/BENCHMARK_RESULTS.md).
+
 ## 0.8.2-beta.1 — 23 December 2026
 
 Two fixes from the [product value audit](docs/PRODUCT_VALUE_AUDIT.md). The engine and the list of categories are unchanged.

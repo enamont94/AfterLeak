@@ -1,29 +1,25 @@
 # Decision: conditional go
 
-23 December 2026, version 0.8.1-beta.1. It replaces the decision made for 0.8.0-beta.1.
+23 December 2026, version 0.8.3-beta.1. It replaces the decision made for 0.8.1-beta.1.
 
 | Question                                | Decision               |
 | --------------------------------------- | ---------------------- |
-| Put version 0.8.1 in the public beta?   | **Go**                 |
-| Pilot with people?                      | **Go**, the priority   |
+| Put version 0.8.3 in the public beta?   | **Go**                 |
+| Test with people?                       | **Go**, the priority   |
 | Stable version 1.0, wide promotion?     | **No go**              |
 | Let the engine decide without a person? | **No go**, permanently |
 
-**Why go.** On 189 unseen texts it hides slightly fewer exposures than 0.8.0 (63 instead of 66 of 808) and never suggests a wrong exclusion. Its advice was compared with the official pages that could be read.
+**Can it be recommended to a real victim, used alone?** Yes, with a condition: as a guided checklist, by someone who rereads the notice, answers the questions and ticks what is missing. It must not be presented as a reliable reader: it still misses about 3 exposures in 100 on test notices and 6 in 100 on varied plain sentences. This is the judgment of the project and of an AI auditor, not of a professional.
 
-**Why conditional.** The goals are missed ([benchmark](BENCHMARK_RESULTS.md)): 67.1% on real letters, 93.8% of critical exposures shown. No person has tested the product, and no professional has read its advice.
+**Can it be published as a stable version?** No. Nine of the [14 conditions](V1_READINESS.md) are not met. Most need people, phones or professionals.
 
-**Did the engine become more reliable?** Barely: +0.7 points on real letters. What improved most is our knowledge of it. Two other approaches were tried and rejected ([comparison](MODEL_COMPARISON.md)). Word lists raise the scores on known texts and almost nothing else. Real notices labelled by people are the next lever.
+**What this version taught us.** A sealed test of 98 texts let through a serious defect that an auditor found with one plain sentence. Scores alone cannot prove safety.
 
-**Pivot already made in part.** The engine no longer decides that data is safe; it asks. Go the whole way, to a checklist without automatic reading, if the pilot shows one of these:
+**Pivot already made in part.** The engine no longer decides that data is safe; it asks. Go the whole way, to a checklist without automatic reading, if the test shows one of these:
 
 - people confirm wrong proposals without reading them;
-- the plan does no better than an official leaflet;
+- the plan does no better than free web search or an official leaflet;
 - the reader stays below 90% on real French notices labelled by people.
-
-## Conditions to lift
-
-See [V1_READINESS.md](V1_READINESS.md). The first ones need people, not code.
 
 ## Risks
 

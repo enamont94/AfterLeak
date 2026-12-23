@@ -92,7 +92,7 @@ export const synonyms: Record<string, string> = {
     "(?:sick|parental|annual|maternity|medical) leave(?: (?:dates?|records?))?|(?:arrets?|conges?) (?:de travail|maladie|maternite|paternite|parental|payes)|conges|absences?|leave (?:records?|dates?|balances?)|holiday records?",
   student:
     "(?:student|pupil) (?:numbers?|ids?|records?|files?)|(?:numeros? |cartes? )?(?:d )?(?:etudiant|eleve)s?(?: numbers?)|(?:numeros?|dossiers?|cartes?) (?:d )?(?:etudiants?|eleves?)|dossiers? (?:scolaires?|universitaires?|pedagogiques?)|ine|enrol?ment (?:records?|numbers?)|education(?:al)? records?|parcours scolaire",
-  grades: `${your}(?:notes|marks|grades|results|resultats)(?! (?:d |de )(?:analyse|laboratoire|biologie|sang|sante|therapie|consultation|seance))|transcripts?|(?:exam|test|academic) (?:results|marks|grades|scores)|bulletins? (?:de notes|scolaires?|trimestriels?)|(?:releves?|moyennes?) (?:de )?notes?|notes (?:de (?:votre|l) (?:enfant|eleve)|obtenues|scolaires|d examen)|marks|grades|resultats (?:scolaires?|aux? examens?|d examens?)|report cards?|moyennes`,
+  grades: `${your}(?:notes|marks|grades|results|resultats)(?! (?:d |de )(?:performance|service|analyse|laboratoire|biologie|sang|sante|therapie|consultation|seance))|transcripts?|(?:exam|test|academic) (?:results|marks|grades|scores)|bulletins? (?:de notes|scolaires?|trimestriels?)|(?:releves?|moyennes?) (?:de )?notes?|notes (?:de (?:votre|l) (?:enfant|eleve)|obtenues|scolaires|d examen)|marks|grades|resultats (?:scolaires?|aux? examens?|d examens?)|report cards?|moyennes`,
   software:
     "(?:browser|operating system|os)(?: (?:types?|versions?|you use|and (?:operating system|os)))*|(?:versions?|types?|modeles?|nom) (?:de |du |de votre |de l )?(?:navigateur|systeme(?: d exploitation)?|logiciels?)|navigateur(?: (?:utilise|internet))?|systeme d exploitation|user agents?",
   logs: "horodatages?(?: (?:de |des )(?:vos )?(?:connexions?|acces))?|(?:dates?|heures?|historique|journaux|journal|traces?) (?:et heures? )?(?:de |des )(?:vos |votre )?(?:derniere )?connexions?|(?:login|sign ?in|log ?in|access|connection|session) (?:logs?|times?|records?|histor(?:y|ies)|timestamps?|dates?)|(?:dates?|times?) (?:and times? )?of (?:each |your )?(?:last )?(?:sign ins?|log ?ins?|connections?)|last login",
@@ -198,6 +198,8 @@ for (const [id, more] of Object.entries(late))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
 /** Wordings found missing while reading the errors of 0.8, in opened texts. */
 const evidence: Record<string, string> = {
+  expiry: "(?<=(?:card|carte)(?: s)? )(?:expiration|expiry) dates?",
+  evaluation: "notes de (?:performance|service|l employeur)",
   pin: "(?<=(?:card|carte) )pins?",
   identity:
     "(?:other )?(?:government|state|federally)(?: or (?:state|government))?(?: |-)?(?:issued)? (?:identification|identifiers?|ids?)(?: (?:numbers?|documents?|cards?|information))?|(?:other )?(?:forms? of )?government identifiers?|military (?:id|identification)(?: (?:numbers?|cards?))?|(?<!(?:account|badge|card|client|contract|customer|device|employee|employer|equipment|file|insurance|invoice|licen[cs]e|member|membership|order|patient|payment|personnel|plan|policy|product|staff|student|subscriber|tax|taxpayer|user|vehicle|worker) )(?:personal )?identification numbers?|numeros? d identification(?= (?:national|personnel|officiel)|,| et | ou |$)",

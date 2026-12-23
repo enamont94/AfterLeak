@@ -379,6 +379,10 @@ test("wordings that hold another item lead to a question about it", () => {
     ["Your sign-in details were sold online.", "password"],
     ["Votre gestionnaire de mots de passe a été piraté.", "password"],
     ["Vos identifiants bancaires ont été volés.", "bank"],
+    [
+      "Un faux terminal a copié la piste de votre carte et votre code secret.",
+      "pin",
+    ],
   ])
     assert.equal(shown(body)[id], "asked", body);
   assert.equal(

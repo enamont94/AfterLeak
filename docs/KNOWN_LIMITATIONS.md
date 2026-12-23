@@ -15,7 +15,7 @@
 - The scam check missed 9 invented scams in 100, and warned about 4 genuine messages in 100. Real ones may be harder. Your own judgment comes first.
 - Letters are drafts, not legal advice. The bank letter only covers payments you did not authorize, not those you made after being deceived.
 - UK data law is changing in stages in 2026: check the current text before relying on it.
-- A type of data worded in an unusual way can be missed: about 1 exposure in 13 on unseen texts, 1 in 5 on French announcements.
+- A type of data worded in an unusual way can be missed: from 3 to 8 exposures in 100 on unseen texts depending on the test, 1 in 5 on French announcements.
 - On real letters, "may have been taken" is often read as "was taken".
 - When a letter gives different data for different groups, AfterLeak does not work out which group is yours.
 - Some advice links to pages that no one on the project could read automatically. The application says so next to each one.

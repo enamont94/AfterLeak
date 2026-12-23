@@ -71,7 +71,7 @@ const denies =
  * the theft. The whole verb goes, so that nothing is left to look like a denial.
  */
 const bare =
-  /(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|mots? de passe|passwords?|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*/giu;
+  /(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*|(?<!\p{L})(?:sans|without)(?: \p{L}+){0,2} (?:mots? de passe|passwords?)/giu;
 const luck = /no such luck|n['’]a pas eu cette chance/i;
 /** Quoted, asked, or taken back: the denial may not be the last word. */
 const retracts =
@@ -146,6 +146,12 @@ const implied: [RegExp, string][] = [
   [
     /(?<!\p{L})(?:(?:identifiants?|codes?|acc[èe]s) (?:bancaires?|de (?:votre )?banque)|(?:online )?bank(?:ing)? (?:log-?ins?|credentials|access|codes?))(?!\p{L})/giu,
     "bank",
+  ],
+  // "Your card and your secret code": a PIN, although "code secret" alone may
+  // be any password.
+  [
+    /(?<=(?:carte|card)(?!\p{L})[^.;\n]{0,60})(?<!\p{L})(?:codes? secrets?|secret codes?)(?!\p{L})|(?<!\p{L})(?:codes? secrets?|secret codes?)(?!\p{L})(?=[^.;\n]{0,40}(?<!\p{L})(?:carte|card)(?!\p{L}))/giu,
+    "pin",
   ],
 ];
 function withImplied(text: string, list: Proposal[]): Proposal[] {

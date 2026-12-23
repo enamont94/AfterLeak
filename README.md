@@ -8,7 +8,7 @@
 
 You received a breach notice, or you wonder if your data leaked? AfterLeak helps you understand what happened, what you risk and what to do first. It is free, needs no account and works in your browser, in English and French.
 
-> **Public beta, version 0.8.2-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
+> **Public beta, version 0.8.3-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
 
 ## What you can do
 
@@ -36,19 +36,17 @@ A company in the list does not mean your data was taken. The email searches open
 
 On texts the engine had never seen, sealed before the test and opened once:
 
-| Test                                 | With the precise reader | Without it |
-| ------------------------------------ | ----------------------: | ---------: |
-| 61 real American letters             |               **67.1%** |      58.5% |
-| 8 real French-language announcements |               **42.2%** |      27.8% |
-| 120 fictional notices                |               **83.2%** |      67.3% |
+| Test                     | With the precise reader | Without it |
+| ------------------------ | ----------------------: | ---------: |
+| 18 real American letters |               **74.9%** |      56.1% |
+| 80 fictional notices     |               **88.9%** |      80.8% |
 
-The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met.** Version 0.8.0 scored 66.4%, 41.1% and 83.0% on the same texts: the progress is small.
+The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met,** and version 0.8.2 scored about the same on these texts. The engine was corrected after each test, so none of them covers the exact version online ([details](docs/BENCHMARK_RESULTS.md)). In 0.8.1, 61 other real letters gave 67.1% and 8 French public announcements 42.2%.
 
-- **Was this data exposed, yes or no?** On that simpler question, the score on real letters is 88.7%. Much of the rest is data named only in advice pages, or "was" against "may have been".
-- **It misses exposed data:** 63 of 808 exposures were never shown, 12 of the 192 most sensitive included. Words it does not recognize are listed, and you can always add an item.
-- **The worst error is calling exposed data "excluded".** AfterLeak never does it alone: it shows the sentence and asks. In this test it never suggested it wrongly; in the one before, once in 869.
-- **It is too sure of itself on real letters:** 39% of the answers it gives without a question differ from the expected one.
-- **French is measured on 16 public announcements only,** in two tests. No personal letter yet.
+- **It misses exposed data:** 19 of 612 exposures were never shown. On 100 plain sentences written by an independent AI auditor, 6 of 101. Words it does not recognize are often quoted, and you can always add an item. Reread your notice.
+- **The worst error is calling exposed data "excluded".** AfterLeak never does it alone: it shows the sentence and asks. It suggested it wrongly twice in these tests; both cases are corrected.
+- **It is too sure of itself on real letters:** with the reader, 31% of the answers it gives without a question differ from the expected one.
+- **No personal letter in French** has been tested yet.
 - **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages (measured for version 0.7, unchanged since).
 - **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, simpler rules read the text and ask more questions.
 - **All labels were made by AI agents**, not by people. So were the fictional texts.
