@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { newCase, restore } from "../lib/case.ts";
@@ -97,4 +98,19 @@ test("edited letters are kept, bounded and filtered", () => {
   assert.equal(c.letters["access-fr"].length, 8000);
   assert.equal(c.letters["erasure-en"], "");
   assert.deepEqual(restore({ v: 1 }).letters, {});
+});
+
+test("a case really written by version 0.6 opens without losing anything", async () => {
+  const file = readFileSync(
+    new URL("data/case-0.6.json", import.meta.url),
+    "utf8",
+  );
+  const raw = await open(JSON.parse(file), "phrase secrète fictive 0.6");
+  const now = restore(raw);
+  assert.equal(Object.keys(raw.choices).length, 46);
+  assert.deepEqual(now.choices, raw.choices);
+  assert.deepEqual(now.done, raw.done);
+  assert.deepEqual(now.letters, raw.letters);
+  assert.equal(now.notes, raw.notes);
+  assert.equal(now.purpose, "incident");
 });
