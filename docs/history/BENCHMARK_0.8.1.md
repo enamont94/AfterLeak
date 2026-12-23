@@ -1,6 +1,6 @@
 # Benchmark of version 0.8.1
 
-23 December 2026. Engine frozen at commit `76b61d3`. Three corpora were prepared by separate AI agents, sealed, then opened once. Rules set beforehand: [protocol](../evaluation/PROTOCOL-7.md). Fingerprints: [SEALED](../evaluation/SEALED). Nothing was tuned afterwards. The [report of 0.8.0](history/BENCHMARK_0.8.md) stays available.
+23 December 2026. Engine frozen at commit `76b61d3`. Three corpora were prepared by separate AI agents, sealed, then opened once. Rules set beforehand: [protocol](../../evaluation/PROTOCOL-7.md). Fingerprints: [SEALED](../../evaluation/SEALED). Nothing was tuned afterwards. The [report of 0.8.0](BENCHMARK_0.8.md) stays available.
 
 ## Verdict
 
@@ -55,7 +55,7 @@ Two AI annotators labelled the real texts without seeing each other's work.
 | 61 letters      |                    95.0% |          0.92 |          96.9% |
 | 8 announcements |                    89.1% |          0.84 |          93.1% |
 
-Against the second annotator, 0.8.1 scores 66.9% and 40.0%: same picture. **This is not a human validation.** Two AI agents can share a mistake. The [protocol for people](BENCHMARK_PROTOCOL.md#human-double-annotation-ready-not-done) is ready. The fictional notices were labelled once, by the agent that wrote them.
+Against the second annotator, 0.8.1 scores 66.9% and 40.0%: same picture. **This is not a human validation.** Two AI agents can share a mistake. The [protocol for people](../BENCHMARK_PROTOCOL.md#human-double-annotation-ready-not-done) is ready. The fictional notices were labelled once, by the agent that wrote them.
 
 One annotator of the letters re-read the passages about the incident, not every page a second time. Another listed the names of neighbouring files, without opening them.
 
@@ -69,7 +69,7 @@ Finding the role of each sentence takes about 4 ms for a long letter on the test
 
 ## Scams
 
-Not measured again: 91 of 100 fictional scams warned, 4 of 100 genuine messages warned. [Details](history/BENCHMARK_0.7.md#scams).
+Not measured again: 91 of 100 fictional scams warned, 4 of 100 genuine messages warned. [Details](BENCHMARK_0.7.md#scams).
 
 ## How to read it
 
@@ -78,7 +78,7 @@ Not measured again: 91 of 100 fictional scams warned, 4 of 100 genuine messages 
 - Letters in the matrices: C reported, P possible, X excluded, U no claim, D contradictory, - not mentioned.
 - "Critical" covers passwords, sign-in secrets, bank and card data, identity documents, social security numbers, health and biometric data.
 
-Labels and links of the real texts: [letters](../evaluation/real-5.tsv), [announcements](../evaluation/real-fr-2.tsv). Reproduce with `research/dump.mjs`, `predict.mjs`, `evaluate.mjs`, `agreement.mjs` and `report.mjs`.
+Labels and links of the real texts: [letters](../../evaluation/real-5.tsv), [announcements](../../evaluation/real-fr-2.tsv). Reproduce with `research/dump.mjs`, `predict.mjs`, `evaluate.mjs`, `agreement.mjs` and `report.mjs`.
 
 ## Details: real-5
 

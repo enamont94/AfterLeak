@@ -218,7 +218,7 @@ const rules: Rule[] = [
     unknown: [
       ["Numéro complet ou partiel ?", "Was the number complete or truncated?"],
     ],
-    actions: set("card pin statement phishing"),
+    actions: set("card card-check pin statement phishing"),
   },
   {
     id: "account-takeover",

@@ -1,3 +1,4 @@
+import { backed, type Action } from "./remediation.ts";
 export type Row = {
   checked: boolean;
   priority: string;
@@ -57,4 +58,48 @@ export function draft(address: string, subject: string, body: string) {
     "&body=" +
     encodeURIComponent(body.replace(/\n/g, "\r\n"))
   );
+}
+
+/** What the PDF also shows: country, data by status, risks, limits, sources. */
+export function details(
+  en: boolean,
+  plan: {
+    date: string;
+    country: string;
+    groups: { label: string; names: string }[];
+    risks: string[];
+    actions: Pick<
+      Action,
+      "title" | "limits" | "source" | "checkedOn" | "backing"
+    >[];
+  },
+) {
+  const t = (fr: string, other: string) => (en ? other : fr);
+  const list = (rows: string[]) => rows.map((r) => "- " + r).join("\n");
+  return [
+    t("Date du plan : ", "Date of the plan: ") + plan.date,
+    t("Pays où vous vivez : ", "Country you live in: ") + plan.country,
+    t("DONNÉES", "DATA") +
+      "\n" +
+      list(
+        plan.groups.map(
+          (g) => g.label + t(" : ", ": ") + (g.names || t("Aucune", "None")),
+        ),
+      ),
+    t(
+      "Une donnée absente de cette liste n’est pas protégée pour autant.",
+      "Data missing from this list is not therefore safe.",
+    ),
+    ...(plan.risks.length
+      ? [t("RISQUES", "RISKS") + "\n" + list(plan.risks)]
+      : []),
+    t("LIMITES ET SOURCES", "LIMITS AND SOURCES") +
+      "\n" +
+      list(
+        plan.actions.map(
+          (a) =>
+            `${a.title}${t(" : ", ": ")}${a.limits}\n  ${a.source} (${backed(a, en)})`,
+        ),
+      ),
+  ].join("\n\n");
 }

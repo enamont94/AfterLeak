@@ -372,3 +372,17 @@ test("a direct debit can be disputed in writing, within the French deadlines", (
   assert.match(limits, /13 months/);
   assert.match(limits, /70 days/);
 });
+test("asking about a card and blocking it are two actions", () => {
+  assert.ok(keys(run(["card"])).includes("card-check"));
+  assert.ok(!keys(run(["card"])).includes("card"));
+  assert.ok(keys(run(["card", "cvv"])).includes("card"));
+  assert.ok(!keys(run(["card", "cvv"])).includes("card-check"));
+});
+test("blackmail always finds the advice not to pay", () => {
+  for (const id of ["photo", "history", "evaluation", "intimate", "health"])
+    assert.ok(keys(run([id])).includes("extortion"), id);
+  assert.match(
+    run([], [], { fraud: true }).actions.find((a) => a.id === "respond").action,
+    /do not pay/,
+  );
+});

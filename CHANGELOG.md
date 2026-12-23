@@ -37,7 +37,7 @@ On 189 unseen texts, 69 of them real, with the precise reader and against 0.8.0:
 ### Known problems
 
 - A small gain: the accuracy goals are still missed. New word lists help little on unseen texts.
-- A stricter test shows real letters read less well than we had published. See the [benchmark](docs/BENCHMARK_REPORT.md) and [defects](docs/REMAINING_DEFECTS.md).
+- A stricter test shows real letters read less well than we had published. See the [benchmark](docs/history/BENCHMARK_0.8.1.md) and [defects](docs/REMAINING_DEFECTS.md).
 
 ## 0.8.0-beta.1 — 23 December 2026
 
@@ -62,7 +62,7 @@ First test on real French texts: 51% on 8 public announcements. Too few to concl
 
 ### Known problems
 
-- The overall score is slightly lower than 0.7 on the same texts (87.2% against 89.1%), because of the new questions. The goals are still missed. See the [benchmark](docs/BENCHMARK_REPORT.md) and [defects](docs/REMAINING_DEFECTS.md).
+- The overall score is slightly lower than 0.7 on the same texts (87.2% against 89.1%), because of the new questions. The goals are still missed. See the [benchmark](docs/history/BENCHMARK_0.8.1.md) and [defects](docs/REMAINING_DEFECTS.md).
 
 ## 0.7.0-beta.1 — 23 December 2026
 
@@ -89,7 +89,7 @@ First test on real French texts: 51% on 8 public announcements. Too few to concl
 
 ### Known problems
 
-- On unseen notices the reading reaches 91.8%, 84.4% on misleading ones. The 95% goal is missed. See the [benchmark](docs/BENCHMARK_REPORT.md) and [defects](docs/REMAINING_DEFECTS.md).
+- On unseen notices the reading reaches 91.8%, 84.4% on misleading ones. The 95% goal is missed. See the [benchmark](docs/history/BENCHMARK_0.8.1.md) and [defects](docs/REMAINING_DEFECTS.md).
 
 ## 0.6.0-beta.1 — 22 December 2026
 

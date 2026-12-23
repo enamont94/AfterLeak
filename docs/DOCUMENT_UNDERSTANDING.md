@@ -44,7 +44,7 @@ On opened texts, with the same reader. "Hidden" counts exposures never shown.
 
 "Roles only" and "New wordings only" were measured with one more filter, described below, that was then removed. It changed scores by 0.2 points at most.
 
-On sealed texts the gain is much smaller: +0.2 to +1.1 points. See the [benchmark](BENCHMARK_REPORT.md).
+On sealed texts the gain is much smaller: +0.2 to +1.1 points. See the [benchmark](history/BENCHMARK_0.8.1.md).
 
 ## Tried and dropped
 

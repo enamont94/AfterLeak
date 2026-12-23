@@ -35,4 +35,4 @@ AfterLeak ships two small models. Both run on the device. Neither writes text, s
 
 Two levels: _likely_ from 0.6, _doubtful_ from 0.2. Technical signs, such as a link that hides its destination, count alone. **A low score never means that a message is genuine**, and the screen says so.
 
-Results of both: [benchmark](BENCHMARK_REPORT.md).
+Results of both: [benchmark](history/BENCHMARK_0.8.1.md).

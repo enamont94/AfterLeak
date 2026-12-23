@@ -53,7 +53,7 @@ Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux 
 - **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, des règles plus simples lisent le texte et posent plus de questions.
 - **Toutes les réponses attendues viennent d’agents d’IA**, pas de personnes. Les textes fictifs aussi.
 
-[Résultats, erreurs et méthode](docs/BENCHMARK_REPORT.md) · [Dossier de sûreté](docs/SAFETY_CASE.md) · [Sources des conseils](docs/SOURCE_VALIDATION.md) (en anglais)
+[Résultats, erreurs et méthode](docs/BENCHMARK_RESULTS.md) · [Dossier de sûreté](docs/SAFETY_CASE.md) · [Sources des conseils](docs/SOURCE_VALIDATION.md) (en anglais)
 
 ## Ce qu’il ne peut pas faire
 

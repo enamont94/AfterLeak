@@ -19,7 +19,7 @@ Evidence decides, not dates. Current state: [road to 1.0](docs/V1_READINESS.md),
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Reading screenshots and scans on the device            | Testers ask for it; size and accuracy measured first                                                                                               |
 | Several incidents in one case                          | Testers have more than one                                                                                                                         |
-| Learned detection of data names, instead of word lists | Real notices labelled by people, to train and test it. Word lists have reached their limit ([benchmark](docs/BENCHMARK_REPORT.md#what-we-learned)) |
+| Learned detection of data names, instead of word lists | Real notices labelled by people, to train and test it. Word lists have reached their limit ([benchmark](docs/BENCHMARK_RESULTS.md#what-we-learned)) |
 | Email search inside the app                            | A free service whose terms allow it, without a server that sees the address. None today ([registry](docs/API_REGISTRY.md))                         |
 
 ## Remediation framework (planned for 1.1)

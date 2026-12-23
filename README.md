@@ -53,7 +53,7 @@ The figure is the micro-F1: the type of data and its status must both be right. 
 - **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, simpler rules read the text and ask more questions.
 - **All labels were made by AI agents**, not by people. So were the fictional texts.
 
-[Results, errors and method](docs/BENCHMARK_REPORT.md) · [Safety case](docs/SAFETY_CASE.md) · [Sources of the advice](docs/SOURCE_VALIDATION.md)
+[Results, errors and method](docs/BENCHMARK_RESULTS.md) · [Safety case](docs/SAFETY_CASE.md) · [Sources of the advice](docs/SOURCE_VALIDATION.md)
 
 ## What it cannot do
 

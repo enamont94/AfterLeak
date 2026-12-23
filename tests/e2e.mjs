@@ -1454,6 +1454,8 @@ checks["board-export"] = () =>
     assert.equal(text.suggestedFilename(), "AfterLeak.txt");
     const body = readFileSync(await text.path(), "utf8");
     assert.match(body, /IBAN/);
+    assert.match(body, /Pays où vous vivez : France/);
+    assert.match(body, /LIMITES ET SOURCES/);
     assert.equal(body.match(/\[x\]/gi)?.length, 1);
   });
 

@@ -61,6 +61,7 @@ function App() {
     document.title = "AfterLeak — " + page[step];
   });
   const [step, go] = useState(0),
+    [cleared, reset] = useState(0),
     [turns, turn] = useState(0),
     [door, setDoor] = useState<Door>("notice"),
     [input, edit] = useState(""),
@@ -196,6 +197,7 @@ function App() {
     setFirst("");
     edit("");
     setMail(undefined);
+    reset((x) => x + 1);
     move(0);
   }
   const steps = [
@@ -268,6 +270,7 @@ function App() {
               </button>
             )}
             <Start
+              key={cleared}
               {...{ en, door, setDoor, input, edit, mail, setMail }}
               review={(f, from, words) => begin(f, from, 1, words)}
               watch={file.purpose === "prevention" ? file.watch : []}

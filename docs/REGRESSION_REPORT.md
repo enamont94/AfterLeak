@@ -17,7 +17,7 @@ On `adversarial-3`, one wrong "excluded" proposal has gone.
 
 ## Unseen texts
 
-No loss with the precise reader. Without it, the 120 fictional notices lose half a point (67.9 → 67.3), without one more exposure hidden or excluded. [Benchmark](BENCHMARK_REPORT.md).
+No loss with the precise reader. Without it, the 120 fictional notices lose half a point (67.9 → 67.3), without one more exposure hidden or excluded. [Benchmark](history/BENCHMARK_0.8.1.md).
 
 ## What must not come back
 

@@ -62,12 +62,14 @@ export function Review({
   const listed = new Set(findings.filter((f) => !f.cited).map((f) => f.id));
   const missing = (ids: string[]) => ids.filter((id) => !listed.has(id));
   const added = missing([...usual, ...frequent]).filter((id) => choices[id]);
+  const exposed = (status?: string) =>
+    !!status && status !== "EXPLICITLY_EXCLUDED" && status !== "UNKNOWN";
   // A tick repeats what the message says. No tick says nothing at all.
   const pick = (id: string) => (
     <label key={id} className="pick" data-pick={id}>
       <input
         type="checkbox"
-        checked={!!choices[id]}
+        checked={exposed(choices[id])}
         onChange={(e) =>
           update(id, e.target.checked ? "CONFIRMED_EXPOSURE" : "")
         }
@@ -230,8 +232,12 @@ export function Review({
         ) : (
           <p>
             {t(
-              "Aucune donnée repérée. Cochez celles que vous connaissez, ou continuez sans rien cocher pour un plan général.",
-              "No data found. Tick what you know, or continue without ticking anything for a general plan.",
+              Object.keys(choices).length
+                ? "Vos réponses enregistrées sont ci-dessous. Corrigez-les si besoin."
+                : "Aucune donnée repérée. Cochez celles que vous connaissez, ou continuez sans rien cocher pour un plan général.",
+              Object.keys(choices).length
+                ? "Your saved answers are below. Correct them if needed."
+                : "No data found. Tick what you know, or continue without ticking anything for a general plan.",
             )}
           </p>
         )}

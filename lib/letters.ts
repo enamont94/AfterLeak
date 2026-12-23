@@ -5,6 +5,12 @@ import type { SituationId } from "./situation.ts";
  * Draft letters. Nothing is sent. Placeholders stay visible until replaced.
  * The language, the applicable law and what is known are three separate inputs.
  */
+/** French contractions: "de les articles" is "des articles". */
+const of = (x: string) =>
+  ("de " + x).replace(/^de les /, "des ").replace(/^de le /, "du ");
+const to = (x: string) =>
+  ("à " + x).replace(/^à les /, "aux ").replace(/^à le /, "au ");
+
 export type LetterId = "access" | "erasure" | "bank" | "cnil";
 export type Letter = {
   id: LetterId;
@@ -87,7 +93,7 @@ export function allLetters(
           ),
         access
           ? t(
-              `En application de ${access.basis[0]}, je vous demande une copie des données personnelles que vous détenez à mon sujet et la liste de leurs destinataires.`,
+              `En application ${of(access.basis[0])}, je vous demande une copie des données personnelles que vous détenez à mon sujet et la liste de leurs destinataires.`,
               `Under ${access.basis[1]}, please send me a copy of the personal data you hold about me and tell me to whom it was disclosed.`,
             )
           : t(
@@ -132,7 +138,7 @@ export function allLetters(
         open,
         erasure
           ? t(
-              `En application de ${erasure.basis[0]}, je vous demande d’effacer les données personnelles suivantes me concernant : [CATÉGORIES DE DONNÉES].`,
+              `En application ${of(erasure.basis[0])}, je vous demande d’effacer les données personnelles suivantes me concernant : [CATÉGORIES DE DONNÉES].`,
               `Under ${erasure.basis[1]}, please erase the following personal data about me: [DATA CATEGORIES].`,
             )
           : t(
@@ -185,7 +191,7 @@ export function allLetters(
         ),
         rule.payment
           ? t(
-              `En application de ${rule.payment.basis[0]}, je vous demande de me rembourser cette opération au plus tard à la fin du premier jour ouvrable suivant ce signalement. Je vous demande aussi de bloquer tout nouveau débit de ce créancier.`,
+              `En application ${of(rule.payment.basis[0])}, je vous demande de me rembourser cette opération au plus tard à la fin du premier jour ouvrable suivant ce signalement. Je vous demande aussi de bloquer tout nouveau débit de ce créancier.`,
               `Under ${rule.payment.basis[1]}, please refund this transaction at the latest by the end of the next business day. Please also block any further debit by this creditor.`,
             )
           : t(
@@ -252,7 +258,7 @@ Reply received: [NONE / INCOMPLETE: EXPLAIN]`,
         ),
         authority
           ? t(
-              `À adresser à ${authority.name[0]} : ${authority.url}`,
+              `À adresser ${to(authority.name[0])} : ${authority.url}`,
               `File it with ${authority.name[1]}: ${authority.url}`,
             )
           : t(

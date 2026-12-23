@@ -4,9 +4,31 @@ Checked on 23 December 2026 by AI agents, against the official pages as download
 
 Line by line, with the sentence found on each page: [advice](sources/advice-2026-12-23.tsv), [law](sources/law-2026-12-23.tsv). Both files describe the texts **before** the corrections below.
 
-**Update, 0.8.2:** the three actions about changing an exposed password now rest on a [CNIL page](https://www.cnil.fr/fr/conseils-fuite-vol-donnees) that was read: change your passwords, start with the most important services, do not use one password for several services, keep them in a manager, turn on two-factor authentication. Changing the same password on your other accounts is said in so many words by the British [NCSC](https://www.ncsc.gov.uk/guidance/data-breaches). Passkeys and hashes are our additions.
+**Update, 0.8.3 (same day):** every page cited by an action has now been opened and read, in full or in part. The ten sources below were replaced or read for the first time. The two tables that follow describe the state before 0.8.2, for the record.
 
-## Result
+## Sources read for 0.8.3
+
+| Action              | Official page                                                                                                                                                                                             | Applies to                 | What the page says                                                                                           | What it does not cover                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `respond`           | [17Cyber](https://17cyber.gouv.fr/)                                                                                                                                                                       | France                     | Entry point for victims                                                                                      | Bank call: see card fraud                        |
+| `phished`, `work`   | [NCSC, what to do](https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do)                                                                                                                          | UK advice, used anywhere   | "Contact your bank and let them know", "Contact your IT department and let them know", "run a full scan"     | Signing out other devices                        |
+| `password`, `reuse` | [CNIL](https://www.cnil.fr/fr/conseils-fuite-vol-donnees)                                                                                                                                                 | France, used anywhere      | Change your passwords, one per service                                                                       | —                                                |
+| `session`, `apps`   | [CNIL, hacked social accounts](https://www.cnil.fr/fr/prevenir-reperer-et-reagir-face-au-piratage-de-ses-comptes-sociaux)                                                                                 | France, used anywhere      | « Déconnectez à distance les terminaux encore liés à votre compte », « Désactivez les applications tierces » | Mail forwarding rules. Page of 2015              |
+| `statement`         | [Service-Public, direct debits](https://www.service-public.gouv.fr/particuliers/vosdroits/F20752)                                                                                                         | France                     | « le délai est de 13 mois après la date du débit », « réduit à 70 jours »                                    | —                                                |
+| `reimbursements`    | [CNIL, health payers](https://www.cnil.fr/fr/violation-de-donnees-de-deux-operateurs-de-tiers-payant-la-cnil-ouvre-une-enquete-et-rappelle-aux)                                                           | France                     | Beware of messages about health refunds, check your accounts                                                 | Reporting care not received: **common practice** |
+| `extortion`         | [NCSC, sextortion](https://www.ncsc.gov.uk/guidance/sextortion-scams-how-to-protect-yourself)                                                                                                             | UK advice, used anywhere   | "our advice is not to engage with the phisher"; paying "will likely encourage more scams"                    | Keeping evidence                                 |
+| `keys`              | [NIST SP 800-57](https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-57pt1r5.pdf), partly read                                                                                              | US guide, used anywhere    | "All compromised keys shall be revoked; all affected keys shall be replaced, if needed"                      | Usage logs and billing                           |
+| `wallet`            | [Swiss cyber security office](https://www.bacs.admin.ch/fr/26w33-fr)                                                                                                                                      | Switzerland, used anywhere | « Ne divulguez jamais votre "seed phrase" »; whoever has the words can move the funds                        | Moving funds to a new wallet                     |
+| `watermark`         | [CNIL, renting](https://www.cnil.fr/fr/location-dun-bien-immobilier-quels-justificatifs)                                                                                                                  | France                     | FiligraneFacile, offered by the State, adds a watermark                                                      | What to write on it                              |
+| `code`, `freeze`    | FTC, [codes](https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it) and [credit freeze](https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts) | United States              | Never give a code to someone who asks; a freeze is free                                                      | —                                                |
+| `credit-uk`         | [Stop! Think Fraud](https://stopthinkfraud.campaign.gov.uk/recovery-from-fraud/recovering-losses/what-to-do-if-your-identity-has-been-stolen/)                                                            | United Kingdom             | Check reports with the credit agencies, free; Cifas, £30 for two years                                       | —                                                |
+| `credit-eu`         | [Irish data protection authority](https://www.dataprotection.ie/en/faqs/access-and-rectification/how-can-i-get-my-credit-ratingcredit-history)                                                            | Ireland, as an example     | A national register exists; how to get a copy                                                                | Other countries                                  |
+
+**Still our own advice, shown as "common practice":** `pin`, `question`, `reimbursements`, `alerts`. Two are urgent: changing an exposed PIN and changing an exposed secret question. The [Banque de France FAQ on cards](https://www.banque-france.fr/fr/foire-aux-questions-la-carte-de-paiement) was read and does not cover an exposed PIN.
+
+A child's data: the plan says that parents, as a rule, make requests for the child. The CNIL says so for [France](https://www.cnil.fr/fr/recommandation-2-encourager-les-mineurs-exercer-leurs-droits); this was not checked elsewhere.
+
+## First check, before 0.8.2
 
 |                     | Checked | Backed by the page |      Partly | Not covered by the page | Page not readable or fact not found |
 | ------------------- | ------: | -----------------: | ----------: | ----------------------: | ----------------------------------: |
@@ -46,22 +68,13 @@ Each action shows one of four notes, on screen, and the PDF repeats it with the 
 
 ## A person must open these pages
 
-They refuse automated reading. This was not bypassed.
+They refuse automated reading or could not be read in full. This was not bypassed. No action of the plan depends on them any more; some legal points of the letters do.
 
-| Site                                                                      | Used by                               |
-| ------------------------------------------------------------------------- | ------------------------------------- |
-| cybermalveillance.gouv.fr, hacked account page                            | `session`, `apps`, `question`         |
-| 17cyber.gouv.fr                                                           | `respond`, `extortion`                |
-| economie.gouv.fr, direct debits                                           | `statement`                           |
-| ameli.fr, reimbursements                                                  | `reimbursements`                      |
-| consumer.ftc.gov                                                          | `freeze`, `code`                      |
-| investor.gov                                                              | `wallet`                              |
-| ico.org.uk                                                                | `credit-uk`, UK letters               |
-| citizensinformation.ie                                                    | `credit-eu`                           |
-| filigrane.beta.gouv.fr (down that day)                                    | `watermark`                           |
-| legifrance.gouv.fr, eur-lex.europa.eu, laws-lois.justice.gc.ca, canada.ca | Letters for France, the EU and Canada |
-
-Start with the first line: three actions depend on it.
+| Site                                                                              | Used by                               |
+| --------------------------------------------------------------------------------- | ------------------------------------- |
+| legifrance.gouv.fr, eur-lex.europa.eu, laws-lois.justice.gc.ca, canada.ca         | Letters for France, the EU and Canada |
+| ico.org.uk                                                                        | UK letters                            |
+| ameli.fr, economie.gouv.fr, cybermalveillance.gouv.fr (hacked account, blackmail) | Would be better French sources        |
 
 ## Known gaps
 

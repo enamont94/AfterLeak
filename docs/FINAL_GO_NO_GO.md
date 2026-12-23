@@ -11,7 +11,7 @@
 
 **Why go.** On 189 unseen texts it hides slightly fewer exposures than 0.8.0 (63 instead of 66 of 808) and never suggests a wrong exclusion. Its advice was compared with the official pages that could be read.
 
-**Why conditional.** The goals are missed ([benchmark](BENCHMARK_REPORT.md)): 67.1% on real letters, 93.8% of critical exposures shown. No person has tested the product, and no professional has read its advice.
+**Why conditional.** The goals are missed ([benchmark](BENCHMARK_RESULTS.md)): 67.1% on real letters, 93.8% of critical exposures shown. No person has tested the product, and no professional has read its advice.
 
 **Did the engine become more reliable?** Barely: +0.7 points on real letters. What improved most is our knowledge of it. Two other approaches were tried and rejected ([comparison](MODEL_COMPARISON.md)). Word lists raise the scores on known texts and almost nothing else. Real notices labelled by people are the next lever.
 

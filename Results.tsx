@@ -4,10 +4,11 @@ import { Delivery } from "./Delivery";
 import { CaseFile } from "./CaseFile";
 import { Letters } from "./Letters";
 import { advisories } from "./providers";
-import type { Case } from "./lib/case";
+import { countries, type Case } from "./lib/case";
 import type { Origin } from "./risk";
 import { notSure, situationOf, situations } from "./lib/situation";
 import { backed, policyVersion } from "./remediation";
+import { details } from "./plan";
 import { riskVersion } from "./risk";
 import { taxonomyVersion } from "./taxonomy";
 import type { Proposal } from "./lib/judge";
@@ -45,6 +46,16 @@ type Props = {
   findings: Proposal[];
   toggle: (id: string, title: string) => void;
   back: () => void;
+};
+
+const countryNames: Record<Country, readonly [string, string]> = {
+  FR: ["France", "France"],
+  EU: ["Autre pays de l’Union européenne", "Another EU country"],
+  UK: ["Royaume-Uni", "United Kingdom"],
+  US: ["États-Unis", "United States"],
+  CA: ["Canada", "Canada"],
+  CH: ["Suisse", "Switzerland"],
+  XX: ["Autre pays", "Elsewhere"],
 };
 
 export function Results({
@@ -218,15 +229,11 @@ export function Results({
                   })
                 }
               >
-                <option value="FR">France</option>
-                <option value="EU">
-                  {t("Autre pays de l’Union européenne", "Another EU country")}
-                </option>
-                <option value="UK">{t("Royaume-Uni", "United Kingdom")}</option>
-                <option value="US">{t("États-Unis", "United States")}</option>
-                <option value="CA">Canada</option>
-                <option value="CH">{t("Suisse", "Switzerland")}</option>
-                <option value="XX">{t("Autre pays", "Elsewhere")}</option>
+                {countries.map((id) => (
+                  <option key={id} value={id}>
+                    {countryNames[id][en ? 1 : 0]}
+                  </option>
+                ))}
               </select>
             </label>
             {(context.country === "XX" || context.country === "EU") && (
@@ -417,8 +424,8 @@ export function Results({
         <h2>{t("Votre rapport", "Your report")}</h2>
         <p>
           {t(
-            "Il reprend l’état actuel du plan : situation, données, risques, actions faites et à faire, sources, limites. Rien n’est envoyé.",
-            "It reflects the current state of the plan: situation, data, risks, actions done and to do, sources, limits. Nothing is sent.",
+            "Le PDF et le fichier texte reprennent l’état actuel du plan : situation, données, risques, actions faites et à faire, sources, limites. L’e-mail ne contient que la situation et les actions. Rien n’est envoyé par AfterLeak.",
+            "The PDF and the text file reflect the current state of the plan: situation, data, risks, actions done and to do, sources, limits. The email only holds the situation and the actions. AfterLeak sends nothing.",
           )}
         </p>
         {findings.length > 0 && (
@@ -442,6 +449,24 @@ export function Results({
             happened[en ? 1 : 0],
             ...(incident && context.unsure ? [notSure[en ? 1 : 0]] : []),
           ].join(" ")}
+          details={details(en, {
+            date,
+            country: countryNames[context.country][en ? 1 : 0],
+            groups: (incident
+              ? groups
+              : [
+                  {
+                    label: t("Données à protéger", "Data to protect"),
+                    ids: watch,
+                  },
+                ]
+            ).map((g) => ({ label: g.label, names: names(g.ids) })),
+            risks: risks.map(
+              (r) =>
+                r.title + (purpose === "prevention" ? "" : ` (${r.level})`),
+            ),
+            actions,
+          })}
           rows={actions.map((x) => ({
             priority: x.priority,
             title: x.title,

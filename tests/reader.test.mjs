@@ -10,6 +10,7 @@ import {
   thresholds,
   untilAnswered,
 } from "../lib/judge.ts";
+import { taxonomy } from "../taxonomy.ts";
 import { answers, read } from "../lib/reader.ts";
 import { spans } from "../lib/spans.ts";
 import { unread } from "../lib/unread.ts";
@@ -214,40 +215,100 @@ test("wordings missed on earlier corpora are recognized", () => {
     );
 });
 
-test("words that are not the reader’s data are not read as exposed", () => {
-  const claimed = (body) =>
+const shown = (body) =>
+  Object.fromEntries(
     judgeByRules(body)
-      .filter((p) => !p.cited && !p.check && p.status !== "UNKNOWN")
-      .map((p) => p.id);
-  for (const body of [
-    "Un espace de stockage était accessible sans mot de passe. Des dossiers ont été téléchargés, dont le vôtre : copie de votre carte d’identité.",
-    "The storage was reachable without a password. Files were downloaded, including a copy of your identity card.",
-    "Votre carte d’identité a été volée. Nous avons changé nos mots de passe internes.",
-    "Your identity card was stolen. We have also updated our internal passwords and our password management system.",
-  ])
-    assert.deepEqual(claimed(body), ["idcard"], body);
-  assert.deepEqual(
-    claimed("La Mutuelle Orvane vous informe que votre IBAN a été volé."),
-    ["iban"],
+      .filter((p) => !p.cited)
+      .map((p) => [
+        p.id,
+        p.check ? (p.status === "UNKNOWN" ? "asked" : "suggested") : p.status,
+      ]),
   );
-  // The same words about the reader still count.
+test("a plain exposure of any type of data is always shown, never spared", () => {
+  for (const c of taxonomy)
+    for (const body of [
+      `Vos données ont été volées : ${c.fr.toLowerCase()}.`,
+      `Your data was stolen: ${c.en.toLowerCase()}.`,
+      `Les fichiers copiés contenaient les données suivantes : ${c.fr.toLowerCase()}.`,
+      `The stolen files contained the following: ${c.en.toLowerCase()}.`,
+    ]) {
+      const p = judgeByRules(body).find((x) => x.id === c.id);
+      assert.ok(p && !p.cited, body);
+      assert.notEqual(p.status, "EXPLICITLY_EXCLUDED", body);
+    }
+});
+test("words that may not be the reader’s data lead to a question", () => {
   for (const body of [
-    "Votre mot de passe a été volé.",
-    "Votre nom et votre mot de passe étaient accessibles et ont été copiés.",
-    "Your password was accessible and was stolen.",
-    "Tous vos mots de passe ont été volés.",
+    "Un espace de stockage était accessible sans mot de passe. Votre IBAN a été copié.",
+    "The storage was reachable without a password. Your IBAN was copied.",
+    "Nous avons changé tous nos mots de passe internes. Votre IBAN a été copié.",
+    "We have updated all of our internal passwords. Your IBAN was copied.",
+    "An attacker obtained our passwords table including yours, and your IBAN was stolen.",
+    "Les mots de passe des collaborateurs, dont le vôtre, ont été publiés. Votre IBAN a été copié.",
+  ])
+    assert.deepEqual(
+      shown(body),
+      { password: "asked", iban: "CONFIRMED_EXPOSURE" },
+      body,
+    );
+  assert.equal(
+    shown("La Mutuelle Orvane vous informe que votre IBAN a été volé.").mutual,
+    "asked",
+  );
+  assert.equal(
+    shown("Votre mutuelle a été divulguée.").mutual,
+    "CONFIRMED_EXPOSURE",
+  );
+});
+test("an exposed password is never lost", () => {
+  for (const body of [
+    "Your passwords were stolen.",
+    "Your email address and your passwords were stolen in the attack.",
+    "La base clients et ses mots de passe ont été copiés.",
+    "The customer database and its passwords were stolen.",
+    "Your password manager vault was stolen.",
     "Tous les mots de passe ont été volés.",
     "All passwords were stolen.",
     "Nos mots de passe clients ont été volés.",
     "Some customers had their passwords stolen.",
+    "Votre mot de passe a été volé. Il n’était pas chiffré.",
   ])
-    assert.ok(claimed(body).includes("password"), body);
-  assert.ok(claimed("Votre mutuelle a été divulguée.").includes("mutual"));
-  // "Without a password" may also spare it: that stays a question, never lost.
-  assert.ok(
-    judgeByRules(
-      "Les fichiers contenaient votre nom, sans votre mot de passe.",
-    ).some((p) => p.id === "password" && p.check),
+    assert.equal(shown(body).password, "CONFIRMED_EXPOSURE", body);
+  // "Without encryption" is worse, not better.
+  for (const body of [
+    "Le fichier volé contenait vos mots de passe sans chiffrement.",
+    "Your password was stolen and was not encrypted.",
+    "The stolen file contained your passwords without any hashing.",
+  ])
+    assert.notEqual(shown(body).password ?? "lost", "lost", body);
+  for (const body of [
+    "Le fichier volé contenait vos mots de passe sans chiffrement.",
+    "Le fichier volé contenait votre numéro de sécurité sociale sans aucun masquage.",
+    "Your password was stolen and was not encrypted.",
+  ])
+    assert.ok(
+      judgeByRules(body).every((p) => p.status !== "EXPLICITLY_EXCLUDED"),
+      body,
+    );
+  // Login details usually hold the password.
+  for (const body of [
+    "Vos identifiants de connexion ont été volés.",
+    "Your login credentials were stolen.",
+    "Vos identifiants de connexion ont été volés. Changez votre mot de passe.",
+  ])
+    assert.equal(shown(body).password, "asked", body);
+  assert.equal(
+    shown("Your login credentials were not affected.").password,
+    undefined,
+  );
+  for (const body of [
+    "Your passwords were not affected.",
+    "Vos mots de passe ont été épargnés.",
+  ])
+    assert.equal(shown(body).password, "suggested", body);
+  assert.equal(
+    shown("Votre compte épargne et votre IBAN ont été volés.").savings,
+    "CONFIRMED_EXPOSURE",
   );
 });
 test("an unnamed official number is seen as identity data", () => {

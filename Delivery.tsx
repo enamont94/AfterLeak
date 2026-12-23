@@ -6,12 +6,16 @@ export function Delivery({
   rows,
   name,
   situation,
+  details,
 }: {
   en: boolean;
   rows: Row[];
   name: string;
   /** What the plan rests on, so that a shared plan never overstates it. */
   situation: string;
+  /** Country, data, risks, limits and sources. In the file only: an email
+   *  keeps to the actions. */
+  details: string;
 }) {
   const t = translate(en);
   const [email, setEmail] = useState("");
@@ -59,7 +63,10 @@ export function Delivery({
         </button>
         <a
           download="AfterLeak.txt"
-          href={"data:text/plain;charset=utf-8," + encodeURIComponent(body)}
+          href={
+            "data:text/plain;charset=utf-8," +
+            encodeURIComponent(body + "\n\n" + details)
+          }
         >
           {t("Télécharger (.txt)", "Download (.txt)")}
         </a>

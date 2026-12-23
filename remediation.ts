@@ -285,6 +285,10 @@ export const catalogue: readonly Entry[] = [
         "En cas de fraude, déposez plainte. En France, le 17Cyber oriente gratuitement les victimes.",
         "If fraud occurred, report it to the police. In France, 17Cyber guides victims free of charge.",
       ],
+      [
+        "Menace ou chantage : ne payez pas et ne répondez pas. Gardez les messages.",
+        "Threat or blackmail: do not pay and do not reply. Keep the messages.",
+      ],
     ],
     why: [
       "Une anomalie réelle passe avant la prévention.",
@@ -349,30 +353,51 @@ export const catalogue: readonly Entry[] = [
     source: "card",
     jurisdiction: "ANY",
     group: bank,
-    applies: (f) => f.has("card cvv") && !f.blocked,
+    applies: (f) => f.cardComplete && !f.blocked,
+    title: ["Bloquer et remplacer votre carte", "Block and replace your card"],
+    steps: () => [
+      [
+        "Le numéro et le cryptogramme sont exposés : demandez à votre banque l’opposition et le remplacement de la carte.",
+        "The number and security code are exposed: ask your bank to block and replace the card.",
+      ],
+      [
+        "Vérifiez les derniers paiements et contestez ceux que vous ne reconnaissez pas.",
+        "Review recent payments and dispute any you do not recognize.",
+      ],
+    ],
+    why: [
+      "Des données de carte peuvent permettre des achats non autorisés.",
+      "Card details can enable unauthorized purchases.",
+    ],
+    verify: [
+      "Réponse de la banque obtenue, carte bloquée si nécessaire.",
+      "Bank consulted, card blocked if needed.",
+    ],
+    limits: [
+      "Une opposition tardive peut faire refuser le remboursement. En France, si la banque est injoignable : 0 892 705 705, 24 h/24 (appel payant).",
+      "Blocking late can lead to a refused refund. In France, if the bank is unreachable: 0 892 705 705, 24/7 (paid call).",
+    ],
+  },
+  // A separate action: ticking "ask" must not count as "blocked" if the
+  // security code turns out to be exposed too.
+  {
+    id: "card-check",
+    when: 0,
+    source: "card",
+    jurisdiction: "ANY",
+    group: bank,
+    applies: (f) => f.has("card cvv") && !f.cardComplete && !f.blocked,
     title: ["Sécuriser votre carte", "Secure your card"],
-    steps: (f) =>
-      f.cardComplete
-        ? [
-            [
-              "Le numéro et le cryptogramme sont exposés : demandez à votre banque l’opposition et le remplacement de la carte.",
-              "The number and security code are exposed: ask your bank to block and replace the card.",
-            ],
-            [
-              "Vérifiez les derniers paiements et contestez ceux que vous ne reconnaissez pas.",
-              "Review recent payments and dispute any you do not recognize.",
-            ],
-          ]
-        : [
-            [
-              "Demandez à votre banque si la carte doit être remplacée. Un numéro tronqué ne l’exige généralement pas.",
-              "Ask your bank whether the card needs replacing. A truncated number usually does not require it.",
-            ],
-            [
-              "En cas de paiement inconnu, faites opposition sans attendre.",
-              "If you see an unknown payment, block the card right away.",
-            ],
-          ],
+    steps: () => [
+      [
+        "Demandez à votre banque si la carte doit être remplacée. Un numéro tronqué ne l’exige généralement pas.",
+        "Ask your bank whether the card needs replacing. A truncated number usually does not require it.",
+      ],
+      [
+        "En cas de paiement inconnu, faites opposition sans attendre.",
+        "If you see an unknown payment, block the card right away.",
+      ],
+    ],
     why: [
       "Des données de carte peuvent permettre des achats non autorisés.",
       "Card details can enable unauthorized purchases.",
@@ -768,7 +793,7 @@ export const catalogue: readonly Entry[] = [
     group: privacy,
     applies: (f) =>
       f.has(
-        "health messages prescription intimate genetic recordings judicial",
+        "health messages prescription intimate genetic recordings judicial photo history evaluation",
       ),
     title: ["Ne pas céder à un chantage", "Do not give in to extortion"],
     steps: () => [

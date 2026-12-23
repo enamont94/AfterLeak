@@ -1,6 +1,6 @@
 import { analyze, explanations, type Finding, type Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
-import { report, sort } from "./document.ts";
+import { report, aside, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
 import { spans, unwrap } from "./spans.ts";
 import { rolesOf, twice, understand, type Role } from "./understand.ts";
@@ -65,7 +65,10 @@ export function passages(text: string, at: { start: number; end: number }[]) {
 
 /** Words that can carry a denial. Without one, nothing says "spared". */
 const denies =
-  /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn(?!es?(?![\p{L}]))\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
+/** "Without encryption" denies the protection, not the theft. */
+const bare =
+  /(?:\b(?:sans|without|non|pas|not|no|ni|nor)\b|\p{L}+n['’]t)(?: \p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|prot[ée]|protect|crypt|sécuris|secured?\b|redact|sal(?:age|t))\p{L}*/giu;
 const luck = /no such luck|n['’]a pas eu cette chance/i;
 /** Quoted, asked, or taken back: the denial may not be the last word. */
 const retracts =
@@ -79,7 +82,7 @@ export function doubtful(evidence: string, rules?: Status, sure = 1) {
     sure < thresholds.excluded ||
     rules === confirmed ||
     rules === conflict ||
-    !denies.test(evidence) ||
+    !denies.test(evidence.replace(bare, " ")) ||
     luck.test(evidence) ||
     retracts.test(evidence)
   );
@@ -122,6 +125,34 @@ function others(text: string, known: Set<string>): Proposal[] {
         ruleId: rule + id,
       })),
   );
+}
+
+/** "Your login details" usually include the password: ask about it. */
+const logins =
+  /identifiants? (?:de (?:connexion|compte)|d['’]acc[èe]s)|codes? d['’]acc[èe]s|(?:log-?in|sign-?in|logon|access|account) (?:credentials?|details|information|codes?)|(?<!\p{L})credentials/iu;
+function withPassword(list: Proposal[]): Proposal[] {
+  const login = list.find(
+    (p) =>
+      p.id === "username" &&
+      !p.cited &&
+      p.status !== excluded &&
+      logins.test(p.evidence),
+  );
+  if (!login || list.some((p) => p.id === "password" && !p.cited)) return list;
+  return [
+    ...list.filter((p) => p.id !== "password"),
+    {
+      ...login,
+      id: "password",
+      status: unknown as Status,
+      check: true,
+      source: "unread",
+      confidence: "low",
+      reason: explanations.UNKNOWN[0],
+      reasonEn: explanations.UNKNOWN[1],
+      ruleId: "AL4-logins-password",
+    },
+  ];
 }
 
 /** Rules that settle an item from the grammar of one plain sentence. */
@@ -171,6 +202,9 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
       top = 3;
     // Every sentence says "may have been": nothing states more than that.
     if (top === 0 && all(roles, "possible")) top = 1;
+    // Perhaps about something else: ask, without suggesting an answer.
+    const elsewhere = top < 2 && aside(text, spans);
+    if (elsewhere) top = 3;
     const abstains = top === 3 && p[3] < thresholds.exposed;
     const status = answers[top] as Status;
     const sure = p[top];
@@ -178,6 +212,7 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
       other?.status === excluded && plain.test(other.ruleId) && top < 2;
     const check =
       denied ||
+      elsewhere ||
       // Clearing an exposed item is the costliest error: always ask.
       status === excluded ||
       status === conflict ||
@@ -209,7 +244,10 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
       } satisfies Proposal,
     ];
   });
-  return [...claims, ...others(text, new Set(readings.map((r) => r.id)))];
+  return withPassword([
+    ...claims,
+    ...others(text, new Set(readings.map((r) => r.id))),
+  ]);
 }
 
 /** Proposals made by the rules alone, when the reader is not installed. */
@@ -223,15 +261,18 @@ export function judgeByRules(raw: string): Proposal[] {
       (doubtful(found.evidence) ||
         twice.test(found.evidence) ||
         (wide.test(found.ruleId) && taken.test(found.evidence)));
-    const f = unsure
-      ? {
-          ...found,
-          status: unknown as Status,
-          reason: explanations.UNKNOWN[0],
-          reasonEn: explanations.UNKNOWN[1],
-        }
-      : found;
-    const at = places(named, f.id);
+    const at = places(named, found.id);
+    // Perhaps about something else: the question suggests no answer.
+    const elsewhere = found.status !== excluded && aside(text, at);
+    const f =
+      unsure || elsewhere
+        ? {
+            ...found,
+            status: unknown as Status,
+            reason: explanations.UNKNOWN[0],
+            reasonEn: explanations.UNKNOWN[1],
+          }
+        : found;
     const roles = rolesOf(statements, at);
     // Named only in advice, or where the sentence denies it: ask.
     const unsupported =
@@ -252,5 +293,8 @@ export function judgeByRules(raw: string): Proposal[] {
         f.status === unknown,
     };
   });
-  return [...claims, ...others(text, new Set(claims.map((c) => c.id)))];
+  return withPassword([
+    ...claims,
+    ...others(text, new Set(claims.map((c) => c.id))),
+  ]);
 }

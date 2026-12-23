@@ -141,10 +141,10 @@ export function Start({
           <div className="row actions">
             <button
               onClick={() =>
-                // Ticked, but nobody said they leaked: still to be settled.
+                // The person thinks they leaked: possible, not declared.
                 review([], {
                   choices: Object.fromEntries(
-                    picked.map((id) => [id, "UNKNOWN" as const]),
+                    picked.map((id) => [id, "POSSIBLE_EXPOSURE" as const]),
                   ),
                 })
               }

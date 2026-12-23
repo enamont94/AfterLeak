@@ -204,7 +204,7 @@ Les points 1 et 2 sont corrigés. **Ces chiffres sont simulés : aucun utilisate
 
 ## Méthode
 
-- **Textes :** 61 lettres, 8 communiqués et 120 textes fictifs du [benchmark 0.8.1](BENCHMARK_REPORT.md), avec les réponses du premier annotateur. Contrôle de la liste sur 51 lettres et 8 communiqués plus anciens.
+- **Textes :** 61 lettres, 8 communiqués et 120 textes fictifs du [benchmark 0.8.1](history/BENCHMARK_0.8.1.md), avec les réponses du premier annotateur. Contrôle de la liste sur 51 lettres et 8 communiqués plus anciens.
 - **Plan de référence :** celui que produit AfterLeak avec ces réponses. L'audit suppose donc que nos règles de conseil sont bonnes, ce qu'aucun professionnel n'a confirmé.
 - **Pays :** celui du texte. Pour les textes fictifs, la France en français, les États-Unis en anglais.
 - **Plan commun :** les actions présentes dans au moins la moitié des bons plans. Une fiche complète n'oublierait rien, mais compterait 18 actions au lieu de 9 en moyenne.

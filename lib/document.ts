@@ -59,31 +59,39 @@ export function blocks(text: string): Block[] {
   return out;
 }
 /**
- * Words that look like data but are not the reader's: "open without a password",
- * "we changed our internal passwords", "La Mutuelle Orvane". Blanked, so that
- * every position in the text stays the same.
+ * Words that may not be about the reader's data: "open without a password",
+ * "we changed our internal passwords", "La Mutuelle Orvane". They are never
+ * removed: hiding a real exposure is far worse than a question too many.
  */
 const asides = new RegExp(
   [
     // No password protected the files: nothing says that one leaked.
-    "(?:accessibles?|consultables?|ouvert\\p{L}*|lisibles?|t[ée]l[ée]chargeables?|expos[ée]\\p{L}*|accessible|reachable|open|readable|viewable|available|downloadable|exposed)(?: (?!mais|but)\\p{L}+){0,5} (?:sans|without)(?: (?:aucun|any|a|le moindre|needing|requiring|entering))* (?:mots? de passe|passwords?)",
-    // The organization's own passwords. "All", "their" and "our customers'"
-    // may be the reader's: never blanked.
-    "(?:nos|our|its|ses)(?: (?:own|propres|internal|staff|employee|administrator|admin|system|corporate))* (?:mots de passe|passwords)(?! (?:client|utilisat|abonn|membre|user|customer|member|de(?:s| (?:vos|nos))? (?:client|utilisat|abonn|membre|compte)))(?![\\p{L}])",
+    "(?<!\\p{L})(?:accessibles?|consultables?|ouvert\\p{L}*|lisibles?|t[ée]l[ée]chargeables?|expos[ée]\\p{L}*|accessible|reachable|open|readable|viewable|available|downloadable|exposed)(?: (?!mais|but)\\p{L}+){0,5} (?:sans|without)(?: (?:aucun|any|a|le moindre|needing|requiring|entering))* (?:mots? de passe|passwords?)",
+    // The organization's own passwords.
+    "(?<!\\p{L})(?:nos|our)(?: (?:own|propres|internal|staff|employee|administrator|admin|system|corporate))* (?:mots de passe|passwords)(?! (?:client|utilisat|abonn|membre|user|customer|member|de(?:s| (?:vos|nos))? (?:client|utilisat|abonn|membre|compte)))(?![\\p{L}])",
     "(?:mots de passe|passwords) (?:internes|administrateurs?|d['’]administration|des (?:employ[ée]s|agents|salari[ée]s|collaborateurs))",
-    "password (?:management|policy|policies|manager)(?: systems?)?",
+    "password (?:management|policy|policies)(?: systems?)?",
     // The name of an insurer.
-    "(?<=(?:^|[ (])(?:[Ll]a|[Vv]otre|[Nn]otre|[Aa]|[Àà]|[Dd]e) )Mutuelle(?= (?:d['’]|des |du |de la )?\\p{Lu}\\p{Ll})",
+    "(?<=(?:^|[ (])(?:[Ll]a|[Aa]|[Àà]|[Dd]e) )Mutuelle(?= (?:d['’]|des |du |de la )?\\p{Lu}\\p{Ll})",
   ]
     .map((x) => `(?:${x})`)
     .join("|"),
   "gmu",
 );
-const plainly = (text: string) =>
-  text.replace(asides, (m) => m.replace(/[^\n]/g, "·"));
+/** Every mention may be about something else: ask, state nothing. */
+export function aside(
+  text: string,
+  at: readonly { start: number; end: number }[],
+) {
+  if (!at.length) return false;
+  const found = [...text.matchAll(asides)].map((m) => [
+    m.index,
+    m.index + m[0].length,
+  ]);
+  return at.every((s) => found.some(([a, b]) => s.start < b && s.end > a));
+}
 /** Mentions the letter may be reporting, and those found in its advice only. */
-export function sort(raw: string) {
-  const text = plainly(raw);
+export function sort(text: string) {
   const zones = blocks(text).filter((b) => b.advice);
   const all = spans(text);
   const reported = all.filter(
@@ -94,8 +102,7 @@ export function sort(raw: string) {
   return { reported, cited };
 }
 /** The text without its advice, for engines that read all of it. */
-export function report(raw: string) {
-  const text = plainly(raw);
+export function report(text: string) {
   let out = "",
     last = 0;
   for (const { start, end, advice } of blocks(text))

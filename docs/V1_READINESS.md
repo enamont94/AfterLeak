@@ -4,7 +4,7 @@
 
 |   # | Condition                                 | State                                                                                                                                  | Who can lift it                    |
 | --: | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-|   1 | Macro-F1 of 95% on an unseen real corpus  | **No.** 45.2% by category and 69.3% by status on 61 real letters; 74.1% and 75.5% on fictional ones ([benchmark](BENCHMARK_REPORT.md)) | Code and real notices              |
+|   1 | Macro-F1 of 95% on an unseen real corpus  | **No.** 45.2% by category and 69.3% by status on 61 real letters; 74.1% and 75.5% on fictional ones ([benchmark](BENCHMARK_RESULTS.md)) | Code and real notices              |
 |   2 | 99% of critical exposures shown           | **No.** 93.8% (180 of 192); 96.2% on real letters                                                                                      | Code and real notices              |
 |   3 | No critical exposure proposed as excluded | **Not yet.** 0 of 192 in this test, with and without the reader. Labels unchecked by people                                            | People to check the labels         |
 |   4 | Validated on real French notices          | **No.** 16 public announcements in two tests: 51%, then 42%. No personal letter                                                        | Volunteers                         |

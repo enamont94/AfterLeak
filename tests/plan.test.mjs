@@ -31,3 +31,35 @@ test("no recipient required and no injected mail headers", () => {
   assert.ok(draft("test+plan@example.org", "Plan", "OK"));
   assert.equal(displayName("A\r\n<b>"), "Ab");
 });
+test("the text file holds what the PDF shows", async () => {
+  const { details } = await import("../plan.ts");
+  const text = details(true, {
+    date: "1 January 2027",
+    country: "France",
+    groups: [
+      { label: "Reported", names: "IBAN" },
+      { label: "Excluded", names: "" },
+    ],
+    risks: ["Bank fraud (High)"],
+    actions: [
+      {
+        title: "Check your account",
+        limits: "Banks differ.",
+        source: "https://example.org",
+        checkedOn: "2026-12-23",
+        backing: "read",
+      },
+    ],
+  });
+  for (const part of [
+    "1 January 2027",
+    "France",
+    "Reported: IBAN",
+    "Excluded: None",
+    "Bank fraud",
+    "Banks differ.",
+    "https://example.org (page read on 2026-12-23)",
+    "not therefore safe",
+  ])
+    assert.ok(text.includes(part), part);
+});
