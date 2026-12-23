@@ -135,6 +135,15 @@ export const sources = {
     "https://www.cnil.fr/fr/spam-phishing-arnaques-signaler-pour-agir",
     "2026-12-23",
   ],
+  tricked: [
+    "https://www.ncsc.gov.uk/collection/phishing-scams/what-to-do",
+    "2026-12-23",
+  ],
+  keys: [
+    "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-57pt1r5.pdf",
+    "2026-12-23",
+    "part",
+  ],
   ukcredit: [
     "https://stopthinkfraud.campaign.gov.uk/recovery-from-fraud/recovering-losses/what-to-do-if-your-identity-has-been-stolen/",
     "2026-12-23",
@@ -293,9 +302,8 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "phished",
-    practice: true,
     when: 0,
-    source: "scam",
+    source: "tricked",
     jurisdiction: "ANY",
     group: incident,
     applies: (f) => f.phished,
@@ -788,9 +796,8 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "work",
-    practice: true,
     when: 1,
-    source: "breach",
+    source: "tricked",
     jurisdiction: "ANY",
     group: ["Travail", "Work"],
     applies: (f) =>
@@ -859,7 +866,7 @@ export const catalogue: readonly Entry[] = [
         "health messages prescription history location family genetic disability recordings photo intimate judicial evaluation grades calls",
       ),
     title: ["Faire retirer ce qui est public", "Have public copies removed"],
-    steps: () => [
+    steps: (f) => [
       [
         "Demandez à l’organisme si vos données ont été publiées.",
         "Ask the organization whether your data was published.",
@@ -868,6 +875,14 @@ export const catalogue: readonly Entry[] = [
         "Si vous trouvez une page, demandez son retrait au site et son déréférencement au moteur de recherche.",
         "If you find a page, ask the site to remove it and the search engine to delist it.",
       ],
+      ...(f.has("family")
+        ? ([
+            [
+              "Données d’un enfant : demandez aussi ce qui le concerne. En principe, ses parents font les demandes en son nom.",
+              "A child’s data: also ask what was taken about the child. As a rule, parents make requests on the child’s behalf.",
+            ],
+          ] as Pair[])
+        : []),
     ],
     why: [
       "Un retrait rapide limite la diffusion.",
@@ -1160,9 +1175,8 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "keys",
-    practice: true,
     when: 0,
-    source: "secrets",
+    source: "keys",
     jurisdiction: "ANY",
     group: login,
     applies: (f) => f.has("apikey privatekey"),

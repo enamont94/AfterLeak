@@ -357,3 +357,18 @@ test("every cited official page was opened and read", () => {
       }).actions)
         assert.notEqual(a.backing, "unread", `${country} ${a.id}`);
 });
+test("an exposed child’s data leads to a request made for the child", () => {
+  const steps = (ids) =>
+    run(ids)
+      .actions.map((a) => a.action)
+      .join(" ");
+  assert.match(steps(["family"]), /child/);
+  assert.doesNotMatch(steps(["health"]), /child/);
+});
+test("a direct debit can be disputed in writing, within the French deadlines", () => {
+  const limits = run(["iban"], [], { country: "FR" }).actions.find(
+    (a) => a.id === "statement",
+  ).limits;
+  assert.match(limits, /13 months/);
+  assert.match(limits, /70 days/);
+});
