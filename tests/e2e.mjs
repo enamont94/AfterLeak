@@ -252,7 +252,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
           .locator("#notice")
           .fill(
             mark +
-              ". L’IBAN a été volé mais la carte bancaire n’est pas concernée. Votre téléphone a pu être consulté.",
+              ". Votre IBAN a été volé mais la carte bancaire n’est pas concernée. Votre téléphone a pu être consulté.",
           );
         await inspect(page, "notice");
         await next(page);
@@ -264,15 +264,15 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
         assert.deepEqual(await values(), [
           "CONFIRMED_EXPOSURE",
           "POSSIBLE_EXPOSURE",
-          "UNKNOWN",
         ]);
+        assert.equal(await page.locator(".waiting .mention").count(), 1);
         await inspect(page, "questions");
         if (folder && [375, 1280].includes(width))
           await page.screenshot({
             path: `${folder}/review-${width}.png`,
             fullPage: true,
           });
-        await page.locator(".waiting button").first().click();
+        await page.locator(".waiting [data-leaning]").click();
         assert.equal(await page.locator(".waiting").count(), 0);
         assert.deepEqual(await values(), [
           "CONFIRMED_EXPOSURE",
@@ -491,16 +491,12 @@ checks.reader = async () => {
       const values = await page
         .locator(".mention select")
         .evaluateAll((els) => els.map((x) => x.value).sort());
-      assert.deepEqual(values, [
-        "CONFIRMED_EXPOSURE",
-        "CONFIRMED_EXPOSURE",
-        "UNKNOWN",
-      ]);
-      assert.match(await page.locator(".waiting").innerText(), /écartée/);
+      assert.deepEqual(values, ["CONFIRMED_EXPOSURE", "CONFIRMED_EXPOSURE"]);
+      assert.match(await page.locator(".waiting p em").innerText(), /épargnée/);
       await page.locator(".mention summary").first().click();
       assert.match(
         await page.locator(".mention details small").first().innerText(),
-        /AL4/,
+        /lecteur/,
       );
       own.stop();
       await reload(page);
@@ -511,7 +507,7 @@ checks.reader = async () => {
       await page.locator(".mention summary").first().click();
       assert.match(
         await page.locator(".mention details small").first().innerText(),
-        /AL4/,
+        /lecteur/,
       );
       // The model can be deleted; the rules then take over.
       await page.goBack();
@@ -638,6 +634,63 @@ checks.vault = () =>
     await page.locator("#unlock").fill("une phrase secrète longue");
     await page.locator(".unlock .primary").click();
     await page.locator("#notes").waitFor();
+  });
+
+// Opening an exported file must not pass for the case saved in the browser.
+checks["two-cases"] = () =>
+  visit(async ({ page }) => {
+    const secret = "une phrase secrète longue";
+    const plan = async (nth) => {
+      await page.locator("[data-door=protect]").click();
+      await page.locator(".pick").nth(nth).click();
+      await page.locator("#protect .primary").click();
+      await page.locator("#passphrase").fill(secret);
+    };
+    const save = () =>
+      page.getByRole("button", { name: "Enregistrer sur" }).click();
+    await plan(0);
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Exporter un" }).click(),
+    ]);
+    const buffer = readFileSync(await file.path());
+    const choose = async () => {
+      await page.locator(".unlock input[type=file]").setInputFiles({
+        name: "case.json",
+        mimeType: "application/json",
+        buffer,
+      });
+      await page.getByText("Fichier choisi").waitFor();
+      await page.locator("#unlock").fill(secret);
+    };
+    await reload(page);
+    await plan(6);
+    await save();
+    await page.getByText("enregistré dans ce navigateur").waitFor();
+    const stored = () => page.evaluate(() => JSON.stringify(localStorage));
+    const before = await stored();
+    await reload(page);
+    await choose();
+    await page.locator(".unlock .primary").click();
+    await page.locator("#passphrase").fill(secret);
+    let asked = "";
+    page.once("dialog", async (d) => {
+      asked = d.message();
+      await d.dismiss();
+    });
+    await save();
+    assert.match(asked, /Un autre dossier est déjà enregistré/);
+    assert.equal(await stored(), before);
+    // Clearing forgets the chosen file and the passphrase too.
+    accept(page);
+    await page.locator("footer button").click();
+    await page.locator(".unlock summary").click();
+    await choose();
+    await page.locator("#notice").fill("Votre nom a été volé.");
+    accept(page);
+    await page.locator("footer button").click();
+    assert.equal(await page.locator("#unlock").inputValue(), "");
+    assert.equal(await page.getByText("Fichier choisi").count(), 0);
   });
 
 checks.safety = () =>
@@ -1177,10 +1230,16 @@ checks["open-question"] = () =>
     await page.locator(".review").waitFor();
     const asked = page.locator(".waiting .mention", { hasText: "IBAN" });
     await asked.waitFor();
-    assert.equal(await asked.locator("button").count(), 3);
+    assert.equal(await asked.locator("button").count(), 4);
+    assert.equal(await asked.locator("[data-leaning]").count(), 0);
     assert.match(await page.locator(".unread").innerText(), /zorblax/);
     await asked.locator("button", { hasText: "épargnée" }).click();
     assert.equal(await asked.count(), 0);
+    // The card is gone: the focus must be somewhere useful.
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.id),
+      "waiting",
+    );
     await inspect(page, "open question");
   });
 
@@ -1237,8 +1296,12 @@ async function toPlan(page, text = story) {
   await page.locator("#notice-panel .primary").click();
   await page.locator(".review").waitFor();
   // Answer every question with its first proposal.
-  for (const q = page.locator(".waiting .mention button"); await q.count();)
-    await q.first().click();
+  for (const q = page.locator(".waiting .mention"); await q.count();) {
+    const leaning = q.first().locator("[data-leaning]");
+    await ((await leaning.count()) ? leaning : q.first().locator("button"))
+      .first()
+      .click();
+  }
   await page.locator(".review .primary").click();
   await page.locator("#timeline").waitFor();
 }
@@ -1305,7 +1368,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
         await page.locator("#data [data-status=EXPLICITLY_EXCLUDED]").click();
         const detail = await page.locator("#data .detail").innerText();
         assert.match(detail, /carte bancaire n’est pas concernée/);
-        assert.match(detail, /AL[34]-/);
+        assert.match(detail, /Proposé\s:\s+Donnée écartée · analyse intégrée/);
         await inspect(page, "board " + width);
         if (folder)
           await page.screenshot({

@@ -1,5 +1,5 @@
 import type { Status } from "./engine";
-import type { Proposal } from "./lib/judge";
+import type { Proposal } from "./lib/proposal";
 import { families, taxonomy } from "./taxonomy";
 /** Translate inline: every screen keeps both languages side by side. */
 export const translate = (en: boolean) => (fr: string, eng: string) =>
@@ -15,10 +15,13 @@ export const groupNames = families.map(([fr, en]) => [fr, en]);
 /** Which part of the analysis proposed this. */
 export function provenance(f: Proposal, en: boolean) {
   const names: Record<Proposal["source"], [string, string]> = {
-    rules: ["règles", "rules"],
-    model: ["modèle local", "local model"],
-    both: ["règles et modèle d’accord", "rules and model agree"],
-    disagreement: ["règles et modèle en désaccord", "rules and model disagree"],
+    rules: ["analyse intégrée", "built-in analysis"],
+    model: ["lecteur précis", "precise reader"],
+    both: ["analyse et lecteur d’accord", "analysis and reader agree"],
+    disagreement: [
+      "analyse et lecteur en désaccord",
+      "analysis and reader disagree",
+    ],
     catalogue: ["catalogue public", "public catalogue"],
     unread: ["aucune lecture sûre", "no reliable reading"],
   };

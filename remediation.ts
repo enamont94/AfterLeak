@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "4.4.0";
+export const policyVersion = "4.5.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -156,6 +156,14 @@ export const sources = {
     "https://www.dataprotection.ie/en/faqs/access-and-rectification/how-can-i-get-my-credit-ratingcredit-history",
     "2026-12-23",
   ],
+  hacked: [
+    "https://www.ncsc.gov.uk/guidance/recovering-a-hacked-account",
+    "2026-12-23",
+  ],
+  pin: [
+    "https://www.consumerfinance.gov/archive/blog/four-steps-you-can-take-if-you-think-your-credit-or-debit-card-data-was-hacked/",
+    "2026-12-23",
+  ],
   freeze: [
     "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
     "2026-12-23",
@@ -179,6 +187,8 @@ export type Situation = {
   /** How long ago the incident happened, when known. */
   age?: Age;
   purpose?: Purpose;
+  /** Critical items the person cannot tell about. */
+  doubt?: readonly string[];
 };
 export type Country = "FR" | "EU" | "UK" | "US" | "CA" | "CH" | "XX";
 export type Age = "" | "recent" | "months" | "old";
@@ -189,6 +199,8 @@ export type Age = "" | "recent" | "months" | "old";
 export type Purpose = "incident" | "prevention" | "password";
 type Facts = Situation & {
   has: (keys: string) => boolean;
+  /** The person cannot tell whether one of these was affected. */
+  doubts: (keys: string) => boolean;
   empty: boolean;
   pending: boolean;
 };
@@ -305,6 +317,111 @@ export const catalogue: readonly Entry[] = [
     letter: "bank",
   },
   {
+    id: "hacked",
+    when: 0,
+    source: "hacked",
+    jurisdiction: "ANY",
+    group: login,
+    applies: (f) => f.fraud,
+    title: [
+      "Reprendre un compte utilisé par quelqu’un d’autre",
+      "Take back an account someone else is using",
+    ],
+    steps: () => [
+      [
+        "Ouvrez vous-même le site ou l’application du service et suivez sa procédure de compte piraté ou de récupération.",
+        "Open the service’s website or app yourself and follow its hacked account or recovery steps.",
+      ],
+      [
+        "Changez le mot de passe de ce compte et de tous ceux qui utilisent le même, puis déconnectez les autres appareils.",
+        "Change the password of that account and of every account using the same one, then sign out other devices.",
+      ],
+      [
+        "Messagerie : supprimez les règles de transfert que vous n’avez pas créées. Prévenez vos contacts.",
+        "Email account: delete forwarding rules you did not create. Warn your contacts.",
+      ],
+    ],
+    why: [
+      "Celui qui tient votre messagerie peut réinitialiser vos autres comptes.",
+      "Whoever holds your email account can reset your other accounts.",
+    ],
+    verify: [
+      "Vous seul êtes connecté au compte.",
+      "You are the only one signed in to the account.",
+    ],
+    limits: [
+      "Inutile si l’anomalie ne touche qu’une carte ou un compte bancaire.",
+      "Not needed if the activity only concerns a card or bank account.",
+    ],
+  },
+  {
+    id: "doubt",
+    when: 0,
+    source: "breach",
+    practice: true,
+    jurisdiction: "ANY",
+    group: incident,
+    applies: (f) =>
+      (!f.purpose || f.purpose === "incident") && !!f.doubt?.length,
+    title: [
+      "Prendre les précautions sans risque, en attendant la réponse",
+      "Take the harmless precautions while you wait for an answer",
+    ],
+    steps: (f) => {
+      const list: Pair[] = [];
+      if (f.doubts(`${secret} question passkey`) && !f.has(secret))
+        list.push([
+          "Mot de passe : changez-le sur ce service, puis partout où vous utilisez le même. C’est utile même s’il n’a pas fuité.",
+          "Password: change it on this service, then everywhere you use the same one. This helps even if it did not leak.",
+        ]);
+      if (
+        f.doubts(`${access} otp totp recovery apikey privatekey`) &&
+        !f.has(access)
+      )
+        list.push([
+          "Accès au compte : déconnectez les autres appareils depuis ses réglages de sécurité.",
+          "Account access: sign out other devices from its security settings.",
+        ]);
+      if (f.doubts(`${account} card cvv pin`))
+        list.push([
+          "Banque ou carte : vérifiez vos dernières opérations et signalez à la banque toute opération inconnue.",
+          "Bank or card: check your latest transactions and report any unknown one to your bank.",
+        ]);
+      if (f.doubts("wallet"))
+        list.push([
+          "Portefeuille crypto : ne déplacez rien à la demande d’un message. Demandez à l’organisme s’il détenait votre phrase secrète.",
+          "Crypto wallet: move nothing because a message says so. Ask the organization whether it held your seed phrase.",
+        ]);
+      if (f.doubts(papers))
+        list.push(
+          f.country === "US"
+            ? [
+                "Identité : gelez votre dossier auprès d’Equifax, Experian et TransUnion. C’est gratuit et réversible.",
+                "Identity: freeze your credit at Equifax, Experian and TransUnion. It is free and reversible.",
+              ]
+            : [
+                "Identité : gardez le message reçu. Méfiez-vous de tout courrier de crédit ou d’abonnement que vous n’avez pas demandé.",
+                "Identity: keep the message you received. Be wary of any letter about credit or a subscription you did not request.",
+              ],
+        );
+      if (f.doubts("health"))
+        list.push([
+          "Santé : méfiez-vous d’un message qui cite un soin ou un remboursement.",
+          "Health: be wary of a message that mentions care or a refund.",
+        ]);
+      return list;
+    },
+    why: [
+      "Vous ne savez pas si ces données ont fuité : ne pas savoir ne veut pas dire qu’elles sont à l’abri.",
+      "You do not know whether this data leaked: not knowing does not mean it is safe.",
+    ],
+    verify: ["Précautions prises.", "Precautions taken."],
+    limits: [
+      "Ces gestes ne supposent pas que la fuite est réelle. Les mesures plus lourdes attendent la réponse de l’organisme.",
+      "These steps do not assume the leak is real. Heavier measures wait for the organization’s answer.",
+    ],
+  },
+  {
     id: "phished",
     when: 0,
     source: "tricked",
@@ -316,6 +433,11 @@ export const catalogue: readonly Entry[] = [
       "Lock down what you handed over",
     ],
     steps: (f) => [
+      // First: whatever is typed on an infected device is stolen again.
+      [
+        "Fichier ouvert ou logiciel installé : coupez Internet sur cet appareil et n’y tapez plus aucun mot de passe. Faites la suite depuis un autre appareil, puis nettoyez celui-ci avec un antivirus ou réinitialisez-le.",
+        "File opened or software installed: disconnect that device from the internet and type no password on it. Do the rest from another device, then clean this one with an antivirus or reset it.",
+      ],
       [
         "Carte ou compte bancaire : appelez votre banque maintenant, au numéro inscrit sur votre carte. Si vous avez donné le numéro de carte, demandez l’opposition.",
         "Card or bank account: call your bank now, using the number on your card. If you gave the card number, ask to block the card.",
@@ -323,10 +445,6 @@ export const catalogue: readonly Entry[] = [
       [
         "Mot de passe : changez-le partout où il sert, puis déconnectez les autres appareils.",
         "Password: change it everywhere you use it, then sign out other devices.",
-      ],
-      [
-        "Fichier ouvert ou logiciel installé : coupez Internet sur l’appareil et lancez une analyse antivirus.",
-        "File opened or software installed: disconnect the device from the internet and run an antivirus scan.",
       ],
       [
         "Gardez le message comme preuve" + reports[f.country][0],
@@ -525,24 +643,29 @@ export const catalogue: readonly Entry[] = [
     group: bank,
     applies: (f) => f.has("iban bank"),
     title: ["Vérifier vos opérations bancaires", "Review your bank activity"],
-    steps: () => [
-      [
-        "Contrôlez les prélèvements, les virements et la liste des créanciers autorisés dans votre espace habituel.",
-        "Check debits, transfers and the list of authorized creditors in your usual online banking.",
-      ],
+    steps: (f) => [
+      ["US", "CA"].includes(f.country)
+        ? [
+            "Contrôlez les débits, les chèques et les virements dans votre espace habituel. Demandez à votre banque s’il faut changer de numéro de compte.",
+            "Check debits, checks and transfers in your usual online banking. Ask your bank whether to change the account number.",
+          ]
+        : [
+            "Contrôlez les prélèvements, les virements et la liste des créanciers autorisés dans votre espace habituel.",
+            "Check debits, transfers and the list of authorized creditors in your usual online banking.",
+          ],
       [
         "Signalez toute opération inconnue à votre banque.",
         "Report any unknown transaction to your bank.",
       ],
     ],
     why: [
-      "Un IBAN exposé peut servir à un prélèvement abusif.",
-      "An exposed IBAN can be used for an abusive direct debit.",
+      "Un numéro de compte exposé peut servir à un prélèvement abusif.",
+      "An exposed account number can be used for an abusive direct debit.",
     ],
     verify: ["Opérations vérifiées.", "Transactions reviewed."],
     limits: [
-      "Changer de compte n’est généralement pas nécessaire sans anomalie.",
-      "Changing accounts is usually unnecessary without an anomaly.",
+      "En Europe, changer de compte n’est généralement pas nécessaire sans anomalie.",
+      "In Europe, changing accounts is usually unnecessary without an anomaly.",
     ],
   },
   {
@@ -619,15 +742,16 @@ export const catalogue: readonly Entry[] = [
     preventive: true,
     applies: (f) =>
       !f.mfa &&
-      // Those two actions already rebuild it.
-      !f.has("totp recovery") &&
-      f.has(`${secret} ${access} question username email social otp passkey`),
+      f.has(
+        `${secret} ${access} question username email social otp passkey totp recovery`,
+      ),
     title: [
       "Activer la double authentification",
       "Turn on two-factor authentication",
     ],
     steps: (f) => [
-      !f.purpose || f.purpose === "incident"
+      // The affected account has its own action when its second factor leaked.
+      (!f.purpose || f.purpose === "incident") && !f.has("totp recovery")
         ? [
             "Commencez par votre messagerie, puis le compte concerné.",
             "Start with your email account, then the affected account.",
@@ -661,7 +785,7 @@ export const catalogue: readonly Entry[] = [
     jurisdiction: "ANY",
     group: ["Téléphone", "Phone"],
     applies: (f) =>
-      f.has("phone") && f.has(`${papers} birthdate ${account} card`),
+      f.has("phone") && f.has(`${papers} birthdate ${account} card ${secret}`),
     title: ["Surveiller votre ligne mobile", "Watch your mobile line"],
     steps: () => [
       [
@@ -826,7 +950,8 @@ export const catalogue: readonly Entry[] = [
     jurisdiction: "ANY",
     group: ["Travail", "Work"],
     applies: (f) =>
-      f.has("workaddress employeeid") ||
+      f.has("employeeid") ||
+      (f.has("workaddress") && f.has(`${secret} ${access} username email`)) ||
       (f.has("employer jobtitle") && f.has(`${secret} ${access} username`)),
     title: ["Prévenir votre employeur", "Tell your employer"],
     steps: () => [
@@ -1070,9 +1195,8 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "pin",
-    practice: true,
     when: 0,
-    source: "card",
+    source: "pin",
     jurisdiction: "ANY",
     group: bank,
     applies: (f) => f.has("pin"),
@@ -1272,14 +1396,23 @@ export const catalogue: readonly Entry[] = [
     group: bank,
     applies: (f) => f.has("wallet"),
     title: ["Protéger votre portefeuille crypto", "Protect your crypto wallet"],
-    steps: () => [
-      [
-        "Phrase secrète ou clé exposée : créez un nouveau portefeuille et transférez-y vos fonds vous-même, sans attendre.",
-        "Seed phrase or key exposed: create a new wallet and move your funds there yourself, right away.",
-      ],
+    steps: (f) => [
+      f.suspect
+        ? [
+            "Ne déplacez rien tant que vous n’avez pas vérifié l’alerte vous-même. Faire transférer vos fonds est justement le but de beaucoup de fausses alertes.",
+            "Move nothing until you have checked the alert yourself. Getting you to transfer your funds is exactly what many fake alerts are after.",
+          ]
+        : [
+            "Phrase secrète ou clé exposée : créez vous-même un nouveau portefeuille et transférez-y vos fonds, sans attendre.",
+            "Seed phrase or key exposed: create a new wallet yourself and move your funds there, right away.",
+          ],
       [
         "Adresse seule exposée : aucun transfert n’est nécessaire, mais attendez-vous à des messages frauduleux.",
         "Only the address exposed: no transfer is needed, but expect fraudulent messages.",
+      ],
+      [
+        "N’utilisez jamais un portefeuille, une adresse, un lien ou une phrase secrète que quelqu’un vous envoie.",
+        "Never use a wallet, address, link or seed phrase that someone sends you.",
       ],
     ],
     why: [
@@ -1560,6 +1693,34 @@ export const catalogue: readonly Entry[] = [
     ],
   },
   {
+    id: "report-us",
+    when: 1,
+    source: "freeze",
+    jurisdiction: "US",
+    group: incident,
+    applies: (f) => f.fraud || f.phished,
+    title: ["Signaler aux États-Unis", "Report it in the United States"],
+    steps: () => [
+      [
+        "Quelqu’un utilise vos données : signalez-le sur IdentityTheft.gov, qui vous donne un plan et un justificatif.",
+        "Someone is using your information: report it at IdentityTheft.gov, which gives you a plan and a report.",
+      ],
+      [
+        "Argent perdu ou message frauduleux : prévenez la banque, puis signalez-le sur reportfraud.ftc.gov.",
+        "Money lost or scam message: tell your bank, then report it at reportfraud.ftc.gov.",
+      ],
+    ],
+    why: [
+      "Le justificatif aide à contester des dettes ou des comptes ouverts à votre nom.",
+      "The report helps you dispute debts or accounts opened in your name.",
+    ],
+    verify: ["Signalement envoyé.", "Report sent."],
+    limits: [
+      "Un signalement ne garantit pas une enquête individuelle.",
+      "A report does not guarantee an individual investigation.",
+    ],
+  },
+  {
     id: "alert-ca",
     when: 1,
     source: "canada",
@@ -1797,6 +1958,10 @@ export function recommend(
     pending,
     empty: exposed.size === 0,
     has: (keys) => keys.split(" ").some((k) => exposed.has(k)),
+    doubts: (keys) =>
+      keys
+        .split(" ")
+        .some((k) => situation.doubt?.includes(k) && !exposed.has(k)),
   };
   const here = (where: Entry["jurisdiction"]) =>
     where === "ANY" ||
@@ -1813,7 +1978,7 @@ export function recommend(
           !situation.purpose ||
           situation.purpose === "incident" ||
           // Something abnormal happened after all.
-          (entry.id === "respond" && situation.fraud) ||
+          (["respond", "hacked"].includes(entry.id) && situation.fraud) ||
           (entry.id === "phished" && situation.phished)) &&
         entry.applies(facts),
     )

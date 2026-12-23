@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Analysis } from "./lib/analysis";
 import { analyseAway, closeAnalysis } from "./lib/background";
-import type { Proposal } from "./lib/judge";
+import type { Proposal } from "./lib/proposal";
 import {
   close,
   remove,
@@ -98,8 +98,8 @@ const problems: Record<ImportError, [string, string]> = {
     "The file cannot be read. Copy the text by hand.",
   ],
   offline: [
-    "Le lecteur PDF n’a pas pu se charger. Reconnectez-vous ou copiez le texte.",
-    "The PDF reader could not load. Reconnect or copy the text.",
+    "Le lecteur PDF n’a pas pu se charger. Vérifiez la connexion, fermez puis rouvrez AfterLeak, ou copiez le texte.",
+    "The PDF reader could not load. Check your connection, close and reopen AfterLeak, or copy the text.",
   ],
 };
 const readerProblems: Record<ReaderProblem, [string, string]> = {
@@ -415,8 +415,8 @@ export function Intake({
           ) : stuck ? (
             <p className="problem">
               {t(
-                "L’analyse a été arrêtée : rien n’en est conclu. Collez seulement le passage qui cite les données, ou choisissez-les à la main.",
-                "The analysis was stopped: nothing is concluded from it. Paste only the passage that names the data, or pick the data by hand.",
+                "L’analyse a été arrêtée : rien n’en est conclu. Un vrai courrier ne la bloque presque jamais : méfiez-vous de ce message. Collez seulement le passage qui cite les données, ou choisissez-les à la main.",
+                "The analysis was stopped: nothing is concluded from it. A real letter hardly ever does this: be wary of this message. Paste only the passage that names the data, or pick the data by hand.",
               )}
             </p>
           ) : !seen ? null : (
@@ -427,67 +427,6 @@ export function Intake({
               )}
             </p>
           )}
-          <div className="reader" id="reader">
-            {reader === "present" || reader === "reading" ? (
-              <>
-                <p role="status">
-                  {reader === "reading"
-                    ? t("Lecture en cours…", "Reading…")
-                    : t(
-                        "Lecture précise activée sur cet appareil.",
-                        "Precise reading is on for this device.",
-                      )}
-                </p>
-                {reader === "present" && (
-                  <button
-                    id="remove-reader"
-                    onClick={() =>
-                      void remove().then((gone) => gone && setReader("absent"))
-                    }
-                  >
-                    {t(
-                      `Supprimer le lecteur (${size} Mo)`,
-                      `Delete the reader (${size} MB)`,
-                    )}
-                  </button>
-                )}
-              </>
-            ) : (
-              <>
-                <h3>
-                  {t(
-                    "Obtenir une lecture plus précise",
-                    "Get a more precise reading",
-                  )}
-                </h3>
-                <p>
-                  {t(
-                    `Télécharge un lecteur de ${size} Mo, une seule fois. Il lit le texte sur votre appareil, même sans Internet. Votre message n’est jamais envoyé.`,
-                    `Downloads a ${size} MB reader, once. It reads the text on your device, even offline. Your message is never sent.`,
-                  )}
-                </p>
-                {reader === "loading" ? (
-                  <progress
-                    aria-label={t("Téléchargement", "Download")}
-                    max={1}
-                    value={share}
-                  />
-                ) : (
-                  <button onClick={() => void download()}>
-                    {t(`Télécharger (${size} Mo)`, `Download (${size} MB)`)}
-                  </button>
-                )}
-                <p
-                  role="status"
-                  className={reader in readerProblems ? "problem" : "status"}
-                >
-                  {reader in readerProblems
-                    ? readerProblems[reader as ReaderProblem][en ? 1 : 0]
-                    : ""}
-                </p>
-              </>
-            )}
-          </div>
           <details className="authenticity" data-doubt={caution} open>
             <summary>
               {warnings
@@ -566,6 +505,67 @@ export function Intake({
               )}
             </p>
           </details>
+          <div className="reader" id="reader">
+            {reader === "present" || reader === "reading" ? (
+              <>
+                <p role="status">
+                  {reader === "reading"
+                    ? t("Lecture en cours…", "Reading…")
+                    : t(
+                        "Lecture précise activée sur cet appareil.",
+                        "Precise reading is on for this device.",
+                      )}
+                </p>
+                {reader === "present" && (
+                  <button
+                    id="remove-reader"
+                    onClick={() =>
+                      void remove().then((gone) => gone && setReader("absent"))
+                    }
+                  >
+                    {t(
+                      `Supprimer le lecteur (${size} Mo)`,
+                      `Delete the reader (${size} MB)`,
+                    )}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <h3>
+                  {t(
+                    "Obtenir une lecture plus précise",
+                    "Get a more precise reading",
+                  )}
+                </h3>
+                <p>
+                  {t(
+                    `Télécharge un lecteur de ${size} Mo, une seule fois. Il lit le texte sur votre appareil, même sans Internet. Votre message n’est jamais envoyé.`,
+                    `Downloads a ${size} MB reader, once. It reads the text on your device, even offline. Your message is never sent.`,
+                  )}
+                </p>
+                {reader === "loading" ? (
+                  <progress
+                    aria-label={t("Téléchargement", "Download")}
+                    max={1}
+                    value={share}
+                  />
+                ) : (
+                  <button onClick={() => void download()}>
+                    {t(`Télécharger (${size} Mo)`, `Download (${size} MB)`)}
+                  </button>
+                )}
+                <p
+                  role="status"
+                  className={reader in readerProblems ? "problem" : "status"}
+                >
+                  {reader in readerProblems
+                    ? readerProblems[reader as ReaderProblem][en ? 1 : 0]
+                    : ""}
+                </p>
+              </>
+            )}
+          </div>
         </div>
       )}
       <div className="row actions">

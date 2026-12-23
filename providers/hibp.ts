@@ -1,4 +1,4 @@
-import type { Proposal } from "../lib/judge.ts";
+import type { Proposal } from "../lib/proposal.ts";
 import type { Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
 import { get, limiter } from "./http.ts";
@@ -225,7 +225,9 @@ export function mapClasses(breach: Breach) {
   const known = new Set<string>(),
     other: string[] = [];
   for (const c of breach.classes) {
-    const id = classes[c.toLowerCase()];
+    const name = c.toLowerCase();
+    // The catalogue is outside data: "constructor" is not one of our classes.
+    const id = Object.hasOwn(classes, name) ? classes[name] : undefined;
     if (id) known.add(id);
     else other.push(c);
   }

@@ -1,4 +1,4 @@
-import type { Mail } from "./eml.ts";
+import { maxLinks, type Mail } from "./eml.ts";
 import { analyze, requestsData } from "../engine.ts";
 /** Observations that call for care. They never authenticate a message. */
 export type Signal = {
@@ -121,7 +121,9 @@ export function inspect(text: string, mail?: Mail): Signal[] {
     ...[...everything.matchAll(/https?:\/\/[\d[][^\s<>"')]{3,200}/gi)].map(
       ([href]) => ({ href, label: "" }),
     ),
-  ].slice(0, 200);
+  ];
+  if (links.length >= maxLinks) add("link-odd", "warning", "2000+");
+  links.length = Math.min(links.length, maxLinks);
   for (const link of links) {
     const { href, label } = link;
     const target = host(href);

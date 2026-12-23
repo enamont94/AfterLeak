@@ -1,5 +1,6 @@
 // node research/evaluate.mjs DATA.json PREDICTIONS.json|rules [--json]
 // Scores the proposals exactly as the application makes them.
+import { critical } from "../lib/critical.ts";
 import { readFileSync } from "node:fs";
 import { judge, judgeByRules } from "../lib/judge.ts";
 import { sort } from "../lib/document.ts";
@@ -15,11 +16,7 @@ const [data, source] = process.argv.slice(2);
 const pct = (a, b) => (b ? Math.round((10000 * a) / b) / 100 : null);
 const exposed = (c) => c === "C" || c === "P" || c === "D";
 /** Items whose loss exposes money, accounts, identity or health at once. */
-export const critical = new Set(
-  "password hash pin iban bank card cvv ssn idcard passport identity biometric health otp totp recovery passkey session token refresh privatekey apikey wallet".split(
-    " ",
-  ),
-);
+export { critical };
 export function measure(rows, proposals) {
   const order = "CPXUD-";
   const m = { notices: rows.length, labels: 0 };
@@ -181,7 +178,7 @@ export function interval(rows, proposals, times = 1000) {
     (x) => Math.round(x * 10) / 10,
   );
 }
-if (process.argv[1].endsWith("evaluate.mjs")) {
+if (process.argv[1]?.endsWith("evaluate.mjs")) {
   const rows = JSON.parse(readFileSync(data, "utf8"));
   const predictions =
     source === "rules" ? null : JSON.parse(readFileSync(source, "utf8"));

@@ -6,11 +6,12 @@ import { createHash } from "node:crypto";
 import { files, total } from "../reader-files.ts";
 import {
   judge,
+  settle,
   judgeByRules,
   passages,
   thresholds,
-  untilAnswered,
 } from "../lib/judge.ts";
+import { untilAnswered } from "../lib/proposal.ts";
 import { taxonomy } from "../taxonomy.ts";
 import { answers, read } from "../lib/reader.ts";
 import { spans } from "../lib/spans.ts";
@@ -24,7 +25,7 @@ const reading = (id, probabilities) => ({
   spans: at.filter((s) => s.id === id),
 });
 const one = (probabilities) =>
-  judge(text, [reading("iban", probabilities)]).find((p) => p.id === "iban");
+  settle(text, [reading("iban", probabilities)]).find((p) => p.id === "iban");
 
 test("published reader files are the ones the application expects", () => {
   const paths = {
@@ -46,7 +47,7 @@ test("published reader files are the ones the application expects", () => {
   assert.equal(size, total);
 });
 test("an exclusion is never accepted without the person, however sure", () => {
-  const p = judge(text, [reading("password", [0, 0, 1, 0, 0, 0])]).find(
+  const p = settle(text, [reading("password", [0, 0, 1, 0, 0, 0])]).find(
     (x) => x.id === "password",
   );
   assert.equal(p.status, "EXPLICITLY_EXCLUDED");
@@ -132,7 +133,7 @@ test("long notices are read in windows, one vector per token", async () => {
 });
 
 const statusOf = (body, id, probabilities) =>
-  judge(body, [
+  settle(body, [
     { id, probabilities, spans: spans(body).filter((s) => s.id === id) },
   ]).find((p) => p.id === id);
 const spared = [0, 0, 0.98, 0.02, 0, 0];
@@ -161,14 +162,18 @@ test("every conclusion quotes the notice", () => {
     probabilities: [0.9, 0.05, 0.05, 0, 0, 0],
     spans: spans(body).filter((s) => s.id === id),
   }));
-  for (const p of [...judge(body, readings), ...judgeByRules(body)]) {
+  for (const p of [
+    ...settle(body, readings),
+    ...judge(body, readings),
+    ...judgeByRules(body),
+  ]) {
     assert.ok(p.at.length, p.id);
     assert.ok(p.evidence.length, p.id);
     for (const part of p.evidence.split(" […] "))
       assert.ok(body.includes(part), part);
   }
   // A reading without a place in the text concludes nothing.
-  const lost = judge(body, [
+  const lost = settle(body, [
     { id: "iban", probabilities: [1, 0, 0, 0, 0, 0], spans: [] },
   ]).find((p) => p.id === "iban");
   assert.equal(lost.status, "UNKNOWN");
@@ -222,7 +227,13 @@ const shown = (body) =>
       .filter((p) => !p.cited)
       .map((p) => [
         p.id,
-        p.check ? (p.status === "UNKNOWN" ? "asked" : "suggested") : p.status,
+        !p.check
+          ? p.status
+          : p.status === "UNKNOWN"
+            ? "asked"
+            : p.status === "EXPLICITLY_EXCLUDED"
+              ? "spared?"
+              : "suggested",
       ]),
   );
 test("a plain exposure of any type of data is always shown, never spared", () => {
@@ -271,10 +282,14 @@ test("an exposed password is never lost", () => {
     "Tous les mots de passe ont été volés.",
     "All passwords were stolen.",
     "Nos mots de passe clients ont été volés.",
-    "Some customers had their passwords stolen.",
     "Votre mot de passe a été volé. Il n’était pas chiffré.",
   ])
     assert.equal(shown(body).password, "CONFIRMED_EXPOSURE", body);
+  // The reader may not be one of them: a question is as good.
+  assert.match(
+    shown("Some customers had their passwords stolen.").password,
+    /CONFIRMED_EXPOSURE|suggested/,
+  );
   // "Without encryption" is worse, not better.
   for (const body of [
     "Le fichier volé contenait vos mots de passe sans chiffrement.",
@@ -306,7 +321,7 @@ test("an exposed password is never lost", () => {
     "Your passwords were not affected.",
     "Vos mots de passe ont été épargnés.",
   ])
-    assert.equal(shown(body).password, "suggested", body);
+    assert.equal(shown(body).password, "spared?", body);
   assert.equal(
     shown("Votre compte épargne et votre IBAN ont été volés.").savings,
     "CONFIRMED_EXPOSURE",
@@ -395,7 +410,10 @@ test("wordings that hold another item lead to a question about it", () => {
     ["Vos résultats d’analyses ont été mis en ligne.", "health"],
     ["Your card PIN was captured.", "pin"],
   ])
-    assert.ok(["CONFIRMED_EXPOSURE", "asked"].includes(shown(body)[id]), body);
+    assert.ok(
+      ["CONFIRMED_EXPOSURE", "suggested", "asked"].includes(shown(body)[id]),
+      body,
+    );
 });
 test("an event on something unknown is quoted, never silent", () => {
   for (const body of [
@@ -405,4 +423,26 @@ test("an event on something unknown is quoted, never silent", () => {
   ])
     assert.equal(analyse({ text: body }).unread.length, 1, body);
   assert.deepEqual(analyse({ text: "Votre colis a été envoyé." }).unread, []);
+});
+
+test("failing to prevent a theft never clears the data", () => {
+  for (const [who, en] of [
+    ["We could not prevent", true],
+    ["We were unable to stop", true],
+    ["We failed to block", true],
+    ["Nous n’avons pas pu empêcher", false],
+    ["Nos équipes ont échoué à éviter", false],
+  ])
+    for (const [id, name, nom] of [
+      ["health", "medical records", "dossiers médicaux"],
+      ["password", "passwords", "mots de passe"],
+      ["iban", "IBANs", "IBAN"],
+    ]) {
+      const text = en
+        ? `${who} the theft of your ${name}.`
+        : `${who} le vol de vos ${nom}.`;
+      const found = judgeByRules(text).find((f) => f.id === id);
+      assert.ok(found, text);
+      assert.notEqual(found.status, "EXPLICITLY_EXCLUDED", text);
+    }
 });

@@ -46,7 +46,7 @@ const advice = word(
 const condition =
   /^[\s•*>–-]*(?:si|if|lorsque|when|unless|dans le cas o[ùu]|where)\b/i;
 const earlier =
-  /(?:nous (?:vous )?(?:avions|indiquions|[ée]crivions|annoncions)|(?:premier|pr[ée]c[ée]dent)\p{L}* (?:avis|message|communiqu\p{L}*|courrier|bilan)|we (?:had )?(?:first |previously |initially |originally )?(?:said|wrote|told|reported|stated|believed|indicated)|(?:earlier|previous|first|initial|prior) (?:notice|message|letter|statement|correspondence|possibility))/iu;
+  /(?:nous (?:vous )?(?:avions|indiquions|[ée]crivions|annoncions)|(?<!\p{L})(?:premier|pr[ée]c[ée]dent)\p{L}{0,3} (?:avis|message|communiqu\p{L}*|courrier|bilan)|we (?:had )?(?:first |previously |initially |originally )?(?:said|wrote|told|reported|stated|believed|indicated)|(?:earlier|previous|first|initial|prior) (?:notice|message|letter|statement|correspondence|possibility))/iu;
 const later =
   /(?:mise [àa] jour|rectificatif|erratum|correction|enqu[êe]te (?:close|termin\p{L}*)|finalement|depuis,|d[ée]sormais|en r[ée]alit[ée]|conclusions? d[ée]finitives?|update|corrected|since then|further (?:checks|review|investigation)|final(?:ly)?\b|now (?:know|confirm|completed)|withdraw|contrairement [àa] ce que|contrary to|erroneous|il fallait lire)/iu;
 
@@ -68,6 +68,9 @@ export const tells = (text: string, { start, end, role }: Statement) =>
 /** Two denials in one sentence assert: nobody can clear an item on that. */
 export const twice =
   /(?:\bno|\bnone|\bnobody|\bneither|aucun\p{L}*|\bnul(?:le)?|personne|pas (?:de|un)) .{0,40}?(?:whose|who|which|that|dont|qui|que) .{0,80}?(?:\bnot\b|n['’]t\b|\bpas\b)|not (?:true|correct|the case)|(?:pas|in)exact|pas vrai|\bfaux\b|\bfalse\b/iu;
+/** "We could not prevent the theft": the denial bears on the defence. */
+export const helpless =
+  /(?:\bnot\b|n['’]t\b|\bunable\b|\bfail(?:ed|ure)\b|\bimpossible\b|\bn['’e].{0,24}\bpas\b|incapables?|[ée]chou[ée])[^.!?\n]{0,24}\b(?:prevent|stop|avoid|block|protect|contain|halt|emp[êe]ch|[ée]vit|bloqu|prot[ée]g|arr[êe]t|contenir)/iu;
 
 /** Sentences and list lines, with their positions. */
 function sentences(text: string) {

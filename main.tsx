@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand, Opening } from "./Brand";
 import { hasSavedCase } from "./CaseFile";
@@ -16,7 +16,7 @@ import {
   type Selections,
 } from "./lib/case";
 import type { Mail } from "./lib/eml";
-import { untilAnswered, type Proposal } from "./lib/judge";
+import { untilAnswered, type Proposal } from "./lib/proposal";
 import { displayName } from "./plan";
 import { assess, type Country } from "./risk";
 import { translate } from "./ui";
@@ -74,7 +74,13 @@ function App() {
     [saved, setSaved] = useState(hasSavedCase),
     // The stored case this session comes from, and its last saved state.
     [kept, setKept] = useState<Case>(),
-    [exported, setExported] = useState<Case>();
+    [exported, setExported] = useState<Case>(),
+    [newer, setNewer] = useState(false);
+  useEffect(() => {
+    const tell = () => setNewer(true);
+    addEventListener("afterleak-newer", tell);
+    return () => removeEventListener("afterleak-newer", tell);
+  }, []);
   const { choices, context } = file;
   const by = (...wanted: Status[]) =>
     Object.keys(choices).filter((k) => wanted.includes(choices[k]));
@@ -293,17 +299,20 @@ function App() {
               }}
             />
             <Unlock
-              key={String(saved)}
+              key={`${saved}-${cleared}`}
               en={en}
               saved={saved}
-              resume={(c) => {
+              resume={(c, stored) => {
                 if (!replaceAllowed()) return;
                 setFindings([]);
                 setUnread([]);
                 setFirst("");
                 const reopened = note(c, t("Dossier rouvert", "Case reopened"));
                 setFile(reopened);
-                setKept(reopened);
+                // A file from elsewhere is not the case saved here: saving it
+                // must ask before replacing that one.
+                setKept(stored ? reopened : undefined);
+                setExported(reopened);
                 move(2);
               }}
               forget={() => {
@@ -332,6 +341,7 @@ function App() {
           <Review
             {...{ en, findings, unread, choices, context, first, setFirst }}
             settled={file.settled}
+            suspect={file.suspect}
             answer={(id) =>
               setFindings(
                 findings.map((f) => (f.id === id ? { ...f, check: false } : f)),
@@ -409,6 +419,14 @@ function App() {
             {t("Sécurité", "Security")}
           </a>{" "}
           · MIT
+          {newer && (
+            <p role="status">
+              {t(
+                "Une nouvelle version est prête : fermez tous les onglets AfterLeak, puis rouvrez le site.",
+                "A new version is ready: close every AfterLeak tab, then open the site again.",
+              )}
+            </p>
+          )}
           <p>
             {t(
               "AfterLeak aide à s’organiser. Il ne remplace ni l’organisme concerné, ni la police, ni un avocat.",
@@ -454,5 +472,15 @@ createRoot(document.getElementById("root")!).render(<App />);
 if (import.meta.env.PROD && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js")
+    .then((registration) => {
+      const tell = () => {
+        if (registration.waiting && navigator.serviceWorker.controller)
+          dispatchEvent(new Event("afterleak-newer"));
+      };
+      registration.addEventListener("updatefound", () =>
+        registration.installing?.addEventListener("statechange", tell),
+      );
+      tell();
+    })
     // Without it the site still works, only not offline.
     .catch(() => undefined);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Proposal } from "./lib/judge";
+import type { Proposal } from "./lib/proposal";
 import { Intake } from "./Intake";
 import { Lookup } from "./Lookup";
 import { category, groupNames, translate } from "./ui";

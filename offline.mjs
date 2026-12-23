@@ -27,6 +27,42 @@ const files = [
     .map((f) => "assets/" + f),
 ].sort();
 
+// The licences of the code we ship ask for their notice to travel with it.
+const shipped = [
+  "react",
+  "react-dom",
+  "scheduler",
+  "pdfjs-dist",
+  "onnxruntime-web",
+  "onnxruntime-common",
+  "flatbuffers",
+  "guid-typescript",
+  "long",
+  "platform",
+  "protobufjs",
+];
+writeFileSync(
+  "dist/THIRD_PARTY_NOTICES.txt",
+  "AfterLeak includes the following components.\n\n" +
+    shipped
+      .map((name) => {
+        const folder = "node_modules/" + name;
+        const { version, license, author } = JSON.parse(
+          readFileSync(folder + "/package.json"),
+        );
+        const file = readdirSync(folder).find((f) => /^licen[cs]e/i.test(f));
+        const by = typeof author === "object" ? author.name : author;
+        // Some packages name their licence without shipping its text.
+        return `== ${name} ${version} (${license})\n${
+          file
+            ? readFileSync(folder + "/" + file, "utf8").trim()
+            : `Copyright (c) ${/^onnx/.test(name) ? "Microsoft Corporation" : by}\nLicence text: https://spdx.org/licenses/${license}.html`
+        }\n`;
+      })
+      .join("\n") +
+    "\nThe optional reader’s origin and licence are described in docs/MODEL_CARD.md\nof https://github.com/enamont94/AfterLeak.\n",
+);
+
 const version = createHash("sha256").update(
   readFileSync(new URL(import.meta.url)),
 );

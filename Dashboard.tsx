@@ -10,7 +10,7 @@ import { definitions } from "./definitions";
 import type { Status } from "./engine";
 import { links, related, urgent, type lowered } from "./lib/dashboard";
 import type { Settled } from "./lib/case";
-import type { Proposal } from "./lib/judge";
+import type { Proposal } from "./lib/proposal";
 import { levels, type Action, type Risk } from "./risk";
 import { taxonomy } from "./taxonomy";
 import { category, groupNames, labels, provenance, translate } from "./ui";
@@ -626,8 +626,7 @@ export function Matrix({
                             medium: t("moyenne", "medium"),
                             low: t("faible", "low"),
                           }[f.confidence]
-                        }{" "}
-                        · {t("règle", "rule")} {f.ruleId}
+                        }
                       </small>
                     </>
                   ) : (

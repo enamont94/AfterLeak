@@ -1,4 +1,3 @@
-import { taxonomy } from "./engine";
 import { assess, type Context, type Country } from "./risk";
 import { Delivery } from "./Delivery";
 import { CaseFile } from "./CaseFile";
@@ -10,8 +9,8 @@ import { notSure, situationOf, situations } from "./lib/situation";
 import { backed, policyVersion } from "./remediation";
 import { details } from "./plan";
 import { riskVersion } from "./risk";
-import { taxonomyVersion } from "./taxonomy";
-import type { Proposal } from "./lib/judge";
+import { taxonomy, taxonomyVersion } from "./taxonomy";
+import type { Proposal } from "./lib/proposal";
 import { useState } from "react";
 import { Actions, everything, type Filter } from "./Actions";
 import {
@@ -96,6 +95,7 @@ export function Results({
   const maybe = [...possible, ...conflicting];
   const from: Origin = {
     unresolved: unknown.length > 0,
+    unknown,
     notice: file.notice,
     suspect: file.suspect,
     purpose,

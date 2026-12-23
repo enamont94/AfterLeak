@@ -25,3 +25,13 @@ a3d7aade578e70460507746a331411df647243cad6c3834e48676f0e9d05b3a0  real-6.psv (18
 # 0.8.3, second engine, after the independent audit. Sealed 2026-12-23 before the engine of commit 4702b38 read them.
 5a6c8b1e005a3b45589e403dc74e6e68a1e641012aa027820e52035d6ca35138  evaluation/final-11.psv (80 fictional notices, 68 French)
 92ac5abf2136819ee198251559a4d0185dcdf47c526aa5cc9863779b0aa85fc9  final-11 kinds (ordinary, ambiguous, scam, clean)
+
+# 0.9.0, sealed 2026-12-23 before the engine of this commit read them. Rules: PROTOCOL-8.md.
+5e381d0352bb6435b791e58a13e03968cce74d778617b77678ccf61b2208cde9  evaluation/final-12fr.psv (80 fictional French notices)
+61c38c33c71eefd7e92f16c2026a1ec57b295eb9e957f2a649f801c2a099f79b  evaluation/final-12en.psv (80 fictional notices, 76 English, 4 mixed)
+76d6f487b17e94fffda5e32f51aedbc595d912230760d4f34715203f02c803bb  real-7 notices (24 real letters to individuals, California, text not redistributed)
+118e8be7144a50437ab020a75190400684a3ce49733b90727cc99a7418f52cd4  real-7, first annotator
+f6392aaa3bc862bdefce15870fdc05aa73011d3605b5e5a4b52338ddeecf1664  real-7, labels of the second annotator
+938c9b8e1473bc670a1f78cc1e5285f30df3e7f6f69904701f63620b57f588fd  real-fr-3 notices (21 French-language public texts, about 11 incidents, text not redistributed)
+87654d0a43d1f111bc89745147a24aec3071747620eed1c937478d4b9fbc5c0e  real-fr-3, labels of the first annotator
+6f61345d9eacdffa09b6cb421f0ddcd36f458e1579b84d250f18252c9518c9b7  real-fr-3, labels of the second annotator

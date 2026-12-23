@@ -1,3 +1,4 @@
+import { critical } from "./lib/critical.ts";
 import { taxonomy } from "./taxonomy.ts";
 import {
   recommend,
@@ -515,6 +516,8 @@ const rules: Rule[] = [
 
 export type Origin = {
   unresolved: boolean;
+  /** Items the person cannot tell about. */
+  unknown?: readonly string[];
   notice: boolean;
   suspect: boolean;
   purpose?: Purpose;
@@ -655,7 +658,7 @@ export function assess(
       conditional: false,
       unknowns: [],
       uncertain: false,
-      actions: ["respond"],
+      actions: ["respond", "hacked"],
     });
   if (context.phished)
     risks.push({
@@ -680,7 +683,11 @@ export function assess(
       actions: ["phished"],
     });
   risks.sort((a, b) => b.rank - a.rank);
-  const rank = Math.max(0, ...risks.map((r) => r.rank));
+  // Not knowing about a password or a card is no reason to do nothing.
+  const doubt = incident
+    ? (origin.unknown ?? []).filter((k) => critical.has(k) && !all.has(k))
+    : [];
+  const rank = Math.max(doubt.length ? 1 : 0, ...risks.map((r) => r.rank));
   const actions = recommend(
     en,
     all,
@@ -692,6 +699,7 @@ export function assess(
       purpose: origin.purpose,
       notice: origin.notice,
       suspect: origin.suspect,
+      doubt,
       // The full card, with its code, justifies replacement without waiting.
       // Not on the word of a message that looks like a scam.
       cardComplete:

@@ -59,7 +59,9 @@ function base64(s: string) {
 }
 /** RFC 2047 encoded words in headers. */
 function words(s = "") {
+  // No real header is this long; decoding millions of words freezes the page.
   return s
+    .slice(0, 2000)
     .replace(/(\?=)\s+(=\?)/g, "$1$2")
     .replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi, (_, charset, kind, data) =>
       decodeBytes(
@@ -104,10 +106,13 @@ const unescape = (s: string) =>
       : parseInt(name.slice(1), 10);
     return code > 0 && code < 0x110000 ? String.fromCodePoint(code) : "";
   });
+/** Beyond it, a message is padded on purpose and reported as such. */
+export const maxLinks = 2000;
 /** Text only, in one linear pass: a crafted message must not freeze the page.
  * The output is rendered by React as text, never as markup. */
 export function htmlToText(html: string) {
   const links: Mail["links"] = [];
+  const known = new Set<string>();
   // Folding case must not change the length: "İ".toLowerCase() has two units.
   const lower = html.replace(/[A-Z]/g, (c) => c.toLowerCase());
   let out = "",
@@ -142,11 +147,15 @@ export function htmlToText(html: string) {
       continue;
     }
     if (name === "a") {
-      if (link && links.length < 200)
-        links.push({
-          href: link.href,
-          label: unescape(out.slice(link.from)).trim(),
-        });
+      if (link && links.length < maxLinks) {
+        const label = unescape(out.slice(link.from, link.from + 600))
+          .trim()
+          .slice(0, 300);
+        // Repeating harmless links must not push a bad one past the limit.
+        const key = link.href.split(/[?#]/)[0] + "\n" + label;
+        if (!known.has(key)) links.push({ href: link.href, label });
+        known.add(key);
+      }
       link = undefined;
       const href = slash
         ? undefined

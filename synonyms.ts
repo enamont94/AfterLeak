@@ -160,7 +160,7 @@ const late: Record<string, string> = {
   passkey:
     "(?:hardware |physical |registered )?security keys?(?! (?:codes?|numbers?))|(?:references? de )?(?:vos |votre |les |des )?cles? de securite(?: (?:physiques?|enregistrees?|materielles?))?|fido2?(?: keys?)?",
   expiry:
-    "(?:sa |leur |its |their |your card s )?dates? de (?:fin de )?validite|(?:its|card s?) (?:expiry|expiration)(?: dates?)?|valid (?:until|thru)(?: dates?)?",
+    "(?:sa |leur |its |their |your card s )?dates? de (?:fin de )?validite|its (?:expiry|expiration)(?: dates?)?|valid (?:until|thru)(?: dates?)?",
   invoice: "(?:vos |votre )?factures? d(?:e |es | )?(?:eau|gaz|telephone)",
   bank: "numeros? de (?:vos |votre )?comptes?(?! (?:client|fidelite|utilisateur))|comptes? cheques?|remittance (?:forms?|advice|slips?)|account (?:and sort|details)(?: codes?)?|releves? de comptes?|payee details|direct deposit (?:details|information|forms?)",
   transactions: `(?:vos |des |les |votre )?operations(?: (?:des|du|de (?:la|vos|votre)) [a-z ]{2,30}(?:mois|comptes?|semaines?|jours|annees?))|historique (?:de |des )(?:virements|depenses|operations)|(?:payments?|transfers?) (?:you )?(?:made|received|sent)|spending (?:history|records?)|mouvements`,
@@ -241,4 +241,21 @@ const evidence: Record<string, string> = {
   card: "(?:credit|debit|payment|bank) cards? (?:information|details|data)|donnees? de cartes?",
 };
 for (const [id, more] of Object.entries(evidence))
+  synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
+
+/**
+ * Shared nouns: "medical, or health insurance, information". The adjective
+ * stands alone and its noun comes later, whatever stands between them.
+ */
+const shared: Record<string, string> = {
+  health:
+    "(?:medical|health|clinical)(?=(?:[ ,]related|[ ,](?:and|or)(?! safety)(?:[ ,]\\w+){0,4})[ ,](?:information|records?|data|details|history|files?)\\b)|(?:motifs? (?:de |d )(?:votre |une )?)?hospitali[sz]ations?",
+  hash: "(?:hashed|scrambled|salted)(?:[ ,](?:and|salted|hashed)){0,2}[ ,](?:versions?|forms?|cop(?:y|ies)|strings?) of (?:your |the )?passwords?|versions?[ ,](?:chiffrees?[ ,]|salees?[ ,]|et[ ,])*hachees?(?:[ ,](?:et|salees?))*[ ,]de (?:votre |vos )?mots? de passe",
+  idcard:
+    "(?<=licen[cs]e(?: numbers?)?(?:,| or | and |,or ))(?:\\w+ ){0,2}ids?(?: (?:cards?|numbers?))",
+  birthdate:
+    "(?:jour|mois|annee|date)(?:(?: |,)(?:et|ou|jour|mois|annee|l|le|la|heure)){0,4} de (?:votre |leur |sa )naissance",
+  family: "livrets? de famille",
+};
+for (const [id, more] of Object.entries(shared))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;

@@ -1,4 +1,5 @@
 // One test per finding of the independent review made before version 0.7.
+import { critical as sensitive } from "../lib/critical.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { analyze } from "../engine.ts";
@@ -205,12 +206,60 @@ test("the UK erasure request mentions the possible extension", () => {
 test("copied access is closed on every device", () => {
   assert.match(steps(plan(["session"]), "session"), /every device, this one/);
 });
-test("two-factor advice is not given twice", () => {
+test("a leaked second factor is rebuilt, and other accounts get one", () => {
   for (const id of ["totp", "recovery"]) {
-    const ids = plan(["password", id]).actions.map((a) => a.id);
-    assert.ok(ids.includes(id));
-    assert.ok(!ids.includes("mfa"), id);
+    const p = plan(["password", id]);
+    assert.ok(p.actions.some((a) => a.id === id));
+    // The affected account is not named twice.
+    assert.match(steps(p, "mfa"), /your email account/i);
+    assert.doesNotMatch(steps(p, "mfa"), /affected account/);
   }
+});
+test("not knowing about critical data still leads to harmless steps", () => {
+  const every = [...sensitive];
+  for (const id of every)
+    for (const country of ["FR", "EU", "UK", "US", "CA", "CH", "XX"])
+      for (const en of [true, false]) {
+        const p = plan(
+          [],
+          { country },
+          { unresolved: true, unknown: [id] },
+          en,
+        );
+        const card = p.actions.find((a) => a.id === "doubt");
+        assert.ok(card?.steps.length, id);
+        assert.ok(p.rank >= 1, id);
+        // Nothing costly on a guess: no blocked card, no moved funds.
+        assert.ok(!p.actions.some((a) => /card-block|wallet|pin/.test(a.id)));
+        assert.doesNotMatch(
+          card.action,
+          /transférez|move your funds|opposition/,
+        );
+      }
+  // Known to be exposed: the real action replaces the precaution.
+  const both = plan(["password"], {}, { unresolved: true, unknown: ["email"] });
+  assert.ok(!both.actions.some((a) => a.id === "doubt"));
+});
+test("whatever was installed is dealt with before any password", () => {
+  const p = plan(["password"], { phished: true });
+  assert.equal(p.actions[0].id, "phished");
+  assert.match(p.actions[0].steps[0], /another device/);
+});
+test("a message that looks like a scam never triggers a crypto transfer", () => {
+  const suspect = plan(["wallet"], {}, { suspect: true });
+  assert.doesNotMatch(steps(suspect, "wallet"), /move your funds/);
+  assert.match(steps(plan(["wallet"]), "wallet"), /move your funds/);
+  assert.match(steps(suspect, "wallet"), /someone sends you/);
+});
+test("an account in someone else’s hands gets recovery steps", () => {
+  for (const origin of [{}, { purpose: "prevention" }]) {
+    const p = plan(["email"], { fraud: true }, origin);
+    assert.match(steps(p, "hacked"), /recovery steps/);
+  }
+  assert.match(
+    steps(plan([], { fraud: true, country: "US" }), "report-us"),
+    /IdentityTheft\.gov/,
+  );
 });
 test("a phone PIN still matters once the card is blocked", () => {
   const p = plan(["pin"], { blocked: true });

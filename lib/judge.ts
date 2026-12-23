@@ -1,35 +1,23 @@
-import { analyze, explanations, type Finding, type Status } from "../engine.ts";
+import { analyze, explanations, type Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
+import { clues, weigh, type Weights } from "./arbiter.ts";
+import learned from "./arbiter-data.ts";
+import { critical } from "./critical.ts";
 import { report, aside, blocks, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
-import { spans, unwrap } from "./spans.ts";
-import { rolesOf, twice, understand, type Role, tells } from "./understand.ts";
-/**
- * A proposal, and whether the person must answer before it counts. Until then
- * the item is never treated as cleared: see `untilAnswered`.
- */
-export type Proposal = Finding & {
-  check?: boolean;
-  /** Named without any claim, for instance in the advice pages. */
-  cited?: boolean;
-  /** Where the proposal comes from. A person's correction is kept apart. */
-  source: "rules" | "model" | "both" | "disagreement" | "catalogue" | "unread";
-  /** Where the item is named in the text that was read. */
-  at: { start: number; end: number }[];
-};
+import type { Proposal } from "./proposal.ts";
+import { unwrap } from "./spans.ts";
+import {
+  helpless,
+  rolesOf,
+  twice,
+  understand,
+  type Role,
+  tells,
+} from "./understand.ts";
 /** Below these probabilities the reader abstains and asks. */
 export const thresholds = { exposed: 0.8, excluded: 0.9, noise: 0.9 };
 const [confirmed, possible, excluded, unknown, conflict] = answers;
-
-/** What an unanswered question counts as in the plan. Never as "excluded". */
-export function untilAnswered(p: Proposal): Status {
-  if (!p.check) return p.status;
-  return p.status === confirmed ||
-    p.status === possible ||
-    p.status === conflict
-    ? possible
-    : unknown;
-}
 
 /** The sentences that name an item, quoted from the notice. */
 export function passages(text: string, at: { start: number; end: number }[]) {
@@ -71,7 +59,7 @@ const denies =
  * the theft. The whole verb goes, so that nothing is left to look like a denial.
  */
 const bare =
-  /(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*|(?<!\p{L})(?:sans|without)(?: \p{L}+){0,2} (?:mots? de passe|passwords?)/giu;
+  /(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|filigran|watermark|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*|(?<!\p{L})(?:sans|without)(?: \p{L}+){0,2} (?:mots? de passe|passwords?)/giu;
 const luck = /no such luck|n['’]a pas eu cette chance/i;
 /** Quoted, asked, or taken back: the denial may not be the last word. */
 const retracts =
@@ -94,11 +82,6 @@ export function doubtful(evidence: string, rules?: Status, sure = 1) {
     retracts.test(evidence)
   );
 }
-
-/** The same sentence also says that something was taken. */
-const taken =
-  /(?<!\b(?:no|none|neither|nor|aucun\p{L}*|ni)\b[^.;]{0,60})(?:\b(?:ont|a)(?: (?:bel et bien|aussi|également|donc|tous|toutes))? été (?!épargn|protég|sécuris|préserv|avert|inform|prév|modifi|changé|bloqu|corrig|ferm)\p{L}+|\b(?:l['’]a|l['’]ont) été|\bfuité\b|susceptibles? d|comportait|(?:\b(?:was|were|been)|it) (?:\w+ly )?(?:stolen|taken|copied|leaked|exposed|scraped|accessed|exfiltrated|downloaded|read|published|revealed))/iu;
-const wide = /^AL3-(?:superseded-)?(?:denial|exception|reference)-/;
 
 const places = (at: { id: string; start: number; end: number }[], id: string) =>
   at.filter((s) => s.id === id).map(({ start, end }) => ({ start, end }));
@@ -158,7 +141,13 @@ function withImplied(text: string, list: Proposal[]): Proposal[] {
   const advice = blocks(text).filter((b) => b.advice);
   const statements = understand(text);
   for (const [words, id] of implied) {
-    if (list.some((p) => p.id === id && !p.cited)) continue;
+    // Named elsewhere without any claim: this wording still deserves a question.
+    if (
+      list.some(
+        (p) => p.id === id && !p.cited && (p.check || p.status !== unknown),
+      )
+    )
+      continue;
     const at = [...text.matchAll(words)]
       .map((m) => ({ id, start: m.index, end: m.index + m[0].length }))
       .filter((s) => !advice.some((z) => s.start < z.end && s.end > z.start))
@@ -192,143 +181,160 @@ function withImplied(text: string, list: Proposal[]): Proposal[] {
 /** Rules that settle an item from the grammar of one plain sentence. */
 const plain = /^AL3-(?:contrast-scope|neither-nor|scope-denial|denial|table)-/;
 
+type Weighed = Reading & {
+  /** Named only among the advice, yet worded as a loss. */
+  buried?: boolean;
+  /** Read by the downloaded reader too. */
+  model?: boolean;
+};
 /**
- * Proposals made by the language model and compared with the rules. The model is
- * never alone in clearing an item, and an opposite reading by the rules always
- * leads to a question.
+ * From shares to proposals. Nothing is cleared without a question, and an
+ * opposite reading by the rules always leads to one.
  */
-export function judge(text: string, readings: Reading[]): Proposal[] {
-  const second = new Map(analyze(report(text)).map((f) => [f.id, f]));
+export function settle(
+  text: string,
+  weighed: Weighed[],
+  second = opinions(text),
+): Proposal[] {
   const statements = understand(text);
   const all = (roles: Role[], ...among: Role[]) =>
     roles.length > 0 && roles.every((r) => among.includes(r));
-  const claims = readings.flatMap(({ id, probabilities: p, spans }) => {
-    const group = taxonomy.find((x) => x.id === id)!.group;
-    const noise = p[5];
-    const roles = rolesOf(statements, spans);
-    let top = 0;
-    for (let i = 1; i < 6; i++) if (p[i] > p[top]) top = i;
-    if (top === 5) {
-      if (noise >= thresholds.noise) return [];
-      top = 3; // Perhaps nothing: ask rather than drop it silently.
-    }
-    const other = second.get(id);
-    const evidence = passages(text, spans);
-    // Every sentence that names it denies the exposure, and nothing more.
-    const spared =
-      p[2] >= thresholds.excluded &&
-      !retracts.test(evidence) &&
-      roles.every((r) => r === "excluded");
-    // No quote, no conclusion.
-    if (
-      !evidence ||
-      (top === 2 &&
-        !spared &&
-        (twice.test(evidence) || doubtful(evidence, other?.status, p[2])))
-    )
-      top = 3;
-    // "Never share your card code" does not say that the card was spared.
-    if (
-      top === 2 &&
-      all(roles, "advice", "question", "context") &&
-      roles.includes("advice")
-    )
-      top = 3;
-    // Every sentence says "may have been": nothing states more than that.
-    if (top === 0 && all(roles, "possible")) top = 1;
-    // Perhaps about something else: ask, without suggesting an answer.
-    const elsewhere = top < 2 && aside(text, spans);
-    if (elsewhere) top = 3;
-    const abstains = top === 3 && p[3] < thresholds.exposed;
-    const status = answers[top] as Status;
-    const sure = p[top];
-    const denied =
-      other?.status === excluded && plain.test(other.ruleId) && top < 2;
-    const check =
-      denied ||
-      elsewhere ||
-      // Clearing an exposed item is the costliest error: always ask.
-      status === excluded ||
-      status === conflict ||
-      (status === unknown ? abstains : p[0] + p[1] < thresholds.exposed);
-    const [reason, reasonEn] = explanations[status];
-    return [
-      {
-        id,
-        group,
-        status,
-        check,
-        source: denied
-          ? "disagreement"
-          : other?.status === status
-            ? "both"
-            : other && other.status !== unknown && status !== unknown
+  const claims = weighed.flatMap(
+    ({ id, probabilities: p, spans, buried, model = true }) => {
+      const group = taxonomy.find((x) => x.id === id)!.group;
+      const noise = p[5];
+      const roles = rolesOf(statements, spans);
+      let top = 0;
+      for (let i = 1; i < 6; i++) if (p[i] > p[top]) top = i;
+      if (top === 5) {
+        if (noise >= thresholds.noise) return [];
+        top = 3; // Perhaps nothing: ask rather than drop it silently.
+      }
+      const other = second.get(id);
+      const evidence = passages(text, spans);
+      // Every sentence that names it denies the exposure, and nothing more.
+      const spared =
+        p[2] >= thresholds.excluded &&
+        !retracts.test(evidence) &&
+        roles.every((r) => r === "excluded");
+      // No quote, no conclusion.
+      if (
+        !evidence ||
+        (top === 2 && helpless.test(evidence)) ||
+        (top === 2 &&
+          !spared &&
+          (twice.test(evidence) || doubtful(evidence, other?.status, p[2])))
+      )
+        top = 3;
+      // "Never share your card code" does not say that the card was spared.
+      if (
+        top === 2 &&
+        all(roles, "advice", "question", "context") &&
+        roles.includes("advice")
+      )
+        top = 3;
+      // Every sentence says "may have been": nothing states more than that.
+      if (top === 0 && all(roles, "possible")) top = 1;
+      // Perhaps about something else: ask, without suggesting an answer.
+      const elsewhere = top < 2 && aside(text, spans);
+      if (elsewhere) top = 3;
+      const abstains = top === 3 && p[3] < thresholds.exposed;
+      const status = answers[top] as Status;
+      const sure = p[top];
+      const denied =
+        other?.status === excluded && plain.test(other.ruleId) && top < 2;
+      const check =
+        denied ||
+        elsewhere ||
+        buried ||
+        // Clearing an exposed item is the costliest error: always ask.
+        status === excluded ||
+        status === conflict ||
+        (status === unknown ? abstains : p[0] + p[1] < thresholds.exposed);
+      const [reason, reasonEn] = explanations[status];
+      return [
+        {
+          id,
+          group,
+          status,
+          check,
+          source: !model
+            ? "rules"
+            : denied
               ? "disagreement"
-              : "model",
-        at: spans.map(({ start, end }) => ({ start, end })),
-        evidence,
-        confidence: check
-          ? "low"
-          : sure >= 0.95 && other?.status === status
-            ? "high"
-            : "medium",
-        reason,
-        reasonEn,
-        ruleId: "AL4-reader-" + id,
-      } satisfies Proposal,
-    ];
-  });
+              : other?.status === status
+                ? "both"
+                : other && other.status !== unknown && status !== unknown
+                  ? "disagreement"
+                  : "model",
+          at: spans.map(({ start, end }) => ({ start, end })),
+          evidence,
+          confidence: check
+            ? "low"
+            : sure >= 0.95 && other?.status === status
+              ? "high"
+              : "medium",
+          reason,
+          reasonEn,
+          ruleId: (model ? "AL4-reader-" : "AL5-weigh-") + id,
+        } satisfies Proposal,
+      ];
+    },
+  );
   return withImplied(text, [
     ...claims,
-    ...others(text, new Set(readings.map((r) => r.id))),
+    ...others(text, new Set(weighed.map((r) => r.id))),
   ]);
 }
 
-/** Proposals made by the rules alone, when the reader is not installed. */
-export function judgeByRules(raw: string): Proposal[] {
-  const text = unwrap(raw);
-  const named = spans(text);
-  const statements = understand(text);
-  const claims = analyze(report(text)).map((found): Proposal => {
-    const unsure =
-      found.status === excluded &&
-      (doubtful(found.evidence) ||
-        twice.test(found.evidence) ||
-        (wide.test(found.ruleId) && taken.test(found.evidence)));
-    const at = places(named, found.id);
-    // Perhaps about something else: the question suggests no answer.
-    const elsewhere = found.status !== excluded && aside(text, at);
-    const f =
-      unsure || elsewhere
-        ? {
-            ...found,
-            status: unknown as Status,
-            reason: explanations.UNKNOWN[0],
-            reasonEn: explanations.UNKNOWN[1],
-          }
-        : found;
-    const roles = rolesOf(statements, at);
-    // Named only in advice, or where the sentence denies it: ask.
-    const unsupported =
-      f.status === confirmed &&
-      (roles.every((r) => r === "excluded") ||
-        (roles.includes("advice") &&
-          roles.every((r) => r === "advice" || r === "context")));
-    return {
-      ...f,
-      source: "rules",
-      at,
-      // Measured: the rules are reliable when they report an exposure, much less
-      // when they clear an item or cannot tell.
-      check:
-        unsupported ||
-        f.confidence === "low" ||
-        f.status === excluded ||
-        f.status === unknown,
-    };
+/** What the rules make of the report, without its advice. */
+const opinions = (text: string) =>
+  new Map(analyze(report(text)).map((f) => [f.id, f]));
+
+/** How much the arbiter counts beside the downloaded reader. */
+const share = 0.3;
+/**
+ * Proposals made by weighing the clues around each mention, with the downloaded
+ * reader when it is there, then compared with the rules.
+ */
+export function judge(
+  text: string,
+  readings: Reading[] = [],
+  weights: Weights = learned,
+): Proposal[] {
+  const second = opinions(text);
+  const { reported, cited } = sort(text);
+  const read = new Map(readings.map((r) => [r.id, r.probabilities]));
+  const weighed = clues(text, second).flatMap(({ id, clues: list }) => {
+    const at = reported.filter((s) => s.id === id);
+    const buried = !at.length;
+    const mine = weigh(list, weights),
+      model = read.get(id);
+    let p = model
+      ? mine.map((x, k) => x ** share * model[k] ** (1 - share))
+      : mine;
+    const total = p.reduce((a, b) => a + b);
+    p = p.map((x) => x / total);
+    if (buried) {
+      // Only in what looks like advice. Its page may still report a theft: when
+      // the clues say so, the person is asked instead of being left to find it.
+      if (p[0] + p[1] + p[4] < 0.5) return [];
+      at.push(...cited.filter((s) => s.id === id));
+    }
+    // Dropping an item in silence takes more than one opinion.
+    const rule = second.get(id)?.status;
+    const limit =
+      rule === confirmed || rule === possible || rule === conflict
+        ? 1
+        : critical.has(id)
+          ? 0.98
+          : thresholds.noise;
+    if (p[5] < limit && p[5] >= thresholds.noise)
+      p[5] = thresholds.noise - 0.01;
+    return [{ id, probabilities: p, spans: at, buried, model: !!model }];
   });
-  return withImplied(text, [
-    ...claims,
-    ...others(text, new Set(claims.map((c) => c.id))),
-  ]);
+  return settle(text, weighed, second);
 }
+
+/** Proposals made on this device without any download. */
+export const judgeByRules = (raw: string) => judge(unwrap(raw));

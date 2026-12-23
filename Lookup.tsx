@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Proposal } from "./lib/judge";
+import type { Proposal } from "./lib/proposal";
 import { breaches, passwords, type Breach, type Failure } from "./providers";
 import { breachFindings, mapClasses, searchBreaches } from "./providers/hibp";
 import { category, translate } from "./ui";

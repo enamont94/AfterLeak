@@ -11,7 +11,8 @@ export function Unlock({
 }: {
   en: boolean;
   saved: boolean;
-  resume: (c: Case) => void;
+  /** `stored`: it is the case saved in this browser, not an exported file. */
+  resume: (c: Case, stored: boolean) => void;
   forget: () => void;
 }) {
   const t = translate(en);
@@ -32,6 +33,7 @@ export function Unlock({
       <form
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
           const field = e.currentTarget.elements.namedItem(
             "unlock",
           ) as HTMLInputElement;
@@ -45,7 +47,10 @@ export function Unlock({
           }
           setBusy(true);
           try {
-            resume(restore(await open(JSON.parse(source), field.value)));
+            resume(
+              restore(await open(JSON.parse(source), field.value)),
+              raw === undefined,
+            );
           } catch (error) {
             setStatus(
               (error as Error).message === "passphrase"
@@ -113,11 +118,15 @@ export function Unlock({
           className="field"
           type="password"
           autoComplete="off"
+          aria-describedby="unlock-status"
+          aria-invalid={!!status}
         />
-        <button className="primary" disabled={busy}>
+        <button className="primary" aria-disabled={busy}>
           {t("Ouvrir le dossier", "Open the case")}
         </button>{" "}
-        <small role="status">{status}</small>
+        <small id="unlock-status" role="status">
+          {status}
+        </small>
       </form>
     </details>
   );

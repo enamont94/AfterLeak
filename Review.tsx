@@ -1,8 +1,10 @@
+import { useRef } from "react";
 import { definitions } from "./definitions";
-import { taxonomy, type Status } from "./engine";
+import type { Status } from "./engine";
+import { taxonomy } from "./taxonomy";
 import type { Case, Selections } from "./lib/case";
 import { frequent, usual } from "./lib/common";
-import type { Proposal } from "./lib/judge";
+import type { Proposal } from "./lib/proposal";
 import type { Age, Context } from "./risk";
 import { category, groupNames, labels, provenance, translate } from "./ui";
 import "./review.css";
@@ -17,6 +19,7 @@ export function Review({
   setContext,
   first,
   setFirst,
+  suspect,
   answer,
   back,
   next,
@@ -32,6 +35,8 @@ export function Review({
   setContext: (c: Context) => void;
   first: string;
   setFirst: (s: string) => void;
+  /** The message shows signs of a scam. */
+  suspect: boolean;
   /** The person has settled this item, one way or the other. */
   answer: (id: string) => void;
   back: () => void;
@@ -56,6 +61,16 @@ export function Review({
     setChoices(updated, how);
     if (findings.some((f) => f.id === id && f.check)) answer(id);
   };
+  const replies: readonly (readonly [Status, string])[] = [
+    ["CONFIRMED_EXPOSURE", t("Elle a fuité", "It leaked")],
+    ["POSSIBLE_EXPOSURE", t("Peut-être", "Perhaps")],
+    ["EXPLICITLY_EXCLUDED", t("Elle est épargnée", "It was spared")],
+    ["UNKNOWN", t("Je ne sais pas", "I cannot tell")],
+  ];
+  const leaning = (f: Proposal) =>
+    open(f) ? undefined : replies.find(([status]) => status === f.status)?.[1];
+  // Answering removes the card: the keyboard and the reader need a place to go.
+  const heading = useRef<HTMLHeadingElement>(null);
   const waiting = findings.filter((f) => f.check);
   const read = findings.filter((f) => !f.check && !f.cited);
   const cited = findings.filter((f) => f.cited);
@@ -98,6 +113,19 @@ export function Review({
     );
   }
   const count = Object.keys(choices).length;
+  const phished = (
+    <label className="item">
+      <input
+        type="checkbox"
+        checked={context.phished}
+        onChange={(e) => setContext({ ...context, phished: e.target.checked })}
+      />
+      {t(
+        "J’ai cliqué, répondu ou donné des informations à un message suspect.",
+        "I clicked, replied or gave details to a suspicious message.",
+      )}
+    </label>
+  );
   return (
     <>
       <h1 tabIndex={-1}>{t("Vérifiez les données", "Review the data")}</h1>
@@ -108,18 +136,40 @@ export function Review({
         )}
       </p>
       <section className="review">
+        {suspect && (
+          <div className="suspect">
+            <h2>
+              {t(
+                "Ce message ressemble à une arnaque",
+                "This message looks like a scam",
+              )}
+            </h2>
+            <p>
+              {t(
+                "Ce qu’il annonce n’est peut-être pas vrai. N’utilisez ni ses liens ni ses numéros, et ne donnez rien de ce qu’il demande.",
+                "What it announces may not be true. Do not use its links or phone numbers, and give nothing it asks for.",
+              )}
+            </p>
+            {phished}
+          </div>
+        )}
         {findings.length > 0 ? (
           <>
-            {waiting.length > 0 && (
-              <div className="waiting">
-                <h2 role="status">
-                  {waiting.length === 1
+            {/* Stays in place when the last question is answered. */}
+            <h2 ref={heading} tabIndex={-1} id="waiting">
+              <span role="status">
+                {waiting.length === 0
+                  ? t("Aucun point à confirmer", "Nothing to confirm")
+                  : waiting.length === 1
                     ? t("1 point à confirmer", "1 item to confirm")
                     : t(
                         waiting.length + " points à confirmer",
                         waiting.length + " items to confirm",
                       )}
-                </h2>
+              </span>
+            </h2>
+            {waiting.length > 0 && (
+              <div className="waiting">
                 <p>
                   {t(
                     "Ici, l’analyse n’est pas assez sûre : lisez la phrase et tranchez. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
@@ -131,64 +181,43 @@ export function Review({
                     <h3>{category(f.id, en)}</h3>
                     <small>{definitions[f.id][en ? 1 : 0]}</small>
                     <blockquote>{f.evidence}</blockquote>
-                    {open(f) ? (
-                      <div
-                        className="answers"
-                        role="group"
-                        aria-label={category(f.id, en)}
-                      >
-                        <p>
-                          {t(
-                            "L’analyse ne tranche pas. Que dit la phrase ?",
-                            "The analysis does not decide. What does the sentence say?",
-                          )}
-                        </p>
-                        {(
-                          [
-                            [
-                              "CONFIRMED_EXPOSURE",
-                              t("Elle a fuité", "It leaked"),
-                            ],
-                            [
-                              "EXPLICITLY_EXCLUDED",
-                              t("Elle est épargnée", "It was spared"),
-                            ],
-                            ["UNKNOWN", t("Je ne sais pas", "I cannot tell")],
-                          ] as const
-                        ).map(([status, title]) => (
-                          <button
-                            key={status}
-                            onClick={() => update(f.id, status)}
-                          >
-                            {title}
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <>
-                        <p>
-                          {t("L’analyse comprend : ", "The analysis reads: ")}
-                          <em className="proposal">
-                            {labels[f.status][en ? 1 : 0]}
-                          </em>
-                          .
-                        </p>
-                        <button
-                          onClick={() => update(f.id, f.status)}
-                          aria-label={
-                            t("Oui, c’est exact : ", "Yes, that is right: ") +
-                            category(f.id, en)
-                          }
-                        >
-                          {t("Oui, c’est exact", "Yes, that is right")}
-                        </button>
-                        {control(
-                          f.id,
-                          t("Non, corriger : ", "No, change it: ") +
-                            category(f.id, en),
+                    <div
+                      className="answers"
+                      role="group"
+                      aria-label={category(f.id, en)}
+                    >
+                      <p>
+                        {f.status === "CONTRADICTORY_INFORMATION"
+                          ? t(
+                              "Le texte se contredit. Que retenez-vous ?",
+                              "The text contradicts itself. What do you make of it?",
+                            )
+                          : open(f)
+                            ? t(
+                                "L’analyse ne tranche pas. Que dit la phrase ?",
+                                "The analysis does not decide. What does the sentence say?",
+                              )
+                            : t(
+                                "L’analyse hésite. Elle penche pour : ",
+                                "The analysis hesitates. It leans towards: ",
+                              )}
+                        {leaning(f) && (
+                          <em className="proposal">« {leaning(f)} »</em>
                         )}
-                      </>
-                    )}
+                      </p>
+                      {replies.map(([status, title]) => (
+                        <button
+                          key={status}
+                          data-leaning={leaning(f) === title || undefined}
+                          onClick={() => {
+                            update(f.id, status);
+                            heading.current?.focus();
+                          }}
+                        >
+                          {title}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -198,8 +227,8 @@ export function Review({
                 <h2>{t("Mentions retenues", "Items kept")}</h2>
                 <p>
                   {t(
-                    "L’analyse peut se tromper. Relisez les phrases en cas de doute. Elles ne figurent ni dans le plan ni dans la sauvegarde.",
-                    "The analysis can be wrong. Read the sentences if in doubt. They appear neither in the plan nor in saved files.",
+                    "L’analyse peut se tromper. Relisez les phrases en cas de doute. Elles ne vont dans le PDF que si vous le demandez, et jamais dans la sauvegarde.",
+                    "The analysis can be wrong. Read the sentences if in doubt. They go into the PDF only if you ask, and never into saved files.",
                   )}
                 </p>
               </>
@@ -213,8 +242,7 @@ export function Review({
                   </summary>
                   <small>
                     {t("Lecture proposée : ", "Proposed reading: ")}
-                    {labels[f.status][en ? 1 : 0]} · {provenance(f, en)} ·{" "}
-                    {f.ruleId}
+                    {labels[f.status][en ? 1 : 0]} · {provenance(f, en)}
                     {settled[f.id] === "corrected" &&
                       t(" · corrigée par vous", " · corrected by you")}
                   </small>
@@ -352,8 +380,8 @@ export function Review({
         ) && (
           <p role="status" className="clarify">
             {t(
-              "Les mentions contradictoires sont traitées comme des expositions possibles. Les mentions à préciser ne déclenchent pas de mesure ciblée : le plan vous propose d’interroger l’organisme.",
-              "Contradictory items are treated as possible exposure. Unknown items trigger no specific action: the plan suggests asking the organization.",
+              "Les mentions contradictoires sont traitées comme des expositions possibles. Pour une donnée sensible à « Je ne sais pas », le plan donne des précautions simples et propose d’interroger l’organisme.",
+              "Contradictory items are treated as possible exposure. For sensitive data answered “I do not know”, the plan gives simple precautions and suggests asking the organization.",
             )}
           </p>
         )}
@@ -364,6 +392,7 @@ export function Review({
             "Only check what applies. These answers are optional.",
           )}
         </p>
+        {!suspect && phished}
         {(
           [
             [
@@ -371,13 +400,6 @@ export function Review({
               t(
                 "Je constate une opération ou une activité suspecte.",
                 "I noticed a suspicious transaction or activity.",
-              ),
-            ],
-            [
-              "phished",
-              t(
-                "J’ai cliqué, répondu ou donné des informations à un message suspect.",
-                "I clicked, replied or gave details to a suspicious message.",
               ),
             ],
             [

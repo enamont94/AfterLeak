@@ -108,6 +108,7 @@ export function CaseFile({
         className="field"
         type="password"
         autoComplete="new-password"
+        aria-describedby="case-status"
         value={pass}
         onChange={(e) => setPass(e.target.value)}
       />
@@ -177,7 +178,9 @@ export function CaseFile({
           </button>
         )}
       </div>
-      <small role="status">{status}</small>
+      <small id="case-status" role="status">
+        {status}
+      </small>
     </div>
   );
 }

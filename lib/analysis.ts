@@ -1,6 +1,7 @@
 import type { Mail } from "./eml.ts";
 import { inspect, type Signal } from "./authenticity.ts";
-import { judge, judgeByRules, type Proposal } from "./judge.ts";
+import { judge, judgeByRules } from "./judge.ts";
+import type { Proposal } from "./proposal.ts";
 import type { Reading } from "./reader.ts";
 import { unwrap } from "./spans.ts";
 import { unread } from "./unread.ts";
@@ -12,7 +13,13 @@ export type Analysis = {
   unread: string[];
 };
 export type Notice = { text: string; mail?: Mail; readings?: Reading[] };
-export function analyse({ text, mail, readings }: Notice): Analysis {
+/** Every way to end a line, so that a stray one cannot hide a sentence or make
+ * the reading crawl. The length is unchanged: positions still hold. */
+const lines = (text: string) =>
+  text.replace(/\r(?!\n)|[\u2028\u2029\u0085]/g, "\n").replace(/\r\n/g, " \n");
+export function analyse(notice: Notice): Analysis {
+  const { mail, readings } = notice;
+  const text = lines(notice.text);
   const whole = unwrap(text);
   return {
     proposals: readings ? judge(whole, readings) : judgeByRules(text),
