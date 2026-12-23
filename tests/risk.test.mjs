@@ -386,3 +386,83 @@ test("blackmail always finds the advice not to pay", () => {
     /do not pay/,
   );
 });
+test("each account risk is explained by the facts that raise or lower it", () => {
+  const risk = (plan, id) => plan.risks.find((r) => r.id === id);
+  // Email and password together, and only together.
+  const both = /exposed together/;
+  assert.match(
+    risk(run(["password", "email"]), "account-takeover").aggravators.join(),
+    both,
+  );
+  for (const ids of [["password"], ["token", "email"]])
+    assert.doesNotMatch(
+      risk(run(ids), "account-takeover").aggravators.join(),
+      both,
+    );
+  assert.doesNotMatch(
+    risk(run(["password", "email"]), "credential-stuffing").aggravators.join(),
+    both,
+  );
+  // Reuse: stated by the person, or still unknown.
+  const plain = risk(run(["password"]), "credential-stuffing");
+  assert.ok(plain.unknowns.length);
+  const reused = risk(
+    run(["password"], [], { reuse: true }),
+    "credential-stuffing",
+  );
+  assert.equal(reused.unknowns.length, 0);
+  assert.equal(reused.rank, 4);
+  assert.match(reused.aggravators.join(), /reused this password/);
+});
+test("a password found in the public list is ranked by its reuse only", () => {
+  const found = (ctx) =>
+    risks(run([], [], ctx, true, { purpose: "password", watch: ["password"] }));
+  assert.deepEqual(found({}), { "credential-stuffing": 2 });
+  assert.deepEqual(found({ reuse: true }), { "credential-stuffing": 3 });
+});
+test("where to report appears for any abnormal sign, and only then", () => {
+  const signs = [
+    [{ fraud: true }, {}],
+    [{ phished: true }, {}],
+    [{}, { suspect: true }],
+  ];
+  const origin = { unresolved: false, notice: true, suspect: false };
+  for (const [country, id, onSuspicion] of [
+    ["UK", "report-uk", true],
+    ["CH", "report-ch", true],
+    ["US", "report-us", false],
+  ]) {
+    const has = (ctx, o) =>
+      keys(
+        run(["email"], [], { country, ...ctx }, true, { ...origin, ...o }),
+      ).includes(id);
+    assert.ok(!has({}, {}), id);
+    for (const [ctx, o] of signs)
+      assert.equal(has(ctx, o), !o.suspect || onSuspicion, id);
+  }
+});
+test("prevention advice stays out of an incident, and the other way round", () => {
+  const origin = (purpose) => ({
+    unresolved: true,
+    notice: true,
+    suspect: false,
+    purpose,
+    watch: ["card", "passport"],
+  });
+  const incident = keys(run(["card", "passport"], [], {}, true, origin()));
+  const calm = keys(run([], [], {}, true, origin("prevention")));
+  const only = calm.filter((id) => !incident.includes(id));
+  for (const id of ["unique", "bank-alerts", "copies", "less"].filter((x) =>
+    catalogue.some((a) => a.id === x),
+  ))
+    assert.ok(only.includes(id), id);
+  for (const id of ["scope", "clarify", "phished", "respond", "card"])
+    assert.ok(!calm.includes(id), id);
+  assert.ok(incident.includes("scope") && incident.includes("clarify"));
+  // Something abnormal happened after all.
+  const phished = keys(
+    run([], [], { phished: true }, true, origin("prevention")),
+  );
+  assert.equal(phished[0], "phished");
+  assert.ok(!phished.includes("respond"));
+});
