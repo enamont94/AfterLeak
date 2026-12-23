@@ -9,7 +9,8 @@ One entry per cycle, newest first. Raw figures: [benchmark](BENCHMARK_RESULTS.md
 - **Result:** 64.6 → 74.2 without the download, 78.8 → 78.8 with it. Exposures not shown: 44 → 44 of 508. Release rule met: nothing more is hidden, nothing is suggested as spared.
 - **Regression found:** a password in one real letter left unknown without a question. Corrected at once.
 - **Lesson:** two rounds of added names brought nothing on unseen texts. Stop that strategy.
-- **Tests:** 183 unit tests, 52 browser checks in Chromium.
+- **Tests:** 183 unit tests; 52 browser checks in Chromium, 51 in Firefox and WebKit. The first push failed there on one check that read the screen too early; corrected, then all green.
+- **Production:** the 26 served files are identical to the tested build and the headers are as expected. Journeys were not replayed online: the host refused the automated browser (403), and this was not worked around.
 - **Score:** 65.
 - **Next:** [road to 95](ROAD_TO_95.md).
 
@@ -20,7 +21,7 @@ One entry per cycle, newest first. Raw figures: [benchmark](BENCHMARK_RESULTS.md
 - **Audit round 3:** veto lifted for the beta. On 101 new critical exposures: suggested as spared 6 → 0, missed in silence 8 → 7.
 - **Found by the auditor and corrected:** quote too short, titles and cells that deny, wording that credited the source, browser checks failing at random.
 - **Deliberate faults, first measure:** 48 of 87 caught by the unit tests. Tests added for risks, advice, emails, scam signs, breach list and sources of a conclusion.
-- **Deliberate faults, second measure on the final engine, with a larger sample:** 74 of 99 caught, being checked: a run stopped by its time limit counted as caught.
+- **Deliberate faults, second measure on the final engine, with a larger sample:** 74 of 99 caught (75%), one of them because it made the tests hang. The two samples differ: this is not an exact before and after. The 25 not caught are mostly fine rules on the layout of a text; the browser checks were not counted.
 
 ## Iteration 2: trap list and everyday names
 
