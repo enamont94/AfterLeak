@@ -1,22 +1,28 @@
-// node research/report.mjs OUT.md NAME=DATA.json:PREDICTIONS.json ...
-// Same notices, same metrics, every engine. ENGINE=path names the frozen rules.
+// node research/report.mjs OUT.md NAME=DATA.json:PREDICTIONS.json[:OLD_DATA.json:OLD_PREDICTIONS.json] ...
+// Same notices, same metrics, every engine. OLD=path names a copy of the previous
+// version, IDS=file the categories it knew: the comparison is made on those only.
 import { readFileSync, writeFileSync } from "node:fs";
 import { judge, judgeByRules } from "../lib/judge.ts";
 import { sort } from "../lib/document.ts";
 import { interval, measure } from "./evaluate.mjs";
-const { analyze } = await import(process.env.ENGINE ?? "../engine.ts");
+const old = process.env.OLD;
+const past = old
+  ? {
+      ...(await import(old + "/lib/judge.ts")),
+      ...(await import(old + "/lib/document.ts")),
+    }
+  : null;
+const known = process.env.IDS
+  ? new Set(JSON.parse(readFileSync(process.env.IDS, "utf8")))
+  : null;
 const [out, ...sets] = process.argv.slice(2);
 const load = (f) => JSON.parse(readFileSync(f, "utf8"));
 const lines = [];
 const p = (x) => (x === null ? "—" : x.toFixed(1));
-for (const spec of sets) {
-  const [name, files] = spec.split("=");
-  const [data, predictions] = files.split(":");
-  const rows = load(data),
-    read = load(predictions);
-  const model = rows.map((r) => {
-    const at = sort(r.text).reported;
-    return judge(
+const decide = (rows, read, m) =>
+  rows.map((r) => {
+    const at = m.sort(r.text).reported;
+    return m.judge(
       r.text,
       Object.entries(read[r.key]).map(([id, probabilities]) => ({
         id,
@@ -25,17 +31,52 @@ for (const spec of sets) {
       })),
     );
   });
+/** Is a score of 90% right nine times in ten? Automatic answers only. */
+function calibration(rows, read, proposals) {
+  const bins = [0.5, 0.7, 0.8, 0.9, 0.95, 1.01].map((top) => ({
+    top,
+    n: 0,
+    ok: 0,
+    sum: 0,
+  }));
+  const code = {
+    CONFIRMED_EXPOSURE: "C",
+    POSSIBLE_EXPOSURE: "P",
+    EXPLICITLY_EXCLUDED: "X",
+    UNKNOWN: "U",
+    CONTRADICTORY_INFORMATION: "D",
+  };
+  rows.forEach((r, i) => {
+    for (const p of proposals[i]) {
+      const scores = read[r.key][p.id];
+      if (!scores) continue;
+      const top = Math.max(...scores);
+      const bin = bins.find((b) => top < b.top);
+      bin.n++;
+      bin.sum += top;
+      if (code[p.status] === r.gold[p.id]) bin.ok++;
+    }
+  });
+  const total = bins.reduce((a, b) => a + b.n, 0);
+  const gap = bins.reduce((a, b) => a + Math.abs(b.sum - b.ok), 0) / total;
+  return { bins: bins.filter((b) => b.n), gap };
+}
+for (const spec of sets) {
+  const [name, files] = spec.split("=");
+  const [data, predictions, oldData, oldPredictions] = files.split(":");
+  const rows = load(data),
+    read = load(predictions);
+  const model = decide(rows, read, { judge, sort });
   const engines = {
-    "A. Rules 3.5, frozen": rows.map((r) => analyze(r.text)),
-    "B. Rules + document split": rows.map((r) => judgeByRules(r.text)),
-    "C. Local model + document split": model,
+    "Rules, person confirms": rows.map((r) => judgeByRules(r.text)),
+    "Precise reader, person confirms": model,
   };
   const results = Object.entries(engines).map(([k, v]) => [
     k,
     measure(rows, v),
     interval(rows, v),
   ]);
-  const [, first] = results[0];
+  const first = results[0][1];
   lines.push(
     `## ${name}`,
     "",
@@ -51,8 +92,8 @@ for (const spec of sets) {
     "| Engine | Exposures proposed as excluded | Exposures not shown | Wrongly assumed exposures | Questions per notice | Decided without a question | Right when decided alone |",
     "|---|---:|---:|---:|---:|---:|---:|",
     ...results.map(
-      ([k, m], i) =>
-        `| ${i ? k + ", person confirms (E)" : k + ", no question"} | ${m.proposedFalseExclusions}${i ? "" : " (accepted)"} | ${m.lostExposures} | ${m.automaticExposuresAssumedWrongly} | ${i ? m.questionsPerNotice : 0} | ${i ? p(m.coverage) + "%" : "100%"} | ${p(i ? m.automaticAccuracy : m.precision)}% |`,
+      ([k, m]) =>
+        `| ${k} | ${m.proposedFalseExclusions} | ${m.lostExposures} | ${m.automaticExposuresAssumedWrongly} | ${m.questionsPerNotice} | ${p(m.coverage)}% | ${p(m.automaticAccuracy)}% |`,
     ),
     "",
     "F1 by status:",
@@ -65,7 +106,7 @@ for (const spec of sets) {
     ),
     "",
   );
-  for (const [k, m] of results.slice(1)) {
+  for (const [k, m] of results) {
     lines.push(
       `Confusion, ${k} (rows: label; columns: answer):`,
       "",
@@ -78,18 +119,82 @@ for (const spec of sets) {
       "",
     );
   }
+  const langs = [...new Set(rows.map((r) => r.lang))].sort();
+  if (langs.length > 1)
+    lines.push(
+      "By language, micro-F1:",
+      "",
+      "| Engine | " + langs.join(" | ") + " |",
+      "|---|" + "---:|".repeat(langs.length),
+      ...Object.entries(engines).map(
+        ([k, v]) =>
+          `| ${k} | ${langs
+            .map((l) => {
+              const at = rows
+                .map((_, i) => i)
+                .filter((i) => rows[i].lang === l);
+              const a = at.map((i) => rows[i]),
+                b = at.map((i) => v[i]);
+              const c = interval(a, b);
+              return `${p(measure(a, b).microF1)} (${p(c[0])}–${p(c[1])}, ${a.length} notices)`;
+            })
+            .join(" | ")} |`,
+      ),
+      "",
+    );
+  if (past && oldData) {
+    const before = load(oldData);
+    const cut = (list) => list.map((l) => l.filter((p) => known.has(p.id)));
+    const gold = rows.map((r) => ({
+      ...r,
+      gold: Object.fromEntries(
+        Object.entries(r.gold).filter(([id]) => known.has(id)),
+      ),
+    }));
+    const pairs = {
+      "Version 0.6, rules": before.map((r) => past.judgeByRules(r.text)),
+      "Version 0.7, rules": engines["Rules, person confirms"],
+      "Version 0.6, precise reader": decide(before, load(oldPredictions), past),
+      "Version 0.7, precise reader": model,
+    };
+    lines.push(
+      "Compared with version 0.6, on the 46 categories it knew:",
+      "",
+      "| Version | Micro-F1 | 95% interval | Decision F1 | Exposures proposed as excluded | Exposures not shown |",
+      "|---|---:|---:|---:|---:|---:|",
+      ...Object.entries(pairs).map(([k, v]) => {
+        const b = cut(v),
+          m = measure(gold, b),
+          c = interval(gold, b);
+        return `| ${k} | ${p(m.microF1)} | ${p(c[0])}–${p(c[1])} | ${p(m.decisionF1)} | ${m.proposedFalseExclusions} | ${m.lostExposures} |`;
+      }),
+      "",
+    );
+  }
+  const { bins, gap } = calibration(rows, read, model);
+  lines.push(
+    `Calibration of the precise reader: average gap of ${p(100 * gap)} points between its score and the share of right answers.`,
+    "",
+    "| Average score | Answers | Right |",
+    "|---:|---:|---:|",
+    ...bins.map(
+      (b) =>
+        `| ${p((100 * b.sum) / b.n)}% | ${b.n} | ${p((100 * b.ok) / b.n)}% |`,
+    ),
+    "",
+  );
   const ids = Object.keys({
+    ...results[0][1].category,
     ...results[1][1].category,
-    ...results[2][1].category,
   }).sort();
   lines.push(
     "<details><summary>F1 by category</summary>",
     "",
-    "| Category | A | B | C |",
+    "| Category | Labels | Rules | Precise reader |",
     "|---|---:|---:|---:|",
     ...ids.map(
       (id) =>
-        `| ${id} | ${results.map(([, m]) => p(m.category[id] ?? null)).join(" | ")} |`,
+        `| ${id} | ${rows.filter((r) => r.gold[id]).length} | ${results.map(([, m]) => p(m.category[id] ?? null)).join(" | ")} |`,
     ),
     "",
     "</details>",
@@ -97,4 +202,8 @@ for (const spec of sets) {
   );
 }
 writeFileSync(out, lines.join("\n"));
-console.log(lines.filter((l) => /^## |^\| [ABC]\./.test(l)).join("\n"));
+console.log(
+  lines
+    .filter((l) => /^## |^\| (Rules|Precise|Version)|^Calib/.test(l))
+    .join("\n"),
+);
