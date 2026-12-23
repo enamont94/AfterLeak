@@ -6,7 +6,7 @@
 | --------------------------- | ------: | -----: | -----: | --------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | Public usefulness           |      10 |      7 |        | Growing need, official figures, three entry points                                                  | Proof that people use it                     |
 | Differentiation             |      10 |      6 |        | [Dated comparison](COMPETITIVE_ANALYSIS.md)                                                         | Users preferring it to a leaflet or 17Cyber  |
-| Engine reliability          |      15 |      9 |     +1 | [94.99% fictional, 85.99% misleading, 78.34% real](BENCHMARK_V4.md); no exclusion without agreement | 95% on real notices, French and English      |
+| Engine reliability          |      15 |      9 |     +1 | [94.99% fictional, 85.99% misleading, 78.34% real](history/BENCHMARK_V4.md); no exclusion without agreement | 95% on real notices, French and English      |
 | Remediation quality         |      15 |     10 |        | 24 sourced actions, country, conditions, limits, letters                                            | Professional review; count of wrong plans    |
 | Security                    |      15 |     12 |        | [Audit](SECURITY_AUDIT.md), tests, no inline styles, every reader file checked                      | Independent expert                           |
 | Privacy                     |      10 |      9 |        | No server; every request tested; reading stays local                                                | Host's logs; provider sees IP address        |

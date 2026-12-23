@@ -4,7 +4,7 @@ The same input always gives the same output. Risk and remediation are plain rule
 
 ## Exposure engine 4
 
-See [its architecture](ENGINE_V4_ARCHITECTURE.md), [safety policy](CLASSIFICATION_SAFETY.md) and [comparison with the alternatives](ENGINE_COMPARISON.md).
+See [its architecture](../ENGINE_V4_ARCHITECTURE.md), [safety policy](../CLASSIFICATION_SAFETY.md) and [comparison with the alternatives](ENGINE_COMPARISON.md).
 
 ## Rules 3.5, used without the precise reader
 

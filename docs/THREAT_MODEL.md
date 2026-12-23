@@ -35,6 +35,6 @@ The notice and its excerpts, the data categories and notes (sensitive by inferen
 
 ## Harm from wrong advice
 
-This is the main risk of the product. The engine sometimes proposes to exclude exposed data ([measured rate](BENCHMARK_V4.md)). Controls: no exclusion without the person’s agreement, abstention, sentence shown, manual correction, official sources, and wording that never clears anyone.
+This is the main risk of the product. The engine sometimes proposes to exclude exposed data ([measured rate](history/BENCHMARK_V4.md)). Controls: no exclusion without the person’s agreement, abstention, sentence shown, manual correction, official sources, and wording that never clears anyone.
 
 Review this document before adding a server, an account, analytics, a remote or generative language model, or another provider.

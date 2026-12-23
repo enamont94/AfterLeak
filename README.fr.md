@@ -46,7 +46,7 @@ Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux 
 - **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, des règles plus simples lisent le texte et posent plus de questions.
 - **Les réponses attendues ont été établies par des agents d’IA**, pas par des personnes.
 
-[Résultats et erreurs en détail](docs/BENCHMARK_V4.md) · [Comparaison des méthodes](docs/ENGINE_COMPARISON.md) (en anglais)
+[Résultats et erreurs en détail](docs/history/BENCHMARK_V4.md) · [Comparaison des méthodes](docs/history/ENGINE_COMPARISON.md) (en anglais)
 
 ## Ce qu’il ne peut pas faire
 
@@ -92,7 +92,7 @@ Vérifiez avec `npm test`, puis `npm run build && npm run e2e`. Servez `dist/` e
 ## En savoir plus
 
 - **État du projet :** [vers la 1.0](docs/V1_READINESS.md), [décision](docs/FINAL_GO_NO_GO.md), [note](docs/QUALITY_SCORE.md), [navigateurs](docs/BROWSER_COMPATIBILITY.md), [feuille de route](ROADMAP.md)
-- **Raison d’être :** [comparaison](docs/COMPETITIVE_ANALYSIS.md), [audit produit](docs/PRODUCT_AUDIT.md)
+- **Raison d’être :** [comparaison](docs/COMPETITIVE_ANALYSIS.md), [audit produit](docs/history/PRODUCT_AUDIT.md)
 - **Participer :** [contribuer](CONTRIBUTING.md), [tester avec des personnes](docs/USER_VALIDATION.md), [relire en tant que professionnel](docs/PROFESSIONAL_REVIEW.md)
 
 Le code est sous licence MIT. Le lecteur dérive d’un [modèle publié sous MIT](docs/ENGINE_V4_ARCHITECTURE.md#licence-caution) ; lisez l’avertissement avant tout usage commercial.

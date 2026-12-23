@@ -16,4 +16,4 @@ Evidence decides, not dates. Scores refer to the [maturity grid](docs/QUALITY_SC
 
 Not planned: accounts, server storage, email search, language models that write advice, payments.
 
-Known issues: [remaining defects](docs/REMAINING_DEFECTS.md), [technical debt](docs/TECHNICAL_DEBT.md).
+Known issues: [remaining defects](docs/REMAINING_DEFECTS.md), [technical debt](docs/history/TECHNICAL_DEBT.md).

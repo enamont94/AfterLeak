@@ -48,7 +48,7 @@ WebAssembly needs `'wasm-unsafe-eval'` in the site's policy. The page itself kee
 | ONNX Runtime Web, WebAssembly    | MIT        | **Chosen.** Runs in Chromium, Firefox and WebKit; works offline                                                    |
 | Transformers.js 4.3.2            | Apache-2.0 | Not needed: a wrapper around the same runtime. A 100-line tokenizer replaced it, identical on 1,962 of 1,963 texts |
 | WebGPU                           | —          | Not needed at this size. Not available everywhere                                                                  |
-| Zero-shot NLI models             | MIT        | Tested, rejected: see [comparison](ENGINE_COMPARISON.md)                                                           |
+| Zero-shot NLI models             | MIT        | Tested, rejected: see [comparison](history/ENGINE_COMPARISON.md)                                                           |
 | Multilingual E5 small, 12 layers | MIT        | Tested: no better than 6 layers, 41 MB larger before compression                                                   |
 | Embedding similarity             | —          | Not tested: a vector for a sentence does not tell which item is denied                                             |
 | Syntactic parsers                | varies     | Not tested: needs one model per language and still leaves the meaning to rules                                     |

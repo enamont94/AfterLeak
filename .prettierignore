@@ -1,6 +1,8 @@
 public/reader
 public/site.webmanifest
-docs/BENCHMARK*.md
-docs/BLIND2.md
-docs/FINAL_BENCHMARK*.md
-docs/REGRESSION*.md
+docs/history/BENCHMARK*.md
+docs/history/BLIND2.md
+docs/history/FINAL_BENCHMARK*.md
+docs/history/REGRESSION*.md
+lib/wording-data.ts
+lib/wording-data-probe.json

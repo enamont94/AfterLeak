@@ -19,7 +19,7 @@ flowchart LR
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `lib/document.ts`, `lib/spans.ts`, `taxonomy.ts`                          | Splits report from advice, finds data names and their position.                              |
 | `lib/reader.ts`, `lib/tokenizer.ts`, `reader.worker.ts`, `public/reader/` | Optional local model. See [engine 4](ENGINE_V4_ARCHITECTURE.md).                             |
-| `engine.ts`                                                               | Rules 3.5, used when the model is not installed. See [ENGINES.md](ENGINES.md).               |
+| `engine.ts`                                                               | Rules 3.5, used when the model is not installed. See [ENGINES.md](history/ENGINES.md).               |
 | `lib/judge.ts`                                                            | Accept, ask or set apart. See [safety policy](CLASSIFICATION_SAFETY.md).                     |
 | `risk.ts`                                                                 | Thirteen explained risks from the selected categories.                                       |
 | `remediation.ts`                                                          | Versioned actions with source, jurisdiction, conditions and limits.                          |

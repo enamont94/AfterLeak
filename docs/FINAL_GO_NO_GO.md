@@ -31,4 +31,4 @@ See [V1_READINESS.md](V1_READINESS.md). The first ones need people, not code.
 - **Legal:** advice and letters unread by a lawyer; unclear terms behind the model's original training data.
 - **Operational:** one maintainer; retraining needs time and skills; copycat sites.
 
-Cost: no paid service, no purchase needed. The other answers of the [earlier review](GO_NO_GO.md) still hold.
+Cost: no paid service, no purchase needed. The other answers of the [earlier review](history/GO_NO_GO.md) still hold.

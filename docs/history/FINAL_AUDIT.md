@@ -1,6 +1,6 @@
 # Final audit
 
-22 December 2026, version 0.5.0-beta.1. For 0.6.0-beta.1, see the [defects](REMAINING_DEFECTS.md) and the [decision](FINAL_GO_NO_GO.md). See the [initial audit](INITIAL_AUDIT.md) for the starting point.
+22 December 2026, version 0.5.0-beta.1. For 0.6.0-beta.1, see the [defects](../REMAINING_DEFECTS.md) and the [decision](../FINAL_GO_NO_GO.md). See the [initial audit](INITIAL_AUDIT.md) for the starting point.
 
 An independent AI agent was asked to find reasons for failure. It reported 20 findings. All P0 and P1 items were acted on before release.
 

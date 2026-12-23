@@ -54,6 +54,6 @@ No systematic count of wrong plans was made, so the target "no critical remediat
 
 ## Not validated
 
-People, professionals, real Safari and phones, real screen readers, real French notices, field performance. See [REMAINING_DEFECTS.md](REMAINING_DEFECTS.md).
+People, professionals, real Safari and phones, real screen readers, real French notices, field performance. See [REMAINING_DEFECTS.md](../REMAINING_DEFECTS.md).
 
 Reproduce: `npm test`, `npm run build && npm run e2e`. Engine 4: see [its benchmark](BENCHMARK_V4.md#reproduce).

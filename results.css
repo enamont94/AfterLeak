@@ -76,6 +76,7 @@
   font-size: 15px;
 }
 .results .situation {
+  border-radius: 0;
   border-left: 2px solid #8a8a90;
   padding: 2px 0 2px 18px;
   margin: 26px auto 0;
@@ -251,6 +252,14 @@
   }
   .results summary {
     list-style: none;
+  }
+  .results h2,
+  .results h3 {
+    break-after: avoid;
+  }
+  .results h3 + ul,
+  .results .method li {
+    break-inside: avoid;
   }
   .results .screen-only,
   .results .delivery,

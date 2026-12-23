@@ -4,7 +4,7 @@
 
 | Condition                                               | State                                                                                            | Blocks 1.0 |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | :--------: |
-| Micro-F1 of at least 95% on an unseen corpus            | **No.** 94.99% fictional, 85.99% misleading, 78.34% real ([benchmark](BENCHMARK_V4.md))          |    Yes     |
+| Micro-F1 of at least 95% on an unseen corpus            | **No.** 94.99% fictional, 85.99% misleading, 78.34% real ([benchmark](history/BENCHMARK_V4.md))          |    Yes     |
 | No exposed data shown as excluded without agreement     | Yes, by design. Wrong proposals remain: 18 in 979 exposures on fictional texts, 0 in 172 on real |     No     |
 | People understand and answer the questions              | **Unknown.** No user test                                                                        |    Yes     |
 | Advice and letters reviewed by professionals            | **No**                                                                                           |    Yes     |

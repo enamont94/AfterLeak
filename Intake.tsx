@@ -11,6 +11,7 @@ import {
 import { total } from "./reader-files";
 import { unwrap } from "./lib/spans";
 import { inspect, type Signal } from "./lib/authenticity";
+import { levels, wording, type Wording } from "./lib/wording";
 import type { Mail } from "./lib/eml";
 import { FileProblem, maxText, readFile, type ImportError } from "./lib/files";
 import { category, labels, translate } from "./ui";
@@ -144,6 +145,25 @@ export function Intake({
     void installed().then((yes) => yes && setReader("present"));
     return close;
   }, []);
+  // The wording model loads with the first message, not with the page.
+  const [words, setWords] = useState<Wording>();
+  const typed = Boolean(input.trim());
+  useEffect(() => {
+    if (!typed || words) return;
+    let here = true;
+    import("./lib/wording-data").then(
+      (m) => here && setWords(m.default),
+      // The other signs still work without it.
+      () => undefined,
+    );
+    return () => {
+      here = false;
+    };
+  }, [typed, words]);
+  const tone = useMemo(
+    () => (words && input.trim().length > 60 ? wording(input, words) : 0),
+    [input, words],
+  );
   const size = Math.round(total / 1e6);
   async function download() {
     setShare(0);
@@ -208,7 +228,10 @@ export function Intake({
     }
     if (file.current) file.current.value = "";
   }
-  const warnings = signals.filter((s) => s.severity === "warning").length;
+  const warnings =
+    signals.filter((s) => s.severity === "warning").length +
+    (tone >= levels.likely ? 1 : 0);
+  const doubtful = !warnings && tone >= levels.doubtful;
   const suspect = warnings > 0 || asks;
   return (
     <div id="notice-panel">
@@ -414,23 +437,48 @@ export function Intake({
               </>
             )}
           </div>
-          <details className="authenticity" open>
+          <details
+            className="authenticity"
+            data-doubt={warnings ? "likely" : doubtful ? "doubtful" : "none"}
+            open
+          >
             <summary>
               {warnings
                 ? t(
                     "Prudence : ce message peut être une arnaque",
                     "Caution: this message may be a scam",
                   )
-                : t(
-                    "Ce message est-il authentique ?",
-                    "Is this message genuine?",
-                  )}
+                : doubtful
+                  ? t(
+                      "Un doute subsiste : vérifiez avant d’agir",
+                      "There is some doubt: check before you act",
+                    )
+                  : t(
+                      "Ce message est-il authentique ?",
+                      "Is this message genuine?",
+                    )}
             </summary>
-            {!warnings && (
+            {doubtful && (
               <p>
                 {t(
-                  "Aucun signe d’arnaque repéré, mais cela ne prouve rien : dans notre test, six arnaques sur dix passent sans alerte.",
-                  "No scam sign found, but that proves nothing: in our test, six scams out of ten go unnoticed.",
+                  "Sa formulation ressemble en partie à celle d’arnaques connues. De vrais messages y ressemblent aussi : ce n’est pas une preuve.",
+                  "Its wording partly resembles known scams. Genuine messages can look like this too: it is not proof.",
+                )}
+              </p>
+            )}
+            {!warnings && !doubtful && (
+              <p>
+                {t(
+                  "Aucun signe d’arnaque repéré, mais cela ne prouve rien : une arnaque bien écrite peut passer sans alerte.",
+                  "No scam sign found, but that proves nothing: a well-written scam can go unnoticed.",
+                )}
+              </p>
+            )}
+            {tone >= levels.likely && (
+              <p>
+                {t(
+                  "Sa formulation ressemble à celle d’arnaques connues. Ce n’est pas une preuve.",
+                  "Its wording resembles known scams. This is not proof.",
                 )}
               </p>
             )}

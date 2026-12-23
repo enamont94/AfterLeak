@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 const files = [
   ...fs.readdirSync(".").filter((f) => f.endsWith(".md")),
-  ...fs.readdirSync("docs").map((f) => "docs/" + f),
+  ...fs.readdirSync("docs", { recursive: true }).map((f) => "docs/" + f),
 ].filter((f) => f.endsWith(".md"));
 for (const file of files) {
   const markdown = fs.readFileSync(file, "utf8");

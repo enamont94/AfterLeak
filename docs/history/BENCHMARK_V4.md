@@ -1,6 +1,6 @@
 # Engine 4 benchmark
 
-22 December 2026. Engine frozen at commit `6f87ea7`, corpora sealed earlier, opened once. Rules, corpora and metrics were fixed in the [protocol](../evaluation/PROTOCOL.md) beforehand; fingerprints are in [SEALED](../evaluation/SEALED). Nothing was tuned afterwards.
+22 December 2026. Engine frozen at commit `6f87ea7`, corpora sealed earlier, opened once. Rules, corpora and metrics were fixed in the [protocol](../../evaluation/PROTOCOL.md) beforehand; fingerprints are in [SEALED](../../evaluation/SEALED). Nothing was tuned afterwards.
 
 ## Verdict
 
@@ -338,7 +338,7 @@ Chromium on Linux, files served locally. The two limited rows imitate a slow pho
 
 ## Reproduce
 
-The two fictional corpora are in `evaluation/`. The letters are not redistributed: [addresses](../evaluation/REAL_SOURCES.tsv) and [labels](../evaluation/real-labels.tsv) are.
+The two fictional corpora are in `evaluation/`. The letters are not redistributed: [addresses](../../evaluation/REAL_SOURCES.tsv) and [labels](../../evaluation/real-labels.tsv) are.
 
 ```sh
 mkdir -p /tmp/rules

@@ -257,7 +257,7 @@ const report = lines.join("\n") + "\n";
 if (write)
   writeFileSync(
     file(
-      "docs/" +
+      "docs/history/" +
         ({
           "held-out": "REGRESSION",
           blind2: "REGRESSION2",

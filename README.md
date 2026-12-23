@@ -46,7 +46,7 @@ The figure is the micro-F1: the type of data and its status must both be right. 
 - **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, simpler rules read the text and ask more questions.
 - **The labels were made by AI agents**, not by people.
 
-[Full results and errors](docs/BENCHMARK_V4.md) · [Comparison of methods](docs/ENGINE_COMPARISON.md)
+[Full results and errors](docs/history/BENCHMARK_V4.md) · [Comparison of methods](docs/history/ENGINE_COMPARISON.md)
 
 ## What it cannot do
 
@@ -92,7 +92,7 @@ Check with `npm test`, then `npm run build && npm run e2e`. Serve `dist/` over H
 ## Learn more
 
 - **State of the project:** [road to 1.0](docs/V1_READINESS.md), [decision](docs/FINAL_GO_NO_GO.md), [score](docs/QUALITY_SCORE.md), [browsers](docs/BROWSER_COMPATIBILITY.md), [roadmap](ROADMAP.md)
-- **Why it exists:** [comparison](docs/COMPETITIVE_ANALYSIS.md), [product audit](docs/PRODUCT_AUDIT.md)
+- **Why it exists:** [comparison](docs/COMPETITIVE_ANALYSIS.md), [product audit](docs/history/PRODUCT_AUDIT.md)
 - **Take part:** [contribute](CONTRIBUTING.md), [test it with people](docs/USER_VALIDATION.md), [review it as a professional](docs/PROFESSIONAL_REVIEW.md)
 
 The code is under MIT. The reader is derived from a [published MIT model](docs/ENGINE_V4_ARCHITECTURE.md#licence-caution); read the caution before commercial reuse.
