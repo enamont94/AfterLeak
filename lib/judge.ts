@@ -251,14 +251,10 @@ export function settle(
       const elsewhere =
         top < 2 && (aside(text, spans) || setAside(text, spans));
       if (elsewhere) top = 3;
-      // A critical item named in a sentence that reports a loss is never left
-      // aside in silence because an advice names it too.
-      const told =
-        critical.has(id) &&
-        roles.some((r) =>
-          ["reported", "possible", "mixed", "open", "context"].includes(r),
-        );
-      const abstains = top === 3 && (told || p[3] < thresholds.exposed);
+      // Critical data left unknown is always a question, however sure the
+      // engine is that nothing is said about it.
+      const abstains =
+        top === 3 && (critical.has(id) || p[3] < thresholds.exposed);
       const status = answers[top] as Status;
       const sure = p[top];
       const denied =

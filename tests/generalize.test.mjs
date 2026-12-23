@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { clues, order, weigh } from "../lib/arbiter.ts";
 import weights from "../lib/arbiter-data.ts";
-import { judgeByRules } from "../lib/judge.ts";
+import { judgeByRules, settle } from "../lib/judge.ts";
 import { leaning } from "../lib/proposal.ts";
 import { unwrap } from "../lib/spans.ts";
 import { taxonomy } from "../taxonomy.ts";
@@ -426,5 +426,19 @@ test("more short and everyday names are known", () => {
   ]) {
     const f = judgeByRules(unwrap(text)).find((x) => x.id === id);
     assert.ok(f && !f.cited && (f.check || exposed(f)), text);
+  }
+});
+test("critical data left unknown is always a question", () => {
+  const text = "Votre mot de passe figure dans notre base.";
+  const spans = [{ id: "password", start: 6, end: 18 }];
+  for (const p of [
+    [0, 0, 0, 1, 0, 0],
+    [0.02, 0.02, 0.02, 0.9, 0.02, 0.02],
+    [0, 0, 0.05, 0.05, 0, 0.9],
+  ]) {
+    const f = settle(text, [{ id: "password", probabilities: p, spans }]).find(
+      (x) => x.id === "password",
+    );
+    if (f) assert.ok(f.check, p.join());
   }
 });
