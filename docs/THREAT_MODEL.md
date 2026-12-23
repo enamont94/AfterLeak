@@ -42,7 +42,7 @@ Likelihood and severity are judgments, not statistics. "Accepted" means known an
 
 | ID  | Risk                                                    | Likelihood | Severity | Treatment                                                                                        | State                                     |
 | --- | ------------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| K1  | Exposed data suggested as spared, and the person agrees | Low        | Critical | Never suggested since 0.9: neutral question, with the sentence and the next one                  | Reduced, [measured](BENCHMARK_RESULTS.md) |
+| K1  | Exposed data suggested as spared, and the person agrees | Low        | Critical | Never suggested since 0.9: neutral question, with the sentence and the next two                  | Reduced, [measured](BENCHMARK_RESULTS.md) |
 | K2  | Exposed critical data not shown                         | Medium     | Critical | Unrecognized words listed, common data to tick, plan says the list may be incomplete             | Open                                      |
 | K3  | "I do not know" leads to nothing                        | Low        | High     | Harmless precautions given for each critical item in doubt                                       | Closed, tested                            |
 | K4  | A scam read as a real notice                            | Medium     | High     | Warning signs, "cannot authenticate" always shown, no costly step on a suspect message           | Accepted                                  |

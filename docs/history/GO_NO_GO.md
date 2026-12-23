@@ -22,7 +22,7 @@
 
 | Condition                                        | Proof                                                          |
 | ------------------------------------------------ | -------------------------------------------------------------- |
-| Pilot thresholds met                             | Published [protocol](../HUMAN_VALIDATION.md) results               |
+| Pilot thresholds met                             | Published [protocol](../HUMAN_VALIDATION.md) results           |
 | Advice and letters reviewed                      | One completed [questionnaire](../HUMAN_VALIDATION.md) per role |
 | No false exclusion on a new human-written corpus | Published report                                               |
-| No open P0 or P1                                 | [Defect list](../REMAINING_DEFECTS.md)                            |
+| No open P0 or P1                                 | [Defect list](../REMAINING_DEFECTS.md)                         |

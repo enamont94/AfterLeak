@@ -33,7 +33,7 @@ Hand-written rules had stopped improving: each new exception broke another. The 
 
 1. **Clues.** For each mention of a data name, `lib/arbiter.ts` lists what surrounds it: verbs, negations, the role of the sentence, the clause, the section, and what the rules of `engine.ts` would answer.
 2. **A learned table.** `lib/arbiter-data.ts` holds one small weight per clue, learned from 3,181 notices. It is part of the page: nothing more to download, and the same text always gives the same answer. During training, the answer of the rules is hidden half of the time, so that the table does not simply repeat it.
-3. **No good news from the machine.** AfterLeak never suggests that data was spared. When a sentence contains a denial, it shows that sentence **and the next one**, which may take it back, and asks a neutral question. An earlier design kept a list of traps ("except you", "we first told you"). An independent AI audit showed that any trap missing from the list got through, so the list was removed.
+3. **No good news from the machine.** AfterLeak never suggests that data was spared. When a sentence contains a denial, it shows that sentence **and the next two**, which may take it back, and asks a neutral question. An earlier design kept a list of traps ("except you", "we first told you"). An independent AI audit showed that any trap missing from the list got through, so the list was removed.
 
 With the precise reader installed, its scores and those of the table are combined (70% and 30%).
 

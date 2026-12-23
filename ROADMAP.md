@@ -1,18 +1,16 @@
 # Roadmap
 
-Evidence decides, not dates. Current state: [road to 1.0](docs/V1_READINESS.md), [score](docs/QUALITY_SCORE.md).
+Evidence decides, not dates. Current state: [road to 1.0](docs/V1_READINESS.md), [score](docs/QUALITY_SCORECARD.md).
 
-| Version          | Purpose                      | Main condition                                                                                                            |
-| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 0.8.0-beta.1     | Reliability. Done            | Fewer hidden exposures, no hasty "excluded", a page that never freezes                                                    |
-| **0.8.3-beta.1** | Trusted remediation. Current | Independent AI audit, every cited page read, actions shown first. No new feature                                          |
-| 0.8.2-beta.1     | Product value fixes          | Password advice always complete, missed data easy to add. New features are now frozen until ten people have been observed |
-| **0.8.1-beta.1** | Evidence and trust           | Causes of every error, sources compared with their pages, a fairer test on real letters                                   |
-| 0.9.0            | Public beta with people      | 20 to 50 testers, real phones, screen reader, one [professional review](docs/HUMAN_VALIDATION.md), real French notices |
-| 1.0.0            | Stable                       | The 14 conditions of the [road to 1.0](docs/V1_READINESS.md)                                                              |
-| 1.1.0            | Reuse                        | The remediation framework below, once reviewed                                                                            |
+| Version          | Purpose                                                               | Main condition                                                                                                           |
+| ---------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 0.8.0 to 0.8.3   | Reliability, evidence, trusted advice. Done                           | —                                                                                                                        |
+| **0.9.0-beta.1** | Never suggests "spared", better reading without the download. Current | Audit veto lifted for the beta                                                                                           |
+| 0.9.x            | Beta with people                                                      | Ten people or more, real phones, screen reader, one [professional review](docs/HUMAN_VALIDATION.md), real French letters |
+| 1.0.0            | Stable                                                                | The 16 conditions of the [road to 1.0](docs/V1_READINESS.md)                                                             |
+| 1.1.0            | Reuse                                                                 | The remediation framework below, once reviewed                                                                           |
 
-**No new category, animation or feature before 0.9.** The 93 categories must first be read reliably.
+**No new category, animation or feature before the test with people.** Next steps: [road to 95](docs/ROAD_TO_95.md).
 
 ## Considered next, not started
 

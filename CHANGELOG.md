@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **AfterLeak never suggests "it was spared" any more.** It shows the sentence that contains a denial, and the next one, then asks a neutral question. An unanswered question never counts as "unaffected".
+- **AfterLeak never suggests "it was spared" any more.** It shows the sentence that contains a denial, and the next two, then asks a neutral question. An unanswered question never counts as "unaffected".
 - **A new default reading.** The hand-written rules are now one opinion among others: a small table learned from 3,181 labelled notices weighs the clues around each data name. It is part of the page, with nothing to download, and works offline. [How it works](docs/ENGINE_V4_ARCHITECTURE.md#without-the-download-since-09).
 - **"I do not know" now leads somewhere.** Each critical item left in doubt brings its harmless precautions.
 - On a slow phone, the plan button answers at once instead of after 0.3 to 0.4 s.
@@ -18,11 +18,20 @@
 - A card exposed with its PIN is blocked. A card whose full number may be exposed is replaced.
 - An unknown licence, tax number or security answer now brings its precautions.
 - A second tab or a failed write can no longer lose a saved case.
+- Critical data left "unknown" is always a question.
+- Data listed under "Unaffected", or followed by "no" in a table, is no longer read as exposed. It becomes a question.
+- The plan no longer says that the source cleared data when you did. It says "you indicated".
+- A link to another site in a plain-text email is now noted.
 - Asking for a result with an empty field says what is missing. Quotes are announced in their own language by screen readers. The five level names no longer overlap on very small screens.
 
 ### Measured
 
-[Results on sealed texts](docs/BENCHMARK_RESULTS.md). The goals for version 1.0 are still missed.
+178 unseen notices, labels by AI agents ([results](docs/BENCHMARK_RESULTS.md)):
+
+- Without the download: 64.6% → **74.2%**, and 1.4 questions per notice instead of 2.3.
+- With it: 78.8%, unchanged, and more questions than before (1.3 against 0.9).
+- **Exposures not shown: 44 of 508, unchanged.** The goals for version 1.0 are missed.
+- An independent AI auditor refused the first two attempts and accepted the third for the beta, not for 1.0.
 
 ## 0.8.3-beta.1 — 23 December 2026
 

@@ -1,6 +1,6 @@
 # Benchmark of version 0.8.3
 
-23 December 2026. Rules set beforehand: [protocol](../evaluation/PROTOCOL-7.md). Previous report: [0.8.1](history/BENCHMARK_0.8.1.md).
+23 December 2026. Rules set beforehand: [protocol](../../evaluation/PROTOCOL-7.md). Previous report: [0.8.1](BENCHMARK_0.8.1.md).
 
 **What these figures are.** Automatic measures. The expected answers come from AI agents, not people. Nobody using the product was observed.
 
@@ -19,7 +19,7 @@ The engine changed between them, so no single figure describes the shipped versi
 | C. 100 plain sentences by the auditor                | `6fd1334` | Yes                      | 6 of 101, 2 of them quoted as unrecognized |                                0 |
 | A and B again                                        | shipped   | **No**, regression check |                                  19 of 612 |                                0 |
 
-Default rules; the reader gives 17 for A, 4 for B and never a wrong "spared". Fingerprints were committed before each opening ([SEALED](../evaluation/SEALED)).
+Default rules; the reader gives 17 for A, 4 for B and never a wrong "spared". Fingerprints were committed before each opening ([SEALED](../../evaluation/SEALED)).
 
 **Test A missed a serious regression.** An [independent AI auditor](#what-the-audit-found) then found that `2e1d993` ignored "Your passwords were stolen". 98 texts had not shown it. A good score on such a set does not prove safety. After the corrections, B and C were written afresh. The two wrong suggestions of B, two items that "may have been" published or seen, were corrected afterwards, as were two of the four silent misses of C.
 
@@ -42,7 +42,7 @@ An AI agent that had not written the fixes looked for failures in three rounds, 
 | 2     | 7, and 15 of 83 new sentences wrong | "was not encrypted" read as "spared"; access codes, password manager and patient file missed                                                                           |
 | 3     | 5, none critical                    | A card's "code secret" read as a password (corrected)                                                                                                                  |
 
-In round 3, 1 of 21 items really cleared was shown as exposed: "phone numbers were left alone". Not corrected. The [100 sentences](../evaluation/audit-sentences.mjs) with their expected answers are published.
+In round 3, 1 of 21 items really cleared was shown as exposed: "phone numbers were left alone". Not corrected. The [100 sentences](../../evaluation/audit-sentences.mjs) with their expected answers are published.
 
 ## Test A in detail
 
@@ -55,7 +55,7 @@ In round 3, 1 of 21 items really cleared was shown as exposed: "phone numbers we
 
 "0" does not mean never: with 369 exposures, the true rate could still reach about 1 in 120.
 
-These scores cannot be compared with those of [0.8.1](history/BENCHMARK_0.8.1.md): the texts differ.
+These scores cannot be compared with those of [0.8.1](BENCHMARK_0.8.1.md): the texts differ.
 
 ## Does the person get the right plan?
 
@@ -101,11 +101,11 @@ On the test machine, half of the fictional notices were read in under 0.2 s and 
 - **Few real texts.** 44 letters were drawn at random among those never used; 26 were unusable, mostly because the published copy does not list the data. All are American. **No real French notice** was available.
 - **Labels by AI.** Two agents labelled the letters separately: they agree on 87.4% of labels (kappa 0.81) and 98.4% of claims. They can share a mistake.
 - **The fictional notices** were written and labelled by one agent.
-- The [ten scenarios](PRE_USER_TEST_REVIEW.md) for the user test were used to find defects. They no longer measure the engine.
+- The [ten scenarios](../PRE_USER_TEST_REVIEW.md) for the user test were used to find defects. They no longer measure the engine.
 
 ## Reproduce
 
-The fictional notices are in [`final-10.psv`](../evaluation/final-10.psv) and [`final-11.psv`](../evaluation/final-11.psv). The letters are public but not copied here: [labels and links](../evaluation/real-6.tsv).
+The fictional notices are in [`final-10.psv`](../../evaluation/final-10.psv) and [`final-11.psv`](../../evaluation/final-11.psv). The letters are public but not copied here: [labels and links](../../evaluation/real-6.tsv).
 
 ```sh
 node research/dump.mjs /tmp/data.json evaluation/final-10.psv

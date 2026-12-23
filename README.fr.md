@@ -8,7 +8,7 @@
 
 Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulent ? AfterLeak vous aide à comprendre ce qui s’est passé, ce que vous risquez et quoi faire en premier. C’est gratuit, sans compte, et tout se passe dans votre navigateur, en français ou en anglais.
 
-> **Bêta publique, version 0.8.3-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
+> **Bêta publique, version 0.9.0-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
 
 ## Ce que vous pouvez faire
 
@@ -34,21 +34,22 @@ Un organisme présent dans la liste ne signifie pas que vos données ont été p
 
 ## La lecture est-elle fiable ?
 
-Sur des textes que le moteur n’avait jamais vus, scellés avant le test et ouverts une seule fois :
+Sur 178 notifications que le moteur n’avait jamais vues, scellées avant le test et lues une seule fois :
 
-| Test                          | Avec le lecteur précis | Sans lui |
-| ----------------------------- | ---------------------: | -------: |
-| 18 vraies lettres américaines |             **74,9 %** |   56,1 % |
-| 80 notifications fictives     |             **88,9 %** |   80,8 % |
+| Bonne donnée et bon statut (micro-F1)      |   Version 0.8.3 |     **Version 0.9** |
+| ------------------------------------------ | --------------: | ------------------: |
+| Sans téléchargement                        |          64,6 % |          **74,2 %** |
+| Avec le lecteur précis                     |          78,8 % |          **78,8 %** |
+| 18 vraies lettres américaines, sans / avec | 60,4 % / 68,9 % | **65,4 % / 69,0 %** |
 
-Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint,** et la version 0.8.2 obtenait à peu près autant sur ces textes. Le moteur a été corrigé après chaque test : aucun ne porte donc sur la version exacte en ligne ([détails](docs/BENCHMARK_RESULTS.md)). En 0.8.1, 61 autres vraies lettres donnaient 67,1 % et 8 communiqués publics français 42,2 %.
+Notre objectif est de 95 %. **Il n’est pas atteint** ([détails](docs/BENCHMARK_RESULTS.md)).
 
-- **Il ne voit pas tout :** 19 expositions sur 612 n’ont jamais été affichées. Sur 100 phrases simples écrites par un auditeur IA indépendant, 6 sur 101. Les mots qu’il ne reconnaît pas sont souvent cités, et vous pouvez toujours ajouter une donnée. Relisez votre notification.
-- **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait jamais seul : il montre la phrase et vous interroge. Il l’a proposé deux fois à tort dans ces tests ; les deux cas sont corrigés.
-- **Il est trop sûr de lui sur les vraies lettres :** avec le lecteur, 31 % des réponses données sans question diffèrent de la réponse attendue.
+- **Il ne voit pas tout :** 44 expositions sur 508 n’ont pas été affichées, dont 6 critiques sur 76, pas mieux qu’avant. Vous pouvez toujours ajouter une donnée. Relisez votre notification.
+- **Il ne propose jamais qu’une donnée est épargnée.** Quand une phrase le dit, AfterLeak la montre avec les deux suivantes et vous interroge.
+- **Il est trop sûr de lui sur les vraies lettres :** 36 % des réponses données sans question diffèrent de la réponse attendue.
 - **Aucune lettre personnelle en français** n’a encore été testée.
 - **Alerte sur les arnaques :** 91 arnaques fictives sur 100 signalées, mais aussi 4 vrais messages sur 100 (mesure de la version 0.7, inchangée depuis).
-- **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, des règles plus simples lisent le texte et posent plus de questions.
+- **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, la lecture est environ 5 points moins juste.
 - **Toutes les réponses attendues viennent d’agents d’IA**, pas de personnes. Les textes fictifs aussi.
 
 [Résultats, erreurs et méthode](docs/BENCHMARK_RESULTS.md) · [Dossier de sûreté](docs/SAFETY_CASE.md) · [Sources des conseils](docs/SOURCE_VALIDATION.md) (en anglais)
@@ -97,7 +98,7 @@ Vérifiez avec `npm test`, puis `npm run build && npm run e2e`. Servez `dist/` e
 
 ## En savoir plus
 
-- **État du projet :** [vers la 1.0](docs/V1_READINESS.md), [décision](docs/FINAL_GO_NO_GO.md), [note](docs/QUALITY_SCORE.md), [navigateurs](docs/BROWSER_COMPATIBILITY.md), [feuille de route](ROADMAP.md)
+- **État du projet :** [vers la 1.0](docs/V1_READINESS.md), [décision](docs/FINAL_GO_NO_GO.md), [note](docs/QUALITY_SCORECARD.md), [navigateurs](docs/BROWSER_COMPATIBILITY.md), [feuille de route](ROADMAP.md)
 - **Raison d’être :** [comparaison](docs/COMPETITIVE_ANALYSIS.md), [audit produit](docs/history/PRODUCT_AUDIT.md)
 - **Participer :** [contribuer](CONTRIBUTING.md), [tester avec des personnes](docs/HUMAN_VALIDATION.md), [relire en tant que professionnel](docs/HUMAN_VALIDATION.md)
 

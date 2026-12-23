@@ -8,7 +8,7 @@
 
 You received a breach notice, or you wonder if your data leaked? AfterLeak helps you understand what happened, what you risk and what to do first. It is free, needs no account and works in your browser, in English and French.
 
-> **Public beta, version 0.8.3-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
+> **Public beta, version 0.9.0-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
 
 ## What you can do
 
@@ -34,21 +34,22 @@ A company in the list does not mean your data was taken. The email searches open
 
 ## How reliable is the reading?
 
-On texts the engine had never seen, sealed before the test and opened once:
+On 178 notices the engine had never seen, sealed before the test and read once:
 
-| Test                     | With the precise reader | Without it |
-| ------------------------ | ----------------------: | ---------: |
-| 18 real American letters |               **74.9%** |      56.1% |
-| 80 fictional notices     |               **88.9%** |      80.8% |
+| Right data and right status (micro-F1)   | Version 0.8.3 |   **Version 0.9** |
+| ---------------------------------------- | ------------: | ----------------: |
+| Without download                         |         64.6% |         **74.2%** |
+| With the precise reader                  |         78.8% |         **78.8%** |
+| 18 real American letters, without / with | 60.4% / 68.9% | **65.4% / 69.0%** |
 
-The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met,** and version 0.8.2 scored about the same on these texts. The engine was corrected after each test, so none of them covers the exact version online ([details](docs/BENCHMARK_RESULTS.md)). In 0.8.1, 61 other real letters gave 67.1% and 8 French public announcements 42.2%.
+Our goal is 95%. **It is not met** ([details](docs/BENCHMARK_RESULTS.md)).
 
-- **It misses exposed data:** 19 of 612 exposures were never shown. On 100 plain sentences written by an independent AI auditor, 6 of 101. Words it does not recognize are often quoted, and you can always add an item. Reread your notice.
-- **The worst error is calling exposed data "excluded".** AfterLeak never does it alone: it shows the sentence and asks. It suggested it wrongly twice in these tests; both cases are corrected.
-- **It is too sure of itself on real letters:** with the reader, 31% of the answers it gives without a question differ from the expected one.
+- **It does not see everything:** 44 of 508 exposures were not shown, 6 of 76 critical ones, no better than before. You can always add an item. Reread your notice.
+- **It never suggests that exposed data was spared.** When a sentence says so, AfterLeak shows it with the next two and asks you.
+- **It is too sure of itself on real letters:** 36% of the answers it gives without a question differ from the expected one.
 - **No personal letter in French** has been tested yet.
 - **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages (measured for version 0.7, unchanged since).
-- **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, simpler rules read the text and ask more questions.
+- **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, the reading is about 5 points less accurate.
 - **All labels were made by AI agents**, not by people. So were the fictional texts.
 
 [Results, errors and method](docs/BENCHMARK_RESULTS.md) · [Safety case](docs/SAFETY_CASE.md) · [Sources of the advice](docs/SOURCE_VALIDATION.md)
@@ -97,7 +98,7 @@ Check with `npm test`, then `npm run build && npm run e2e`. Serve `dist/` over H
 
 ## Learn more
 
-- **State of the project:** [road to 1.0](docs/V1_READINESS.md), [decision](docs/FINAL_GO_NO_GO.md), [score](docs/QUALITY_SCORE.md), [browsers](docs/BROWSER_COMPATIBILITY.md), [roadmap](ROADMAP.md)
+- **State of the project:** [road to 1.0](docs/V1_READINESS.md), [decision](docs/FINAL_GO_NO_GO.md), [score](docs/QUALITY_SCORECARD.md), [browsers](docs/BROWSER_COMPATIBILITY.md), [roadmap](ROADMAP.md)
 - **Why it exists:** [comparison](docs/COMPETITIVE_ANALYSIS.md), [product audit](docs/history/PRODUCT_AUDIT.md)
 - **Take part:** [contribute](CONTRIBUTING.md), [test it with people](docs/HUMAN_VALIDATION.md), [review it as a professional](docs/HUMAN_VALIDATION.md)
 

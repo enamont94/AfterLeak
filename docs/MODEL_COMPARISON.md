@@ -2,6 +2,8 @@
 
 23 December 2026. Rule: a new architecture is kept only if its benefit is shown. **Result: the current reader stays, with the small addition of [sentence roles](DOCUMENT_UNDERSTANDING.md).** Two candidates were tested for 0.8.1 and rejected.
 
+**Update for 0.9:** the rules alone were replaced, in the version without download, by a small learned table that weighs clues and uses the rules as one opinion. On the same 178 unseen notices: 64.6 → 74.2. The reader keeps a lead of 5 points ([benchmark](BENCHMARK_RESULTS.md)).
+
 ## Overview
 
 | Approach                                                   | Status                               | What it showed                                               |

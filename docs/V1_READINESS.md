@@ -1,33 +1,35 @@
 # Road to version 1.0
 
-23 December 2026, version 0.8.3-beta.1. **Not ready: 5 of the 14 blocking conditions are met, 9 are not.** No overall score replaces them.
+23 December 2026, version 0.9.0-beta.1. **Not ready: 5 of the 16 blocking conditions are met, 1 partly, 10 are not.** No overall score replaces them.
 
-|   # | Blocking condition                                                | State                                                       | What is missing                                                                                                                                              |
-| --: | ----------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-|   1 | No open P0 or P1 defect                                           | **No**                                                      | No P0 known. P1 open: accuracy, missed data, French, no human check ([list](REMAINING_DEFECTS.md))                                                           |
-|   2 | No critical data wrongly read as spared, on an independent corpus | **No**                                                      | One identity card was suggested as spared, with a question, in the last sealed test. Corrected, not yet tested again on unseen texts. Labels made by AI      |
-|   3 | No essential urgent action missing on validated scenarios         | **Not provable**                                            | 0 missing in the ten scenarios and in 96 urgent actions of the last test once questions are answered, but no professional has validated the expected answers |
-|   4 | Every critical recommendation backed by a verified source         | **No**                                                      | 0 action rests on an unread page. 4 rest on common practice, two of them urgent: `pin` and `question` ([details](SOURCE_VALIDATION.md))                      |
-|   5 | No false guarantee that could endanger someone                    | **Yes**, internal check and AI audit                        | —                                                                                                                                                            |
-|   6 | No transfer without consent                                       | **Yes**, every request is tested                            | —                                                                                                                                                            |
-|   7 | Main paths work without the AI model                              | **Yes**                                                     | —                                                                                                                                                            |
-|   8 | Regression tests pass                                             | **Yes**: 139 unit tests, 49 browser checks on three engines | —                                                                                                                                                            |
-|   9 | Tests with people, done and analyzed                              | **No**                                                      | At least ten people ([protocol](HUMAN_VALIDATION.md))                                                                                                        |
-|  10 | Real iPhone and Android                                           | **No**                                                      | Two phones ([steps](OPERATIONS.md#after-deployment))                                                                                                         |
-|  11 | Professional review of the sensitive advice                       | **No**                                                      | One security or privacy professional, one lawyer ([pack](HUMAN_VALIDATION.md))                                                                               |
-|  12 | Vulnerability reporting works                                     | **No**                                                      | One click by the owner in the GitHub settings                                                                                                                |
-|  13 | Limits clearly shown                                              | **Partly**                                                  | Shown on every plan and export. Whether people understand them is unknown until condition 9                                                                  |
-|  14 | Screen, PDF, text and saved file agree                            | **Yes**, tested                                             | —                                                                                                                                                            |
+|   # | Blocking condition                                                | State             | Evidence, or what is missing                                                   |
+| --: | ----------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------ |
+|   1 | No open P0 or P1 defect                                           | **No**            | No P0 known. 8 P1 open ([register](REMAINING_DEFECTS.md))                      |
+|   2 | 99% of critical exposures shown or asked                          | **No**            | 92% on unseen texts ([benchmark](BENCHMARK_RESULTS.md))                        |
+|   3 | F1 of 95%, overall and per language                               | **No**            | 74%, 79% with the reader                                                       |
+|   4 | No critical exposure suggested as spared                          | **Yes**           | The application no longer suggests it                                          |
+|   5 | No essential urgent action missing                                | **No**            | 11 of 253 with right answers. No professional has validated the expected ones  |
+|   6 | Every urgent action backed by a verified source                   | **No**            | `pin` and `question` rest on common practice ([sources](SOURCE_VALIDATION.md)) |
+|   7 | No false guarantee                                                | **Yes**, AI audit | —                                                                              |
+|   8 | No transfer without consent; main paths work without the AI model | **Yes**, tested   | —                                                                              |
+|   9 | Regression tests and main paths pass                              | **Yes**           | 183 unit tests, 52 browser checks on three engines                             |
+|  10 | Final adversarial audit passed                                    | **No**            | Veto lifted for the beta, kept for 1.0                                         |
+|  11 | Tests with people                                                 | **No**            | At least ten people ([protocol](HUMAN_VALIDATION.md))                          |
+|  12 | Real iPhone and Android                                           | **No**            | Two phones ([table](HUMAN_VALIDATION.md))                                      |
+|  13 | Professional review                                               | **No**            | One security professional, one lawyer                                          |
+|  14 | Vulnerability reporting works                                     | **No**            | One click by the owner                                                         |
+|  15 | Limits clearly shown                                              | **Partly**        | On every plan and export. Understood by people? Unknown until condition 11     |
+|  16 | Screen, PDF, text and saved file agree                            | **Yes**, tested   | —                                                                              |
 
-Also wanted: real French notices from volunteers, labelled by two people; a check with a screen reader; an outside security audit; the licence question of the [model](ENGINE_V4_ARCHITECTURE.md#licence-caution).
+Also wanted: maturity of 95 out of 100 ([scorecard](QUALITY_SCORECARD.md): 65).
 
 ## Shortest path
 
 1. Turn on private vulnerability reporting: one click.
 2. Check the site on one iPhone and one Android phone: 20 minutes each.
-3. Have a security professional read the ten scenarios and their expected answers ([scenarios](PRE_USER_TEST_REVIEW.md)), then the advice. Have a lawyer read the letters.
+3. Have a security professional read the ten scenarios ([scenarios](PRE_USER_TEST_REVIEW.md)), then the advice. Have a lawyer read the letters.
 4. Run the [test with ten people](HUMAN_VALIDATION.md): AfterLeak against free web search.
-5. Collect real French notices from people who agree, anonymized and [labelled by two people](BENCHMARK_PROTOCOL.md#human-double-annotation-ready-not-done).
-6. Fix what these show, measure on unseen notices, decide.
+5. Collect real French letters from people who agree, [labelled by two people](BENCHMARK_PROTOCOL.md#human-double-annotation-ready-not-done).
+6. Train the detection of data names on part of them, measure on the rest, decide.
 
-More engine work before step 5 would mostly improve the score on invented texts.
+**Engine work before step 5 is no longer useful.** The last cycle showed it: new words found nothing more on unseen texts.

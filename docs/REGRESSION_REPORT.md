@@ -1,6 +1,11 @@
 # Regression report
 
-23 December 2026, version 0.8.1-beta.1 against 0.8.0-beta.1. [Report of 0.8.0 against 0.7](history/REGRESSION_0.8.md).
+23 December 2026. Version 0.9.0-beta.1 against 0.8.3-beta.1: [benchmark](BENCHMARK_RESULTS.md). What got worse:
+
+- With the precise reader, more questions: 1.3 per notice against 0.9, over half of them useless.
+- Without it, an exposure invented in 6 of 54 notices that report none, against 4.
+
+Nothing else measured is worse once critical unknowns are always asked. The older comparison of 0.8.1 with 0.8.0 follows. [Report of 0.8.0 against 0.7](history/REGRESSION_0.8.md).
 
 ## Older texts, with the precise reader
 

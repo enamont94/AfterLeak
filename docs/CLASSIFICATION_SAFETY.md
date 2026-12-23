@@ -18,7 +18,7 @@ Ranks are a judgment of the project, not a measurement. They need review by an i
 ## Rules
 
 1. **An exclusion always needs the person's agreement**, whatever the engine's confidence. The sentence is shown with the question.
-2. **"Spared" is never suggested**, whatever the wording and however sure the engine is. The person reads the sentence and the one after it, then answers a neutral question. This costs one hint and removes a whole family of dangerous errors.
+2. **"Spared" is never suggested**, whatever the wording and however sure the engine is. The person reads the sentence and the two after it, then answers a neutral question. This costs one hint and removes a whole family of dangerous errors.
 3. **Every result quotes the notice.** Without a quote, nothing is concluded.
 4. **An unanswered question never counts as "excluded".** If the text leans towards exposure it counts as "possible"; otherwise as "unknown", and the plan suggests asking the organization.
 5. **A contradiction is always a question** and counts as "possible" until settled.

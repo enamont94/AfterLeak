@@ -1,6 +1,6 @@
 # How the engine is measured
 
-This page is the permanent method. Each release adds a dated protocol in [evaluation/](../evaluation), committed before its corpora are opened. The latest is [PROTOCOL-7](../evaluation/PROTOCOL-7.md).
+This page is the permanent method. Each release adds a dated protocol in [evaluation/](../evaluation), committed before its corpora are opened. The latest is [PROTOCOL-9](../evaluation/PROTOCOL-9.md).
 
 ## Three kinds of corpora
 
@@ -63,7 +63,7 @@ node research/evaluate.mjs data.json predictions.json   # or: rules
 So far **every label comes from AI annotators**. Two of them agreeing is not a human validation: they can share a mistake. This is what people should do.
 
 1. **Who:** two people who read breach notices at work or studied the subject, plus a third to settle. None has worked on the engine. Their names or roles are published only if they agree.
-2. **What:** the 61 letters and 8 announcements of `real-5` and `real-fr-2`, then volunteers' French letters. About 15 minutes for a long letter.
+2. **What:** the 42 letters and 21 announcements of `real-7`, `real-8` and `real-fr-3`, then volunteers' French letters. About 15 minutes for a long letter.
 3. **Training:** the convention, then 10 opened texts corrected together. These do not count.
 4. **Work:** each person labels alone in a copy of the sheet: text number, category, code, sentence that justifies it, doubt yes or no. They do not see the engine's answers, the AI labels or each other's.
 5. **Agreement:** exact match per category and status, and Cohen's kappa over all pairs that at least one of them labelled. Below 0.80, stop, clarify the convention, start again on new texts.
