@@ -16,3 +16,8 @@ ae139f2a58369afd7f2b5787da63743b6d9a7871b5dc4b1d5b99cbeb845bf191  real-5.psv (61
 cba988733911a2d63f7010380e6d46feba2516f244e2924b02a7d8fb3699460a  real-fr-2.psv (8 French pages, first annotator, text not redistributed)
 8f1d0bddbd70900a51f3b26dcda65bc0e936155b4bb05fb339ddabce45bf1757  real-fr-2, labels of the second annotator
 660775812b6a4b896d544bb429261c42f7026c142c2f7111ce96f1e418752491  evaluation/final-9.psv
+
+# 0.8.3, sealed 2026-12-23 before the engine of this commit read them. Rules: PROTOCOL-7.md.
+fd96816d8ae54bc86b84aa3cd3b567e2a6474992bfa1cd547cc29e7cf188dd45  evaluation/final-10.psv (80 fictional notices, 68 French)
+757066cb4438ba59f1d535e9a38f7a40b7ec0f5b1303864040c4393f8a82efd2  final-10 kinds (ordinary, ambiguous, scam, clean)
+a3d7aade578e70460507746a331411df647243cad6c3834e48676f0e9d05b3a0  real-6.psv (18 public letters, text not redistributed; 26 of 44 drawn were unusable)

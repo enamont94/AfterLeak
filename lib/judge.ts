@@ -3,7 +3,7 @@ import { taxonomy } from "../taxonomy.ts";
 import { report, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
 import { spans, unwrap } from "./spans.ts";
-import { rolesOf, twice, understand } from "./understand.ts";
+import { rolesOf, twice, understand, type Role } from "./understand.ts";
 /**
  * A proposal, and whether the person must answer before it counts. Until then
  * the item is never treated as cleared: see `untilAnswered`.
@@ -135,6 +135,8 @@ const plain = /^AL3-(?:contrast-scope|neither-nor|scope-denial|denial|table)-/;
 export function judge(text: string, readings: Reading[]): Proposal[] {
   const second = new Map(analyze(report(text)).map((f) => [f.id, f]));
   const statements = understand(text);
+  const all = (roles: Role[], ...among: Role[]) =>
+    roles.length > 0 && roles.every((r) => among.includes(r));
   const claims = readings.flatMap(({ id, probabilities: p, spans }) => {
     const group = taxonomy.find((x) => x.id === id)!.group;
     const noise = p[5];
@@ -160,6 +162,15 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
         (twice.test(evidence) || doubtful(evidence, other?.status, p[2])))
     )
       top = 3;
+    // "Never share your card code" does not say that the card was spared.
+    if (
+      top === 2 &&
+      all(roles, "advice", "question", "context") &&
+      roles.includes("advice")
+    )
+      top = 3;
+    // Every sentence says "may have been": nothing states more than that.
+    if (top === 0 && all(roles, "possible")) top = 1;
     const abstains = top === 3 && p[3] < thresholds.exposed;
     const status = answers[top] as Status;
     const sure = p[top];
@@ -205,6 +216,7 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
 export function judgeByRules(raw: string): Proposal[] {
   const text = unwrap(raw);
   const named = spans(text);
+  const statements = understand(text);
   const claims = analyze(report(text)).map((found): Proposal => {
     const unsure =
       found.status === excluded &&
@@ -219,14 +231,25 @@ export function judgeByRules(raw: string): Proposal[] {
           reasonEn: explanations.UNKNOWN[1],
         }
       : found;
+    const at = places(named, f.id);
+    const roles = rolesOf(statements, at);
+    // Named only in advice, or where the sentence denies it: ask.
+    const unsupported =
+      f.status === confirmed &&
+      (roles.every((r) => r === "excluded") ||
+        (roles.includes("advice") &&
+          roles.every((r) => r === "advice" || r === "context")));
     return {
       ...f,
       source: "rules",
-      at: places(named, f.id),
+      at,
       // Measured: the rules are reliable when they report an exposure, much less
       // when they clear an item or cannot tell.
       check:
-        f.confidence === "low" || f.status === excluded || f.status === unknown,
+        unsupported ||
+        f.confidence === "low" ||
+        f.status === excluded ||
+        f.status === unknown,
     };
   });
   return [...claims, ...others(text, new Set(claims.map((c) => c.id)))];

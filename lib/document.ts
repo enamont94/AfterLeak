@@ -58,8 +58,32 @@ export function blocks(text: string): Block[] {
   }
   return out;
 }
+/**
+ * Words that look like data but are not the reader's: "open without a password",
+ * "we changed our internal passwords", "La Mutuelle Orvane". Blanked, so that
+ * every position in the text stays the same.
+ */
+const asides = new RegExp(
+  [
+    // No password protected the files: nothing says that one leaked.
+    "(?:accessibles?|consultables?|ouvert\\p{L}*|lisibles?|t[ée]l[ée]chargeables?|expos[ée]\\p{L}*|accessible|reachable|open|readable|viewable|available|downloadable|exposed)(?: (?!mais|but)\\p{L}+){0,5} (?:sans|without)(?: (?:aucun|any|a|le moindre|needing|requiring|entering))* (?:mots? de passe|passwords?)",
+    // The organization's own passwords. "All", "their" and "our customers'"
+    // may be the reader's: never blanked.
+    "(?:nos|our|its|ses)(?: (?:own|propres|internal|staff|employee|administrator|admin|system|corporate))* (?:mots de passe|passwords)(?! (?:client|utilisat|abonn|membre|user|customer|member|de(?:s| (?:vos|nos))? (?:client|utilisat|abonn|membre|compte)))(?![\\p{L}])",
+    "(?:mots de passe|passwords) (?:internes|administrateurs?|d['’]administration|des (?:employ[ée]s|agents|salari[ée]s|collaborateurs))",
+    "password (?:management|policy|policies|manager)(?: systems?)?",
+    // The name of an insurer.
+    "(?<=(?:^|[ (])(?:[Ll]a|[Vv]otre|[Nn]otre|[Aa]|[Àà]|[Dd]e) )Mutuelle(?= (?:d['’]|des |du |de la )?\\p{Lu}\\p{Ll})",
+  ]
+    .map((x) => `(?:${x})`)
+    .join("|"),
+  "gmu",
+);
+const plainly = (text: string) =>
+  text.replace(asides, (m) => m.replace(/[^\n]/g, "·"));
 /** Mentions the letter may be reporting, and those found in its advice only. */
-export function sort(text: string) {
+export function sort(raw: string) {
+  const text = plainly(raw);
   const zones = blocks(text).filter((b) => b.advice);
   const all = spans(text);
   const reported = all.filter(
@@ -70,7 +94,8 @@ export function sort(text: string) {
   return { reported, cited };
 }
 /** The text without its advice, for engines that read all of it. */
-export function report(text: string) {
+export function report(raw: string) {
+  const text = plainly(raw);
   let out = "",
     last = 0;
   for (const { start, end, advice } of blocks(text))

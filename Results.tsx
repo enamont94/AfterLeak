@@ -200,27 +200,7 @@ export function Results({
           )}
         </div>
       </div>
-      <Overview
-        {...{ en, risks, actions, done, incident }}
-        suspect={file.suspect}
-        watched={watch.length}
-        counts={{
-          CONFIRMED_EXPOSURE: confirmed.length,
-          POSSIBLE_EXPOSURE: possible.length,
-          CONTRADICTORY_INFORMATION: conflicting.length,
-          UNKNOWN: unknown.length,
-          EXPLICITLY_EXCLUDED: excluded.length,
-        }}
-      />
-      <div className="pair">
-        {purpose !== "prevention" && risks.length > 0 && (
-          <Gauge {...{ en, risks, rank, level }} />
-        )}
-        <Progress
-          {...{ en, actions, done, incident }}
-          reduced={lowered(en, confirmed, maybe, context, from)}
-        />
-      </div>
+      {/* What to do comes before the figures about it. */}
       <Actions
         {...{ en, risks, actions, done, filter, setFilter, toggle }}
         clarify={names([...possible, ...conflicting, ...unknown])}
@@ -260,6 +240,27 @@ export function Results({
           </>
         }
       />
+      <Overview
+        {...{ en, risks, actions, done, incident }}
+        suspect={file.suspect}
+        watched={watch.length}
+        counts={{
+          CONFIRMED_EXPOSURE: confirmed.length,
+          POSSIBLE_EXPOSURE: possible.length,
+          CONTRADICTORY_INFORMATION: conflicting.length,
+          UNKNOWN: unknown.length,
+          EXPLICITLY_EXCLUDED: excluded.length,
+        }}
+      />
+      <div className="pair">
+        {purpose !== "prevention" && risks.length > 0 && (
+          <Gauge {...{ en, risks, rank, level }} />
+        )}
+        <Progress
+          {...{ en, actions, done, incident }}
+          reduced={lowered(en, confirmed, maybe, context, from)}
+        />
+      </div>
       <div className="exposure panel" id="risks">
         <h2>
           {incident

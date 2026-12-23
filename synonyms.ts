@@ -199,7 +199,7 @@ for (const [id, more] of Object.entries(late))
 /** Wordings found missing while reading the errors of 0.8, in opened texts. */
 const evidence: Record<string, string> = {
   identity:
-    "(?:other )?(?:government|state|federally)(?: or (?:state|government))?(?: |-)?(?:issued)? (?:identification|identifiers?|ids?)(?: (?:numbers?|documents?|cards?|information))?|(?:other )?(?:forms? of )?government identifiers?|military (?:id|identification)(?: (?:numbers?|cards?))?",
+    "(?:other )?(?:government|state|federally)(?: or (?:state|government))?(?: |-)?(?:issued)? (?:identification|identifiers?|ids?)(?: (?:numbers?|documents?|cards?|information))?|(?:other )?(?:forms? of )?government identifiers?|military (?:id|identification)(?: (?:numbers?|cards?))?|(?<!(?:account|badge|card|client|contract|customer|device|employee|employer|equipment|file|insurance|invoice|licen[cs]e|member|membership|order|patient|payment|personnel|plan|policy|product|staff|student|subscriber|tax|taxpayer|user|vehicle|worker) )(?:personal )?identification numbers?|numeros? d identification(?= (?:national|personnel|officiel)|,| et | ou |$)",
   idcard:
     "state (?:identification|id) (?:cards?|numbers?)|(?<=licen[cs]e or )(?:state )?identification (?:cards?|numbers?)|pieces? nationales? d identite",
   insurance:

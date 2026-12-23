@@ -343,6 +343,17 @@ test("an advice never claims a source nobody could read", () => {
       assert.doesNotMatch(line, /\d{4}/, a.id);
     else assert.match(line, /read on \d{4}-\d\d-\d\d/, a.id);
   }
-  assert.ok(all.some((a) => a.backing === "unread"));
   assert.ok(all.some((a) => a.backing === "practice"));
+});
+test("every cited official page was opened and read", () => {
+  const everything = taxonomy.map((c) => c.id);
+  for (const country of ["FR", "EU", "UK", "US", "CA", "CH", "XX"])
+    for (const purpose of ["incident", "prevention", "password"])
+      for (const a of run(everything, [], {
+        country,
+        purpose,
+        fraud: true,
+        phished: true,
+      }).actions)
+        assert.notEqual(a.backing, "unread", `${country} ${a.id}`);
 });

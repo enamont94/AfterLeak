@@ -213,3 +213,74 @@ test("wordings missed on earlier corpora are recognized", () => {
       body + ": " + spans(body).map((s) => s.id),
     );
 });
+
+test("words that are not the reader’s data are not read as exposed", () => {
+  const claimed = (body) =>
+    judgeByRules(body)
+      .filter((p) => !p.cited && !p.check && p.status !== "UNKNOWN")
+      .map((p) => p.id);
+  for (const body of [
+    "Un espace de stockage était accessible sans mot de passe. Des dossiers ont été téléchargés, dont le vôtre : copie de votre carte d’identité.",
+    "The storage was reachable without a password. Files were downloaded, including a copy of your identity card.",
+    "Votre carte d’identité a été volée. Nous avons changé nos mots de passe internes.",
+    "Your identity card was stolen. We have also updated our internal passwords and our password management system.",
+  ])
+    assert.deepEqual(claimed(body), ["idcard"], body);
+  assert.deepEqual(
+    claimed("La Mutuelle Orvane vous informe que votre IBAN a été volé."),
+    ["iban"],
+  );
+  // The same words about the reader still count.
+  for (const body of [
+    "Votre mot de passe a été volé.",
+    "Votre nom et votre mot de passe étaient accessibles et ont été copiés.",
+    "Your password was accessible and was stolen.",
+    "Tous vos mots de passe ont été volés.",
+    "Tous les mots de passe ont été volés.",
+    "All passwords were stolen.",
+    "Nos mots de passe clients ont été volés.",
+    "Some customers had their passwords stolen.",
+  ])
+    assert.ok(claimed(body).includes("password"), body);
+  assert.ok(claimed("Votre mutuelle a été divulguée.").includes("mutual"));
+  // "Without a password" may also spare it: that stays a question, never lost.
+  assert.ok(
+    judgeByRules(
+      "Les fichiers contenaient votre nom, sans votre mot de passe.",
+    ).some((p) => p.id === "password" && p.check),
+  );
+});
+test("an unnamed official number is seen as identity data", () => {
+  assert.ok(
+    judgeByRules(
+      "The files taken contained names, identification numbers and bank account numbers.",
+    ).some((p) => p.id === "identity" && !p.cited),
+  );
+  assert.ok(
+    !judgeByRules(
+      "The files taken contained your name and your member identification number.",
+    ).some((p) => p.id === "identity"),
+  );
+});
+test("the reader’s certainty never exceeds the text", () => {
+  const status = (body, id, probabilities) =>
+    judge(body, [
+      { id, probabilities, spans: spans(body).filter((s) => s.id === id) },
+    ]).find((p) => p.id === id);
+  assert.equal(
+    status(
+      "Your passport may have been accessed.",
+      "passport",
+      [0.95, 0.05, 0, 0, 0, 0],
+    ).status,
+    "POSSIBLE_EXPOSURE",
+  );
+  assert.equal(
+    status(
+      "Ne communiquez jamais votre code de carte bancaire.",
+      "card",
+      [0, 0, 0.97, 0.03, 0, 0],
+    )?.status === "EXPLICITLY_EXCLUDED",
+    false,
+  );
+});

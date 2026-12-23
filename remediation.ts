@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "4.3.0";
+export const policyVersion = "4.4.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -66,9 +66,8 @@ export const sources = {
     "2026-12-23",
   ],
   account: [
-    "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/piratage-de-compte",
-    "2026-12-21",
-    "unread",
+    "https://www.cnil.fr/fr/prevenir-reperer-et-reagir-face-au-piratage-de-ses-comptes-sociaux",
+    "2026-12-23",
   ],
   identity: [
     "https://www.cnil.fr/fr/comment-reagir-face-une-usurpation-didentite",
@@ -79,9 +78,8 @@ export const sources = {
     "2026-12-23",
   ],
   debit: [
-    "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/prelevements-bancaires-comment-vous-opposer-des-prelevements-indus",
-    "2026-12-22",
-    "unread",
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F20752",
+    "2026-12-23",
   ],
   ficoba: [
     "https://www.service-public.gouv.fr/particuliers/vosdroits/F2233",
@@ -92,9 +90,8 @@ export const sources = {
     "2026-12-23",
   ],
   health: [
-    "https://www.ameli.fr/assure/adresses-et-contacts/vos-paiements-vos-remboursements/consulter-vos-derniers-remboursements",
-    "2026-12-21",
-    "unread",
+    "https://www.cnil.fr/fr/violation-de-donnees-de-deux-operateurs-de-tiers-payant-la-cnil-ouvre-une-enquete-et-rappelle-aux",
+    "2026-12-23",
   ],
   auth: [
     "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf#page=37",
@@ -105,7 +102,7 @@ export const sources = {
     "https://www.cnil.fr/fr/conseils-fuite-vol-donnees",
     "2026-12-23",
   ],
-  help: ["https://17cyber.gouv.fr/", "2026-12-22", "unread"],
+  help: ["https://17cyber.gouv.fr/", "2026-12-23"],
   secrets: [
     "https://pages.nist.gov/800-63-4/sp800-63b.html",
     "2026-12-23",
@@ -114,14 +111,16 @@ export const sources = {
   code: [
     "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it",
     "2026-12-23",
-    "unread",
   ],
-  wallet: [
-    "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0",
+  wallet: ["https://www.bacs.admin.ch/fr/26w33-fr", "2026-12-23"],
+  blackmail: [
+    "https://www.ncsc.gov.uk/guidance/sextortion-scams-how-to-protect-yourself",
     "2026-12-23",
-    "unread",
   ],
-  watermark: ["https://filigrane.beta.gouv.fr/", "2026-12-23", "unread"],
+  watermark: [
+    "https://www.cnil.fr/fr/location-dun-bien-immobilier-quels-justificatifs",
+    "2026-12-23",
+  ],
   plate: [
     "https://www.service-public.gouv.fr/particuliers/vosdroits/F34375",
     "2026-12-23",
@@ -137,23 +136,20 @@ export const sources = {
     "2026-12-23",
   ],
   ukcredit: [
-    "https://ico.org.uk/for-the-public/identity-theft/",
+    "https://stopthinkfraud.campaign.gov.uk/recovery-from-fraud/recovering-losses/what-to-do-if-your-identity-has-been-stolen/",
     "2026-12-23",
-    "unread",
   ],
   swisscredit: [
     "https://www.edoeb.admin.ch/fr/credit-et-encaissement",
     "2026-12-23",
   ],
   eucredit: [
-    "https://www.citizensinformation.ie/en/money-and-tax/personal-finance/loans-and-credit/your-credit-history/",
+    "https://www.dataprotection.ie/en/faqs/access-and-rectification/how-can-i-get-my-credit-ratingcredit-history",
     "2026-12-23",
-    "unread",
   ],
   freeze: [
     "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
-    "2026-12-22",
-    "unread",
+    "2026-12-23",
   ],
 } as const;
 type Source = readonly [url: string, date: string, partly?: "unread" | "part"];
@@ -759,7 +755,7 @@ export const catalogue: readonly Entry[] = [
   {
     id: "extortion",
     when: 1,
-    source: "help",
+    source: "blackmail",
     jurisdiction: "ANY",
     group: privacy,
     applies: (f) =>
@@ -939,14 +935,16 @@ export const catalogue: readonly Entry[] = [
     ],
     verify: ["Relevé vérifié.", "Statement reviewed."],
     limits: [
-      "En France, un paiement par carte se conteste sous 13 mois, ou 70 jours s’il a été fait hors de l’Espace économique européen. N’attendez pas.",
-      "Deadlines vary. In France, a card payment can be disputed for 13 months, or 70 days if it was made outside the European Economic Area. Do not wait.",
+      "En France, un prélèvement non autorisé se conteste par écrit sous 13 mois, ou 70 jours si la banque qui l’a reçu est hors de l’Espace économique européen. Les paiements par carte suivent les mêmes délais. N’attendez pas.",
+      "Deadlines vary. In France, an unauthorized direct debit can be disputed in writing for 13 months, or 70 days if the bank that received it is outside the European Economic Area. Card payments follow the same deadlines. Do not wait.",
     ],
     letter: "bank",
   },
   {
     id: "reimbursements",
     when: 3,
+    // The page asks to watch one's accounts and health messages, not this step.
+    practice: true,
     source: "health",
     jurisdiction: "FR",
     group: health,
@@ -1261,7 +1259,9 @@ export const catalogue: readonly Entry[] = [
   {
     id: "question",
     when: 1,
-    source: "account",
+    // The page covers exposed accounts, not secret answers.
+    practice: true,
+    source: "passwords",
     jurisdiction: "ANY",
     group: login,
     applies: (f) => f.has("question"),
