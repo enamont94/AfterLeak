@@ -1,0 +1,689 @@
+/* Dashboard. Black and white, pixel grid of 4 px, one motion system at the end. */
+body:has(.results) main {
+  width: min(1180px, 92%);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.results .panel {
+  border: 1px solid #343438;
+  border-radius: 18px;
+  background: #121214;
+  padding: clamp(16px, 2.6vw, 28px);
+  margin-top: 18px;
+  scroll-margin-top: 76px;
+  min-width: 0;
+}
+.results [data-action],
+.results .stage,
+.results #letters,
+.results #overview {
+  scroll-margin-top: 90px;
+}
+.results :is(.panel, .stage, .tools, #overview):focus {
+  outline: none;
+}
+.results .panel h2:first-child {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+.results .panel h3 {
+  font-size: 15px;
+  margin: 18px 0 8px;
+}
+.results .panel h4 {
+  font-size: 14px;
+  margin: 14px 0 4px;
+}
+.results .panel ul {
+  padding-left: 20px;
+}
+.results .panel > small {
+  display: block;
+  margin-top: 14px;
+}
+.results button {
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    transform 0.18s;
+}
+.results button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 15px;
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+.results .situation {
+  max-width: none;
+  margin: 28px 0 0;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid #343438;
+  border-left: 4px solid #fff;
+  border-radius: 18px;
+  background: #121214;
+  box-shadow: none;
+}
+.results .situation small {
+  color: #fff;
+  font-weight: 650;
+}
+.results .jump button {
+  border: 1px solid #343438;
+  border-radius: 9px;
+  padding: 6px 14px;
+  font-size: 14px;
+  background: #0b0b0d;
+}
+.results .jump button:hover,
+.results .chips button:hover,
+.results .matrix button:hover,
+.results .map button:hover,
+.results .horizons button:hover {
+  border-color: #fff;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 26px 0 0;
+}
+.tiles > div {
+  border: 1px solid #343438;
+  border-radius: 14px;
+  background: #121214;
+  padding: 14px 16px;
+  transition: border-color 0.18s;
+}
+.tiles > div:hover {
+  border-color: #77777d;
+}
+.tiles dt {
+  font-size: 14px;
+  color: #d0d0d3;
+}
+.tiles dd {
+  margin: 4px 0 0;
+}
+.tiles small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.figure {
+  display: inline-block;
+  font-style: normal;
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+
+.pair {
+  display: grid;
+  gap: 0 18px;
+  margin-top: 18px;
+}
+.pair > .panel:first-child {
+  margin-top: 0;
+}
+.results .level {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.gauge svg {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  margin-top: 14px;
+  fill: #35353a;
+}
+.gauge svg .lit {
+  fill: #fff;
+}
+.results .gauge .steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 345px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #b3b3b7;
+}
+.gauge .steps li {
+  overflow-wrap: normal;
+}
+.gauge .steps [data-on] {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.progress .blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 14px;
+}
+.progress .blocks i {
+  width: 20px;
+  height: 20px;
+  background: #35353a;
+  box-shadow: none;
+}
+.progress .blocks [data-on] {
+  background: #fff;
+}
+
+.results .horizons {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  display: grid;
+  gap: 6px;
+}
+.horizons li {
+  position: relative;
+}
+.results .horizons button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid #343438;
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: #0b0b0d;
+}
+.horizons button::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+}
+.horizons [data-done] button::before {
+  background: #fff;
+}
+.horizons small {
+  margin-left: auto;
+}
+.filters {
+  display: grid;
+  gap: 10px;
+}
+.filters label {
+  font-size: 14px;
+  min-width: 0;
+}
+.filters select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  background: #121213;
+  color: #fff;
+  border: 1px solid #676767;
+  font-size: 16px;
+  border-radius: 9px;
+  padding: 10px;
+}
+.results .filtered {
+  font-size: 14px;
+  min-height: 1.4em;
+  margin: 12px 0 0;
+}
+.results .task {
+  position: relative;
+}
+
+.map-grid {
+  position: relative;
+  margin-top: 6px;
+}
+.map .wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #8a8a90;
+  stroke-width: 1.5;
+}
+.results .map ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.results .map li[data-node],
+.results .map li button {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #4a4a50;
+  border-radius: 9px;
+  background: #0b0b0d;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  color: #fafafa;
+}
+.results .map [data-node^="risk"] {
+  font-weight: 650;
+}
+.results .map [data-node^="harm"] {
+  border-style: dashed;
+}
+.results :is(.map, .chips, .matrix) button[aria-pressed="true"] {
+  background: #fff;
+  color: #0b0b0d;
+  border-color: #fff;
+}
+.results :is(.matrix) button[aria-pressed="true"] small {
+  color: #33333a;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.results .chips button,
+.results .matrix li button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #4a4a50;
+  border-radius: 9px;
+  background: #0b0b0d;
+  padding: 8px 12px;
+  font-size: 14px;
+  text-align: left;
+}
+.mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: currentColor;
+}
+.results .matrix-row ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: 8px;
+}
+.results .matrix li button {
+  width: 100%;
+  height: 100%;
+  line-height: 1.3;
+}
+.matrix li small {
+  display: block;
+  font-size: 13px;
+}
+.matrix-grid {
+  display: grid;
+  gap: 18px;
+}
+.matrix .card {
+  border: 1px solid #77777d;
+  border-radius: 14px;
+  padding: 16px;
+  background: #0b0b0d;
+}
+.results .matrix .card h3 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+.matrix blockquote {
+  margin: 6px 0;
+  padding-left: 12px;
+  border-left: 2px solid #aaa;
+  max-height: 12em;
+  overflow: auto;
+}
+.report .actions {
+  flex-wrap: wrap;
+}
+
+.results .panel > button:last-child,
+.results .report .actions > :not(.primary) {
+  border: 1px solid #77777d;
+  border-radius: 10px;
+  padding: 11px 18px;
+}
+.results .report .actions > a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.results .matrix > p {
+  margin: 16px 0;
+}
+.results :is(.map, .chips, .matrix, .jump) button:hover {
+  text-decoration: none;
+}
+@media (max-width: 679px) {
+  .results .map .column:first-of-type ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .results .map .column:first-of-type :is(li, button) {
+    width: auto;
+  }
+  .results .matrix-row ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(136px, 100%), 1fr));
+  }
+  .results .matrix li button {
+    padding: 8px 10px;
+  }
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .results .report .actions > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (min-width: 680px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tiles[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .results .horizons {
+    display: flex;
+    gap: 0;
+  }
+  .horizons li {
+    flex: 1;
+    min-width: 0;
+  }
+  /* The rail that links the time frames. */
+  .horizons li + li::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 100%;
+    width: calc(100% - 22px);
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #8a8a90 0 4px, #0000 4px 8px);
+    transform-origin: left;
+  }
+  .results .horizons button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    border: 0;
+    background: none;
+    padding: 0 8px 0 0;
+  }
+  .horizons small {
+    margin: 0;
+  }
+  .results .horizons button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (min-width: 900px) {
+  .results .pair > .panel {
+    margin-top: 0;
+  }
+  .results .report-summary > :is(.situation, .next-action) {
+    height: calc(100% - 28px);
+    margin-top: 28px;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+  }
+  .results .stage h3 {
+    grid-column: 1 / -1;
+  }
+  .risk-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    align-items: start;
+  }
+  .jump {
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 5px;
+    border: 1px solid #343438;
+    border-radius: 13px;
+    background: #0b0b0d;
+  }
+  .results .jump button {
+    border-color: transparent;
+  }
+  .tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pair:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 26px;
+    align-items: stretch;
+  }
+  .report-summary > :is(.report-date, h1) {
+    grid-column: 1 / -1;
+  }
+  .map-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1fr 1.2fr;
+    gap: 44px;
+  }
+  .matrix-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .matrix .detail {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* Motion. 150–350 ms, transform and opacity, never before a result is ready. */
+@media (prefers-reduced-motion: no-preference) {
+  .tiles > div,
+  .results .panel {
+    animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+  .figure {
+    animation: tick 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .gauge .lit {
+    animation: pixel 0.2s steps(3) backwards;
+    animation-delay: calc(var(--i, 0) * 25ms);
+  }
+  .progress .blocks [data-on] {
+    animation: pixel 0.25s steps(3) backwards;
+  }
+  .map li,
+  .matrix li,
+  .matrix .card,
+  .stage {
+    animation: rise 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 20ms);
+  }
+  .map .wires path {
+    stroke-dasharray: 1;
+    animation: trace 0.35s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 15ms);
+  }
+  .horizons li + li::before {
+    animation: stretch 0.3s ease-out backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .results details[open] > :not(summary) {
+    animation: rise 0.2s ease-out backwards;
+  }
+  .results button:active {
+    transform: translateY(1px);
+  }
+  .task::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: calc(50% - 2px);
+    width: 4px;
+    height: 4px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .task[data-burst]::after {
+    animation: burst 0.35s steps(6);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes tick {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+    }
+  }
+  @keyframes pixel {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes stretch {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes burst {
+    from {
+      opacity: 1;
+      box-shadow:
+        0 -8px #fff,
+        8px -8px #fff,
+        8px 0 #fff,
+        8px 8px #fff,
+        0 8px #fff,
+        -8px 8px #fff,
+        -8px 0 #fff,
+        -8px -8px #fff;
+    }
+    to {
+      opacity: 0;
+      box-shadow:
+        0 -24px #fff,
+        18px -18px #fff,
+        24px 0 #fff,
+        18px 18px #fff,
+        0 24px #fff,
+        -18px 18px #fff,
+        -24px 0 #fff,
+        -18px -18px #fff;
+    }
+  }
+}
+@media screen {
+  .results [data-out] {
+    display: none;
+  }
+}
+@media print {
+  .results .panel,
+  .tiles > div {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    margin-top: 6mm;
+    animation: none;
+  }
+  .tiles {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+    border-block: 1pt solid;
+    padding: 4mm 0;
+    break-inside: avoid;
+  }
+  .tiles > div {
+    margin: 0;
+  }
+  .figure {
+    font-size: 18pt;
+    animation: none;
+  }
+  .results .report-summary,
+  .pair,
+  .stage,
+  .risk-list {
+    display: block;
+  }
+  .results .situation {
+    background: none;
+    border: 0;
+    border-left: 2pt solid;
+    border-radius: 0;
+    padding: 1mm 0 1mm 5mm;
+  }
+  .pair > .panel {
+    height: auto;
+    break-inside: avoid;
+  }
+  .gauge svg,
+  .gauge .steps,
+  .blocks,
+  .report,
+  .sr-only {
+    display: none !important;
+  }
+}

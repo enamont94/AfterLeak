@@ -5,14 +5,27 @@ import { CaseFile } from "./CaseFile";
 import { Letters } from "./Letters";
 import { advisories } from "./providers";
 import type { Case } from "./lib/case";
+import type { Origin } from "./risk";
 import { situationOf, situations } from "./lib/situation";
 import { policyVersion } from "./remediation";
 import { riskVersion } from "./risk";
 import { taxonomyVersion } from "./taxonomy";
 import type { Proposal } from "./lib/judge";
 import { useState } from "react";
+import { Actions, everything, type Filter } from "./Actions";
+import {
+  Gauge,
+  Jump,
+  Matrix,
+  Overview,
+  Progress,
+  reveal,
+  RiskMap,
+} from "./Dashboard";
+import { lowered } from "./lib/dashboard";
 import { labels, provenance, translate } from "./ui";
 import "./results.css";
+import "./dashboard.css";
 
 type Props = {
   en: boolean;
@@ -65,22 +78,26 @@ export function Results({
     unknown,
   });
   const { name: state, happened, means } = situations[situation];
-  const { level, risks, actions } = assess(
+  // Contradictory claims are handled as a possible exposure.
+  const maybe = [...possible, ...conflicting];
+  const from: Origin = {
+    unresolved: unknown.length > 0,
+    notice: file.notice,
+    suspect: file.suspect,
+    purpose,
+    watch,
+  };
+  const { rank, level, risks, actions } = assess(
     en,
     confirmed,
-    // Contradictory claims are handled as a possible exposure.
-    [...possible, ...conflicting],
+    maybe,
     context,
-    {
-      unresolved: unknown.length > 0,
-      notice: file.notice,
-      suspect: file.suspect,
-      purpose,
-      watch,
-    },
+    from,
   );
-  const stages = [...new Set(actions.map((x) => x.priority))];
-  const complete = actions.filter((x) => done.includes(x.id)).length;
+  const [filter, setFilter] = useState<Filter>(everything);
+  // The map opens on the data behind the first risk: one clear path.
+  const [focus, setFocus] = useState<string>();
+  const selected = focus ?? risks.find((r) => r.ids.length)?.ids[0] ?? "";
   const todo = actions.filter((x) => !done.includes(x.id));
   const titles = new Map(actions.map((a) => [a.id, a.title]));
   const date = new Intl.DateTimeFormat(en ? "en-GB" : "fr-FR", {
@@ -120,9 +137,19 @@ export function Results({
       .filter((x) => ids.includes(x.id))
       .map((x) => (en ? x.en : x.fr))
       .join(" · ");
+  /** Brings one action into view, whatever is filtered. */
+  const show = (id: string) => {
+    setFilter(everything);
+    requestAnimationFrame(() =>
+      reveal(
+        document.querySelector(`[data-action="${id}"] input[type=checkbox]`),
+      ),
+    );
+  };
   return (
     <div className="results" id="plan-top">
-      <div className="report-summary">
+      <Jump en={en} risky={risks.some((r) => r.ids.length > 0)} />
+      <div className="report-summary" id="overview">
         <div className="report-date">
           {date}
           {origin && " · " + origin}
@@ -155,9 +182,12 @@ export function Results({
                   <li key={s}>{s}</li>
                 ))}
               </ul>
-              <a href="#timeline">
+              <button
+                className="link"
+                onClick={() => reveal(document.getElementById("timeline"))}
+              >
                 {t("Voir toutes les actions", "See all actions")} ↓
-              </a>
+              </button>
             </>
           ) : (
             <h2>
@@ -165,152 +195,68 @@ export function Results({
             </h2>
           )}
         </div>
-        <div className="report-stats">
-          <div>
-            <small>{t("Niveau de priorité", "Priority level")}</small>
-            <div className="report-value">
-              {purpose === "prevention" ? t("Prévention", "Prevention") : level}
-            </div>
-          </div>
-          <div>
-            <small>{t("Actions faites", "Actions done")}</small>
-            <div className="report-value" aria-live="polite">
-              {complete} / {actions.length}
-            </div>
-            <progress
-              aria-label={t("Actions faites", "Actions done")}
-              max={Math.max(1, actions.length)}
-              value={complete}
-            />
-          </div>
-        </div>
-        <label className="scope country">
-          {t("Pays où vous vivez", "Country you live in")}
-          <select
-            id="country"
-            value={context.country}
-            onChange={(e) =>
-              setFile({
-                ...file,
-                context: { ...context, country: e.target.value as Country },
-              })
-            }
-          >
-            <option value="FR">France</option>
-            <option value="EU">
-              {t("Autre pays de l’Union européenne", "Another EU country")}
-            </option>
-            <option value="UK">{t("Royaume-Uni", "United Kingdom")}</option>
-            <option value="US">{t("États-Unis", "United States")}</option>
-            <option value="CA">Canada</option>
-            <option value="CH">{t("Suisse", "Switzerland")}</option>
-            <option value="XX">{t("Autre pays", "Elsewhere")}</option>
-          </select>
-        </label>
-        {(context.country === "XX" || context.country === "EU") && (
-          <p className="report-caption">
-            {t(
-              "AfterLeak connaît surtout les démarches françaises. Cherchez aussi le site officiel d’aide aux victimes de votre pays.",
-              "AfterLeak mostly covers French procedures. Also look for your country’s official victim support site.",
-            )}
-          </p>
-        )}
-        <p className="report-caption">
-          {t(
-            "Cocher une action suit vos démarches. Cela ne garantit pas que le risque a baissé.",
-            "Checking an action tracks your steps. It does not guarantee a lower risk.",
-          )}
-        </p>
       </div>
-      <Delivery
-        en={en}
-        name={name}
-        situation={state[en ? 1 : 0] + ". " + happened[en ? 1 : 0]}
-        rows={actions.map((x) => ({
-          priority: x.priority,
-          title: x.title,
-          action: x.action,
-          checked: done.includes(x.id),
-        }))}
+      <Overview
+        {...{ en, risks, actions, done, incident }}
+        suspect={file.suspect}
+        watched={watch.length}
+        counts={{
+          CONFIRMED_EXPOSURE: confirmed.length,
+          POSSIBLE_EXPOSURE: possible.length,
+          CONTRADICTORY_INFORMATION: conflicting.length,
+          UNKNOWN: unknown.length,
+          EXPLICITLY_EXCLUDED: excluded.length,
+        }}
       />
-      <div id="timeline">
-        <h2>{t("Vos actions", "Your actions")}</h2>
-        {stages.map((stage) => (
-          <div className="stage" key={stage}>
-            <h3>{stage}</h3>
-            {actions
-              .filter((x) => x.priority === stage)
-              .map((x) => {
-                const checked = done.includes(x.id);
-                return (
-                  <article className="task-card" key={x.id} data-action={x.id}>
-                    <label className="task">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggle(x.id, x.title)}
-                      />
-                      <span className="print-only">
-                        {checked
-                          ? t("[Fait]", "[Done]")
-                          : t("[À faire]", "[Open]")}
-                      </span>
-                      {x.title}
-                    </label>
-                    <div className="task-text">
-                      <ul>
-                        {x.steps.map((s) => (
-                          <li key={s}>{s}</li>
-                        ))}
-                      </ul>
-                      {x.id === "clarify" &&
-                        [...possible, ...conflicting, ...unknown].length >
-                          0 && (
-                          <p>
-                            {t("À faire préciser : ", "Ask about: ")}
-                            {names([...possible, ...conflicting, ...unknown])}
-                          </p>
-                        )}
-                      {x.letter && (
-                        <a href="#letters" className="screen-only">
-                          {t(
-                            "Utiliser un modèle de courrier",
-                            "Use a letter template",
-                          )}
-                        </a>
-                      )}
-                      <details>
-                        <summary>
-                          {t(
-                            "Pourquoi, limites et source",
-                            "Why, limits and source",
-                          )}
-                        </summary>
-                        <p>{x.reason}</p>
-                        <p>
-                          {t("C’est fait quand : ", "Done when: ")}
-                          {x.verify}
-                        </p>
-                        <p>
-                          {t("Limite : ", "Limit: ")}
-                          {x.limits}
-                        </p>
-                        <small>
-                          {x.jurisdiction} ·{" "}
-                          <a href={x.source} target="_blank" rel="noreferrer">
-                            {new URL(x.source).hostname.replace(/^www\./, "")}
-                          </a>{" "}
-                          · {t("consulté le", "checked on")} {x.checkedOn}
-                        </small>
-                      </details>
-                    </div>
-                  </article>
-                );
-              })}
-          </div>
-        ))}
+      <div className="pair">
+        {purpose !== "prevention" && risks.length > 0 && (
+          <Gauge {...{ en, risks, rank, level }} />
+        )}
+        <Progress
+          {...{ en, actions, done, incident }}
+          reduced={lowered(en, confirmed, maybe, context, from)}
+        />
       </div>
-      <div className="exposure">
+      <Actions
+        {...{ en, risks, actions, done, filter, setFilter, toggle }}
+        clarify={names([...possible, ...conflicting, ...unknown])}
+        country={
+          <>
+            <label className="scope country">
+              {t("Pays où vous vivez", "Country you live in")}
+              <select
+                id="country"
+                value={context.country}
+                onChange={(e) =>
+                  setFile({
+                    ...file,
+                    context: { ...context, country: e.target.value as Country },
+                  })
+                }
+              >
+                <option value="FR">France</option>
+                <option value="EU">
+                  {t("Autre pays de l’Union européenne", "Another EU country")}
+                </option>
+                <option value="UK">{t("Royaume-Uni", "United Kingdom")}</option>
+                <option value="US">{t("États-Unis", "United States")}</option>
+                <option value="CA">Canada</option>
+                <option value="CH">{t("Suisse", "Switzerland")}</option>
+                <option value="XX">{t("Autre pays", "Elsewhere")}</option>
+              </select>
+            </label>
+            {(context.country === "XX" || context.country === "EU") && (
+              <p className="report-caption">
+                {t(
+                  "AfterLeak connaît surtout les démarches françaises. Cherchez aussi le site officiel d’aide aux victimes de votre pays.",
+                  "AfterLeak mostly covers French procedures. Also look for your country’s official victim support site.",
+                )}
+              </p>
+            )}
+          </>
+        }
+      />
+      <div className="exposure panel" id="risks">
         <h2>
           {incident
             ? t("Ce que vous risquez", "What you are up against")
@@ -320,54 +266,60 @@ export function Results({
               )}
         </h2>
         {risks.length ? (
-          risks.map((risk, i) => (
-            <details key={risk.id} className="risk" open={i < 2}>
-              <summary>
-                {risk.title}
-                {purpose !== "prevention" && (
-                  <span className="flag" data-rank={risk.rank}>
-                    {risk.level}
-                  </span>
-                )}
-              </summary>
-              <p>{risk.why}</p>
-              <dl>
-                {risk.triggers.length > 0 && (
+          <div className="risk-list">
+            {risks.map((risk, i) => (
+              <details key={risk.id} className="risk" open={i < 1}>
+                <summary>
+                  {risk.title}
+                  {purpose !== "prevention" && (
+                    <span className="flag" data-rank={risk.rank}>
+                      {risk.level}
+                    </span>
+                  )}
+                </summary>
+                <p>{risk.why}</p>
+                <dl>
                   <div>
-                    <dt>{t("À cause de", "Because of")}</dt>
-                    <dd>
-                      {risk.triggers.join(", ")}
-                      {risk.uncertain &&
-                        t(
-                          " (exposition en partie incertaine)",
-                          " (exposure partly uncertain)",
-                        )}
-                    </dd>
+                    <dt>{t("Conséquence possible", "Possible consequence")}</dt>
+                    <dd>{risk.harm}</dd>
                   </div>
-                )}
-                {risk.aggravators.length > 0 && (
-                  <div>
-                    <dt>{t("Aggravé par", "Made worse by")}</dt>
-                    <dd>{risk.aggravators.join(" ")}</dd>
-                  </div>
-                )}
-                {risk.unknowns.length > 0 && (
-                  <div>
-                    <dt>{t("On ignore", "Unknown")}</dt>
-                    <dd>{risk.unknowns.join(" ")}</dd>
-                  </div>
-                )}
-                {risk.actions.length > 0 && (
-                  <div>
-                    <dt>{t("Pour le réduire", "To reduce it")}</dt>
-                    <dd>
-                      {risk.actions.map((id) => titles.get(id)).join(" · ")}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </details>
-          ))
+                  {risk.triggers.length > 0 && (
+                    <div>
+                      <dt>{t("À cause de", "Because of")}</dt>
+                      <dd>
+                        {risk.triggers.join(", ")}
+                        {risk.uncertain &&
+                          t(
+                            " (exposition en partie incertaine)",
+                            " (exposure partly uncertain)",
+                          )}
+                      </dd>
+                    </div>
+                  )}
+                  {risk.aggravators.length > 0 && (
+                    <div>
+                      <dt>{t("Aggravé par", "Made worse by")}</dt>
+                      <dd>{risk.aggravators.join(" ")}</dd>
+                    </div>
+                  )}
+                  {risk.unknowns.length > 0 && (
+                    <div>
+                      <dt>{t("On ignore", "Unknown")}</dt>
+                      <dd>{risk.unknowns.join(" ")}</dd>
+                    </div>
+                  )}
+                  {risk.actions.length > 0 && (
+                    <div>
+                      <dt>{t("Pour le réduire", "To reduce it")}</dt>
+                      <dd>
+                        {risk.actions.map((id) => titles.get(id)).join(" · ")}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </details>
+            ))}
+          </div>
         ) : (
           <p>
             {t(
@@ -380,139 +332,209 @@ export function Results({
             )}
           </p>
         )}
-        <h2>
-          {incident
-            ? t("Données examinées", "Data reviewed")
-            : t("Données à protéger", "Data to protect")}
-        </h2>
-        {incident ? (
-          <>
-            <dl id="reviewed">
-              {groups.map(({ label, ids }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{names(ids) || t("Aucune", "None")}</dd>
-                </div>
-              ))}
-            </dl>
-            {chosen.length > 0 && (
-              <details id="reasons">
-                <summary>
-                  {t("Sur quoi repose chaque ligne", "What each line rests on")}
-                </summary>
-                <ul>
-                  {chosen.map((id) => {
-                    const f = findings.find((x) => x.id === id);
-                    return (
-                      <li key={id}>
-                        {names([id])} : {labels[file.choices[id]][en ? 1 : 0]},{" "}
-                        {settledBy[file.settled[id] ?? "analysis"]}
-                        {f && " (" + provenance(f, en) + ")"}.
-                        {quotes && f && <blockquote>{f.evidence}</blockquote>}
-                      </li>
-                    );
-                  })}
-                </ul>
-                {findings.length > 0 && (
-                  <label className="item screen-only">
-                    <input
-                      type="checkbox"
-                      checked={quotes}
-                      onChange={() => showQuotes(!quotes)}
-                    />
-                    {t(
-                      "Citer les phrases de la notification ici et dans le PDF",
-                      "Quote the notice’s sentences here and in the PDF",
-                    )}
-                  </label>
-                )}
-              </details>
-            )}
-          </>
-        ) : (
-          <p>
-            {names(watch) || t("Aucune en particulier", "None in particular")}
-          </p>
-        )}
-        <button type="button" onClick={back}>
-          {t("Modifier mes réponses", "Edit answers")}
-        </button>
-      </div>
-      <Letters
-        en={en}
-        law={file.law}
-        setLaw={(law) => setFile({ ...file, law })}
-        situation={situation}
-        edited={file.letters}
-        edit={(letters) => setFile({ ...file, letters })}
-      />
-      <CaseFile {...{ en, file, setFile, ours, onSaved, onDeleted }} />
-      <div className="contacts">
-        <h2>{t("Besoin d’aide ?", "Need help?")}</h2>
-        <ul>
-          {advisories.list(context.country).map((a) => (
-            <li key={a.id}>
-              <a href={a.url} target="_blank" rel="noreferrer">
-                {a.name}
-              </a>
-              <p>{a.purpose[en ? 1 : 0]}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="method">
-        <h2>{t("Méthode et limites", "Method and limits")}</h2>
-        <ul>
-          <li>
-            {t(
-              "L’analyse lit le texte sur votre appareil, avec des règles et, si vous l’avez installé, un petit modèle local. Elle peut se tromper : vos corrections l’emportent toujours.",
-              "The analysis reads the text on your device, with rules and, if you installed it, a small local model. It can be wrong: your corrections always prevail.",
-            )}
-          </li>
-          <li>
-            {t(
-              "Ce plan ne confirme pas une fuite. Le niveau de priorité classe les actions : ce n’est ni une note ni une probabilité.",
-              "This plan does not confirm a breach. The priority level ranks the actions: it is neither a score nor a probability.",
-            )}
-          </li>
-          <li>
-            {t(
-              "Chaque action cite une source officielle et sa date de consultation. Une démarche peut avoir changé depuis.",
-              "Each action cites an official source and the date it was checked. A procedure may have changed since.",
-            )}
-          </li>
-        </ul>
-        <small>
-          {t("Versions : ", "Versions: ")}
-          {t("catégories", "categories")} {taxonomyVersion} ·{" "}
-          {t("risques", "risks")} {riskVersion} · {t("actions", "actions")}{" "}
-          {policyVersion}
-        </small>
         <div className="print-only">
-          {file.history.length > 0 && (
+          <h2>
+            {incident
+              ? t("Données examinées", "Data reviewed")
+              : t("Données à protéger", "Data to protect")}
+          </h2>
+          {incident ? (
             <>
-              <h3>{t("Chronologie", "Timeline")}</h3>
-              <ul>
-                {file.history.map((h, i) => (
-                  <li key={i}>
-                    {moment.format(new Date(h.at))} · {h.what}
-                  </li>
+              <dl id="reviewed">
+                {groups.map(({ label, ids }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{names(ids) || t("Aucune", "None")}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
+              {chosen.length > 0 && (
+                <div id="reasons">
+                  <h3>
+                    {t(
+                      "Sur quoi repose chaque ligne",
+                      "What each line rests on",
+                    )}
+                  </h3>
+                  <ul>
+                    {chosen.map((id) => {
+                      const f = findings.find((x) => x.id === id);
+                      return (
+                        <li key={id}>
+                          {names([id])} : {labels[file.choices[id]][en ? 1 : 0]}
+                          , {settledBy[file.settled[id] ?? "analysis"]}
+                          {f && " (" + provenance(f, en) + ")"}.
+                          {quotes && f && <blockquote>{f.evidence}</blockquote>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
             </>
+          ) : (
+            <p>
+              {names(watch) || t("Aucune en particulier", "None in particular")}
+            </p>
           )}
-          <h3>{t("Sources", "Sources")}</h3>
+        </div>
+      </div>
+      {risks.some((r) => r.ids.length > 0) && (
+        <RiskMap
+          {...{ en, risks, actions, done, selected }}
+          select={setFocus}
+          open={show}
+        />
+      )}
+      <Matrix
+        {...{ en, risks, actions, findings, watch, incident, back }}
+        choices={file.choices}
+        settled={file.settled}
+        explore={(id) => {
+          setFocus(id);
+          reveal(document.getElementById("map"));
+        }}
+        filter={(data) => {
+          setFilter({ ...everything, data });
+          requestAnimationFrame(() =>
+            reveal(document.getElementById("timeline")),
+          );
+        }}
+      />
+      <div id="report" className="panel report">
+        <h2>{t("Votre rapport", "Your report")}</h2>
+        <p>
+          {t(
+            "Il reprend l’état actuel du plan : situation, données, risques, actions faites et à faire, sources, limites. Rien n’est envoyé.",
+            "It reflects the current state of the plan: situation, data, risks, actions done and to do, sources, limits. Nothing is sent.",
+          )}
+        </p>
+        {findings.length > 0 && (
+          <label className="item">
+            <input
+              type="checkbox"
+              checked={quotes}
+              onChange={() => showQuotes(!quotes)}
+            />
+            {t(
+              "Citer les phrases de la notification dans le PDF",
+              "Quote the notice’s sentences in the PDF",
+            )}
+          </label>
+        )}
+        <Delivery
+          en={en}
+          name={name}
+          situation={state[en ? 1 : 0] + ". " + happened[en ? 1 : 0]}
+          rows={actions.map((x) => ({
+            priority: x.priority,
+            title: x.title,
+            action: x.action,
+            checked: done.includes(x.id),
+          }))}
+        />
+      </div>
+      <div className="pair wide">
+        <Letters
+          en={en}
+          law={file.law}
+          setLaw={(law) => setFile({ ...file, law })}
+          situation={situation}
+          edited={file.letters}
+          edit={(letters) => setFile({ ...file, letters })}
+        />
+        <CaseFile {...{ en, file, setFile, ours, onSaved, onDeleted }} />
+      </div>
+      <div className="pair wide">
+        <div className="contacts">
+          <h2>{t("Besoin d’aide ?", "Need help?")}</h2>
           <ul>
-            {[...new Set(actions.map((a) => a.source))].map((s) => (
-              <li key={s}>
-                {s} ({actions.find((a) => a.source === s)!.checkedOn})
+            {advisories.list(context.country).map((a) => (
+              <li key={a.id}>
+                <a href={a.url} target="_blank" rel="noreferrer">
+                  {a.name}
+                </a>
+                <p>{a.purpose[en ? 1 : 0]}</p>
               </li>
             ))}
           </ul>
         </div>
+        <div className="method">
+          <h2>
+            {t(
+              "Confidentialité, méthode et limites",
+              "Privacy, method and limits",
+            )}
+          </h2>
+          <ul>
+            <li>
+              {t(
+                "Ce plan est calculé sur votre appareil. Rien n’a été envoyé pour le créer, et rien n’est gardé sans votre demande.",
+                "This plan is computed on your device. Nothing was sent to create it, and nothing is kept unless you ask.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Services externes, seulement si vous cliquez : la liste publique et la vérification de mot de passe de Have I Been Pwned.",
+                "Outside services, only if you click: the public list and the password check of Have I Been Pwned.",
+              )}
+            </li>
+            <li>
+              {t(
+                "L’analyse lit le texte sur votre appareil, avec des règles et, si vous l’avez installé, un petit modèle local. Elle peut se tromper : vos corrections l’emportent toujours.",
+                "The analysis reads the text on your device, with rules and, if you installed it, a small local model. It can be wrong: your corrections always prevail.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Ce plan ne confirme pas une fuite. Le niveau de priorité classe les actions : ce n’est ni une note ni une probabilité.",
+                "This plan does not confirm a breach. The priority level ranks the actions: it is neither a score nor a probability.",
+              )}
+            </li>
+            <li>
+              {t(
+                "Chaque action cite une source officielle et sa date de consultation. Une démarche peut avoir changé depuis.",
+                "Each action cites an official source and the date it was checked. A procedure may have changed since.",
+              )}
+            </li>
+          </ul>
+          <small>
+            {t("Versions : ", "Versions: ")}
+            {t("catégories", "categories")} {taxonomyVersion} ·{" "}
+            {t("risques", "risks")} {riskVersion} · {t("actions", "actions")}{" "}
+            {policyVersion}
+          </small>
+          <div className="print-only">
+            {file.history.length > 0 && (
+              <>
+                <h3>{t("Chronologie", "Timeline")}</h3>
+                <ul>
+                  {file.history.map((h, i) => (
+                    <li key={i}>
+                      {moment.format(new Date(h.at))} · {h.what}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <h3>{t("Sources", "Sources")}</h3>
+            <ul>
+              {[...new Set(actions.map((a) => a.source))].map((s) => (
+                <li key={s}>
+                  {s} ({actions.find((a) => a.source === s)!.checkedOn})
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
       <div className="report-end">
-        <a href="#plan-top">{t("Haut du plan", "Back to top")} ↑</a>
+        <button
+          className="link"
+          onClick={() => reveal(document.getElementById("plan-top"))}
+        >
+          {t("Haut du plan", "Back to top")} ↑
+        </button>
       </div>
     </div>
   );

@@ -98,7 +98,11 @@ function App() {
   // The browser's Back button moves between steps instead of leaving.
   React.useEffect(() => {
     history.replaceState({ step: 0 }, "");
-    const back = (e: PopStateEvent) => show(e.state?.step ?? 0);
+    // A link to a section of the page also fires this event, without a state:
+    // it must scroll, not send the person back to the home page.
+    const back = (e: PopStateEvent) => {
+      if (typeof e.state?.step === "number") show(e.state.step);
+    };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);

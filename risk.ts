@@ -36,6 +36,10 @@ export type Risk = {
   level: string;
   title: string;
   why: string;
+  /** What it could lead to, in a few words. */
+  harm: string;
+  /** Data that triggers it: category ids, then their names. */
+  ids: string[];
   triggers: string[];
   aggravators: string[];
   unknowns: string[];
@@ -75,6 +79,7 @@ type Aggravator = [string[], number, Pair];
 type Rule = {
   id: string;
   title: Pair;
+  harm: Pair;
   why: Pair;
   /** Any listed item triggers the risk at this level; the highest applies. */
   data: [string[], number][];
@@ -88,6 +93,10 @@ const g = groups;
 const rules: Rule[] = [
   {
     id: "identity-theft",
+    harm: [
+      "Compte, crédit ou contrat ouvert à votre nom",
+      "An account, loan or contract opened in your name",
+    ],
     title: ["Usurpation d’identité", "Identity theft"],
     why: [
       "Ces éléments peuvent servir à ouvrir un compte ou un crédit, ou à constituer un dossier à votre nom.",
@@ -130,6 +139,10 @@ const rules: Rule[] = [
   },
   {
     id: "bank-fraud",
+    harm: [
+      "Prélèvement que vous n’avez pas autorisé",
+      "A direct debit you never approved",
+    ],
     title: ["Fraude bancaire", "Bank fraud"],
     why: [
       "Ces références ne donnent pas accès à votre compte. Un IBAN peut toutefois faciliter un prélèvement que vous n’avez pas autorisé.",
@@ -161,6 +174,10 @@ const rules: Rule[] = [
   },
   {
     id: "card-fraud",
+    harm: [
+      "Achat à distance avec votre carte",
+      "A remote purchase with your card",
+    ],
     title: ["Fraude à la carte", "Card fraud"],
     why: [
       "Un numéro de carte peut servir à des achats à distance, surtout avec la date d’expiration et le cryptogramme.",
@@ -199,6 +216,10 @@ const rules: Rule[] = [
   },
   {
     id: "account-takeover",
+    harm: [
+      "Compte utilisé ou verrouillé par un tiers",
+      "Your account used or locked by someone else",
+    ],
     title: ["Prise de contrôle de compte", "Account takeover"],
     why: [
       "Un tiers pourrait se connecter à votre place ou détourner la récupération du compte.",
@@ -253,6 +274,10 @@ const rules: Rule[] = [
   },
   {
     id: "credential-stuffing",
+    harm: [
+      "Vos autres comptes ouverts avec le même mot de passe",
+      "Your other accounts opened with the same password",
+    ],
     title: [
       "Réutilisation de vos identifiants ailleurs",
       "Reuse of your credentials elsewhere",
@@ -272,6 +297,7 @@ const rules: Rule[] = [
   },
   {
     id: "wallet-theft",
+    harm: ["Portefeuille vidé", "An emptied wallet"],
     title: ["Vol de cryptomonnaies", "Crypto theft"],
     why: [
       "Une phrase secrète exposée suffit à vider un portefeuille. Une adresse seule ne le permet pas.",
@@ -288,6 +314,10 @@ const rules: Rule[] = [
   },
   {
     id: "phishing",
+    harm: [
+      "Identifiants ou paiement donnés à un faux site",
+      "Credentials or money given to a fake site",
+    ],
     title: ["Hameçonnage ciblé par e-mail", "Targeted email phishing"],
     why: [
       "Un message frauduleux qui cite des informations exactes paraît plus crédible.",
@@ -309,6 +339,10 @@ const rules: Rule[] = [
   },
   {
     id: "smishing",
+    harm: [
+      "Paiement ou carte donnés à un faux service",
+      "Money or card details given to a fake service",
+    ],
     title: ["Faux SMS", "Fraudulent text messages"],
     why: [
       "Votre numéro peut recevoir de faux messages de livraison, d’amende ou de banque.",
@@ -329,6 +363,10 @@ const rules: Rule[] = [
   },
   {
     id: "vishing",
+    harm: [
+      "Virement ou code obtenu au téléphone",
+      "A transfer or code obtained by phone",
+    ],
     title: ["Faux conseiller au téléphone", "Phone impersonation"],
     why: [
       "Un appelant peut se faire passer pour votre banque et citer des détails exacts pour vous convaincre.",
@@ -353,6 +391,10 @@ const rules: Rule[] = [
   },
   {
     id: "sim-swap",
+    harm: [
+      "Ligne coupée, codes reçus par un tiers",
+      "Your line cut off, your codes sent to someone else",
+    ],
     title: ["Détournement de votre ligne mobile", "SIM swap"],
     why: [
       "Avec assez d’informations, un fraudeur peut demander une nouvelle SIM et recevoir vos codes.",
@@ -367,6 +409,7 @@ const rules: Rule[] = [
   },
   {
     id: "admin-fraud",
+    harm: ["Aide ou remboursement détourné", "Benefits or refunds diverted"],
     title: ["Fraude administrative ou sociale", "Benefit or tax fraud"],
     why: [
       "Ces données servent dans les démarches de santé, d’impôts ou d’emploi et peuvent appuyer une fausse demande.",
@@ -378,6 +421,10 @@ const rules: Rule[] = [
   },
   {
     id: "social-engineering",
+    harm: [
+      "Demande crédible à laquelle vous cédez",
+      "A believable request you give in to",
+    ],
     title: ["Manipulation ciblée", "Social engineering"],
     why: [
       "Des détails sur votre vie ou votre travail aident un escroc à construire un scénario crédible.",
@@ -413,6 +460,10 @@ const rules: Rule[] = [
   },
   {
     id: "extortion",
+    harm: [
+      "Pression ou menace de publication",
+      "Pressure or a threat to publish",
+    ],
     title: ["Chantage", "Extortion"],
     why: [
       "Des informations intimes peuvent être utilisées pour faire pression. Beaucoup de messages de chantage bluffent.",
@@ -426,6 +477,7 @@ const rules: Rule[] = [
   },
   {
     id: "privacy",
+    harm: ["Vie privée connue de tiers", "Private life known to others"],
     title: ["Atteinte à la vie privée", "Loss of privacy"],
     why: [
       "Ces informations révèlent votre intimité ou vos habitudes, même sans fraude.",
@@ -528,6 +580,7 @@ export function assess(
         .filter(([parts]) => parts.every((p) => p.some((k) => all.has(k))))
         .flatMap(([parts]) => parts.flat()),
     ]);
+    const exposedIds = [...relevant].filter((k) => all.has(k));
     const aggravators = (rule.more ?? [])
       .filter(([keys]) => keys.some((k) => all.has(k)))
       .map(([, , text]) => text[lang]);
@@ -560,9 +613,9 @@ export function assess(
       level: levels[rank][lang],
       title: rule.title[lang],
       why: rule.why[lang],
-      triggers: [...relevant]
-        .filter((k) => all.has(k))
-        .map((k) => label.get(k) ?? k),
+      harm: rule.harm[lang],
+      ids: exposedIds,
+      triggers: exposedIds.map((k) => label.get(k) ?? k),
       aggravators,
       unknowns:
         rule.id === "credential-stuffing" && (context.reuse || !exposedSecret)
@@ -583,6 +636,8 @@ export function assess(
       why: en
         ? "You noticed something abnormal. Handle it before anything else."
         : "Vous avez constaté une anomalie. Traitez-la avant tout le reste.",
+      harm: en ? "Misuse already under way" : "Utilisation déjà en cours",
+      ids: [],
       triggers: [],
       aggravators: [],
       unknowns: [],
@@ -600,6 +655,10 @@ export function assess(
       why: en
         ? "Whatever you typed, sent or installed may already be in use."
         : "Ce que vous avez saisi, envoyé ou installé peut déjà être utilisé.",
+      harm: en
+        ? "Immediate use of what you gave"
+        : "Utilisation immédiate de ce que vous avez donné",
+      ids: [],
       triggers: [],
       aggravators: [],
       unknowns: [],
