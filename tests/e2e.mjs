@@ -775,6 +775,113 @@ checks.animation = () =>
     { reducedMotion: "no-preference" },
   );
 
+// The visual identity: logo, waves on both sizes, pause, and reduced motion.
+const lit = (page) =>
+  page.evaluate(() => {
+    const c = document.querySelector(".current");
+    const { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+    let n = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 40) n++;
+    return n / (data.length / 4);
+  });
+for (const width of [375, 1280])
+  checks["identity-" + width] = async () => {
+    await visit(
+      async ({ page }) => {
+        // Monogram and five pixel groups, in the opening and in the header.
+        const opening = page.locator(".opening");
+        await opening.waitFor();
+        assert.equal(await opening.locator("svg").count(), 2);
+        assert.equal(await opening.locator(".glyph").count(), 5);
+        assert.notEqual(
+          await opening
+            .locator(".glyph")
+            .first()
+            .evaluate((e) => getComputedStyle(e).animationName),
+          "none",
+        );
+        // Any key skips it.
+        await page.keyboard.press("Shift");
+        await opening.waitFor({ state: "detached" });
+        assert.equal(await page.locator("header .glyph").count(), 5);
+        const share = await lit(page);
+        assert.ok(share > 0.003 && share < 0.4, "waves " + share);
+        const frame = () =>
+          page.evaluate(() => document.querySelector(".current").toDataURL());
+        await page.locator(".motion").click();
+        const still = await frame();
+        await page.waitForTimeout(250);
+        assert.equal(await frame(), still);
+        await page.locator(".motion").click();
+        await page.waitForTimeout(400);
+        assert.notEqual(await frame(), still);
+        // Black and white only.
+        assert.equal(
+          await page.evaluate(() => {
+            const grey = (v) => {
+              const [r, g, b] = v.match(/\d+/g).map(Number);
+              return Math.max(r, g, b) - Math.min(r, g, b) < 14;
+            };
+            return [...document.querySelectorAll("header *, .hero *")]
+              .map((e) => getComputedStyle(e))
+              .every((c) => grey(c.color) && grey(c.backgroundColor));
+          }),
+          true,
+        );
+      },
+      {
+        reducedMotion: "no-preference",
+        viewport: { width, height: 800 },
+      },
+    );
+    await visit(
+      async ({ page }) => {
+        assert.equal(await page.locator(".opening").count(), 0);
+        assert.ok((await lit(page)) > 0.003);
+      },
+      { viewport: { width, height: 800 } },
+    );
+  };
+
+// A slow connection and processor: usable early, and nothing jumps.
+checks.vitals = () =>
+  engine === "chromium"
+    ? visit(
+        async ({ page, context }) => {
+          const cdp = await context.newCDPSession(page);
+          await cdp.send("Network.enable");
+          await cdp.send("Network.emulateNetworkConditions", {
+            offline: false,
+            latency: 150,
+            downloadThroughput: 200_000,
+            uploadThroughput: 90_000,
+          });
+          await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+          await page.addInitScript(() => {
+            window.vitals = { cls: 0, lcp: 0 };
+            new PerformanceObserver((l) => {
+              for (const e of l.getEntries())
+                if (!e.hadRecentInput) window.vitals.cls += e.value;
+            }).observe({ type: "layout-shift", buffered: true });
+            new PerformanceObserver((l) => {
+              for (const e of l.getEntries()) window.vitals.lcp = e.startTime;
+            }).observe({ type: "largest-contentful-paint", buffered: true });
+          });
+          await reload(page);
+          await page.locator("#notice").waitFor();
+          await page.waitForTimeout(500);
+          const { cls, lcp } = await page.evaluate(() => window.vitals);
+          console.log(`     LCP ${Math.round(lcp)} ms, CLS ${cls.toFixed(3)}`);
+          assert.ok(cls < 0.1, "CLS " + cls);
+          assert.ok(lcp > 0 && lcp < 4000, "LCP " + lcp);
+        },
+        {
+          viewport: { width: 390, height: 800 },
+          reducedMotion: "no-preference",
+        },
+      )
+    : undefined;
+
 // A clean-looking scam: the person's own answer triggers the safe path.
 checks.asked = () =>
   visit(async ({ page }) => {
