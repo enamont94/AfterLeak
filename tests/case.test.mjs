@@ -115,3 +115,10 @@ test("a case really written by version 0.6 opens without losing anything", async
   assert.equal(now.notes, raw.notes);
   assert.equal(now.purpose, "incident");
 });
+test("an answer of unknown origin is dropped, a known one is kept", () => {
+  const c = restore({
+    v: 1,
+    settled: { email: "magic", phone: "agreed", nothing: "agreed" },
+  });
+  assert.deepEqual(c.settled, { phone: "agreed" });
+});

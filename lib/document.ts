@@ -72,7 +72,7 @@ const asides = new RegExp(
     "(?:mots de passe|passwords) (?:internes|administrateurs?|d['’]administration|des (?:employ[ée]s|agents|salari[ée]s|collaborateurs))",
     "password (?:management|policy|policies)(?: systems?)?",
     // A change of password that went as planned.
-    "(?:mot de passe|password) (?:a (?:bien )?[ée]t[ée]|(?:was|has been)(?: successfully)?) (?:modifi|chang|r[ée]initialis|mis [àa] jour|reset|updated)\\p{L}*",
+    "(?:mot de passe|password) (?:a (?:bien )?[ée]t[ée]|(?:was|has been)(?: successfully)?) (?:modifi|chang|r[ée]initialis|mis [àa] jour|reset|updated)\\p{L}*(?![^.!?\\n]*(?:stolen|leak|exposed|compromis|taken|copied|vol[ée]|fuit|divulg|copi[ée]))",
     // The name of an insurer.
     "(?<=(?:^|[ (])(?:[Ll]a|[Aa]|[Àà]|[Dd]e) )Mutuelle(?= (?:d['’]|des |du |de la )?\\p{Lu}\\p{Ll})",
   ]
@@ -80,9 +80,15 @@ const asides = new RegExp(
     .join("|"),
   "gmu",
 );
-/** An exercise, an example, a story read in the press: nothing happened here. */
+/** The whole message is an exercise or an example: nothing happened. */
 const drill =
-  /(?<!\p{L})(?:exercice de (?:crise|simulation|s[ée]curit[ée])|(?:sc[ée]nario|incident|cas) fictif|fictitious|fictional (?:scenario|incident)|(?:this|ceci) (?:is|est) (?:only |just |uniquement |seulement )?(?:a |une? )?(?:drill|simulation|exercise|exercice|test)|(?:security|crisis|tabletop) (?:drill|exercise)|selon la presse|according to (?:press|media|news))(?!\p{L})/iu;
+  /(?<!\p{L})(?:(?:sc[ée]nario|incident|cas) fictif|fictitious|fictional (?:scenario|incident)|(?:this|ceci) (?:is|est) (?:only |just |uniquement |seulement )?(?:a |une? )?(?:drill|simulation|exercise|exercice|test))(?!\p{L})/iu;
+/** The sentence tells of an exercise, or repeats the press. Others may not. */
+const hearsay =
+  /(?<!\p{L})(?:exercice de (?:crise|simulation|s[ée]curit[ée])|(?:security|crisis|tabletop) (?:drill|exercise)|selon (?:la presse|les m[ée]dias)|according to (?:the )?(?:press|media|news))(?!\p{L})/iu;
+const sentenceAt = (text: string, s: { start: number; end: number }) =>
+  (/[^.!?\n]*$/.exec(text.slice(Math.max(0, s.start - 400), s.start))?.[0] ??
+    "") + (/^[^.!?\n]*/.exec(text.slice(s.start, s.end + 400))?.[0] ?? "");
 /** Every mention may be about something else: ask, state nothing. */
 export function aside(
   text: string,
@@ -94,7 +100,11 @@ export function aside(
     m.index,
     m.index + m[0].length,
   ]);
-  return at.every((s) => found.some(([a, b]) => s.start < b && s.end > a));
+  return at.every(
+    (s) =>
+      found.some(([a, b]) => s.start < b && s.end > a) ||
+      hearsay.test(sentenceAt(text, s)),
+  );
 }
 /** Mentions the letter may be reporting, and those found in its advice only. */
 export function sort(text: string) {

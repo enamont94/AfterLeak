@@ -2,7 +2,6 @@ import { analyze, explanations, type Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
 import { clues, weigh, type Weights } from "./arbiter.ts";
 import learned from "./arbiter-data.ts";
-import { contested, sequel } from "./cleared.ts";
 import { critical } from "./critical.ts";
 import { report, aside, blocks, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
@@ -21,7 +20,16 @@ import {
 export const thresholds = { exposed: 0.8, excluded: 0.9, noise: 0.9 };
 const [confirmed, possible, excluded, unknown, conflict] = answers;
 
-/** The sentences that name an item, quoted from the notice. */
+/** Words that can carry a denial. Without one, nothing says "spared". */
+const denies =
+  /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn(?!es?(?![\p{L}]))\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
+/** The end of a sentence, or of a paragraph. "Acct. was" is neither. */
+const stops = (text: string, at: number) =>
+  /^(?:[.!?]\s(?!\s*\p{Ll})|\n\s*\n)/u.test(text.slice(at, at + 12));
+/**
+ * The sentences that name an item, quoted from the notice. After a denial the
+ * next sentence comes too, whatever it says: it may take the denial back.
+ */
 export function passages(text: string, at: { start: number; end: number }[]) {
   const quoted: string[] = [];
   let done = -1;
@@ -29,18 +37,12 @@ export function passages(text: string, at: { start: number; end: number }[]) {
     if (start < done) continue;
     let from = start,
       to = end;
-    while (
-      from > 0 &&
-      start - from < 200 &&
-      !/[.!?]\s|\n\s*\n/.test(text.slice(from - 1, from + 1))
-    )
-      from--;
-    while (
-      to < text.length &&
-      to - end < 200 &&
-      !/[.!?]\s|\n\s*\n/.test(text.slice(to, to + 2))
-    )
-      to++;
+    while (from > 0 && start - from < 200 && !stops(text, from - 1)) from--;
+    while (to < text.length && to - end < 200 && !stops(text, to)) to++;
+    if (denies.test(text.slice(from, to))) {
+      const next = /^[.!?]*\s*[^.!?\n]{1,300}/u.exec(text.slice(to));
+      if (next) to += next[0].length;
+    }
     done = to;
     quoted.push(
       text
@@ -53,9 +55,6 @@ export function passages(text: string, at: { start: number; end: number }[]) {
   return quoted.join(" […] ");
 }
 
-/** Words that can carry a denial. Without one, nothing says "spared". */
-const denies =
-  /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn(?!es?(?![\p{L}]))\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
 /**
  * "It was not encrypted", "without a password": these deny the protection, not
  * the theft. The whole verb goes, so that nothing is left to look like a denial.
@@ -125,7 +124,7 @@ function others(text: string, known: Set<string>): Proposal[] {
  */
 const implied: [RegExp, string][] = [
   [
-    /(?<!\p{L})(?:identifiants?(?! (?:fiscal|unique|publicit|d['’]appareil|de l['’]appareil))|codes? d['’]acc[èe]s|(?:donn[ée]es|informations?|renseignements|[ée]l[ée]ments|param[èe]tres|coordonn[ée]es) (?:de connexion|d['’]authentification|d['’]acc[èe]s|d['’]identification)|(?:vos|votre) acc[èe]s(?! (?:[àa] |au|aux|est|sera))|gestionnaires? de mots de passe|coffres?[- ]forts? (?:de mots de passe|numériques?)|(?:log-?in|sign-?in|log-?on|access|account|authentication) (?:credentials?|details|information|info|data|codes?)|credentials|logins?|password (?:managers?|vaults?))(?!\p{L})/giu,
+    /(?<!\p{L})(?:identifiants?(?! (?:fiscal|unique|publicit|d['’]appareil|de l['’]appareil))|codes? d['’]acc[èe]s|(?:donn[ée]es|informations?|renseignements|[ée]l[ée]ments|param[èe]tres|coordonn[ée]es) (?:de connexion|d['’]authentification|d['’]acc[èe]s|d['’]identification)|(?:vos|votre) acc[èe]s(?! (?:est|sera))|gestionnaires? de mots de passe|coffres?[- ]forts? (?:de mots de passe|numériques?)|(?:log-?in|sign-?in|log-?on|access|account|authentication) (?:credentials?|details|information|info|data|codes?)|credentials|logins?|password (?:managers?|vaults?))(?!\p{L})/giu,
     "password",
   ],
   [
@@ -213,11 +212,7 @@ export function settle(
         top = 3; // Perhaps nothing: ask rather than drop it silently.
       }
       const other = second.get(id);
-      // What answers an earlier statement is part of the evidence.
-      const next = sequel(text, spans);
-      const named = passages(text, spans);
-      const evidence =
-        named && next && !named.includes(next) ? `${named} ${next}` : named;
+      const evidence = passages(text, spans);
       // Every sentence that names it denies the exposure, and nothing more.
       const spared =
         p[2] >= thresholds.excluded &&
@@ -226,10 +221,7 @@ export function settle(
       // No quote, no conclusion.
       if (
         !evidence ||
-        (top === 2 &&
-          (helpless.test(evidence) ||
-            outdated(text, evidence) ||
-            contested(text, spans))) ||
+        (top === 2 && (helpless.test(evidence) || outdated(text, evidence))) ||
         (top === 2 &&
           !spared &&
           (twice.test(evidence) || doubtful(evidence, other?.status, p[2])))

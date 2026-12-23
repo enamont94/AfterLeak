@@ -365,7 +365,7 @@ const definitions: Definition[] = [
     "residence",
     "Titre de séjour ou visa",
     "Residence permit or visa",
-    /(?:titres?|cartes?|permis) de (?:sejour|resident)|(?:numeros? )?(?:d )?etrangers? numero|visas?(?! (?:cards?|credit|debit|electron|infinite|premier|platinum|gold))|residen(?:ce|cy) permits?|immigration (?:status|documents?|records?|information)|(?:alien|foreigner) registration (?:numbers?|cards?)|green cards?|work permits?/,
+    /(?:titres?|cartes?|permis) de (?:sejour|resident)|(?:numeros? )?(?:d )?etrangers? numero|visas?(?! (?:cards?|credit|debit|electron|infinite|premier|platinum|gold|numbers?|details))|residen(?:ce|cy) permits?|immigration (?:status|documents?|records?|information)|(?:alien|foreigner) registration (?:numbers?|cards?)|green cards?|work permits?/,
   ],
   [
     "birthcert",
@@ -428,7 +428,7 @@ const definitions: Definition[] = [
     "employeeid",
     "Matricule salarié",
     "Employee number",
-    /(?:numeros? de )?matricules?(?: (?:de |du )?(?:salarie|agent|paie|employe)\w*)?|numeros? (?:de |d )(?:salaries?|agents?|employes?)|(?:employee|staff|personnel|payroll) (?:ids?|numbers?|identification numbers?|identifiers?)/,
+    /(?:numeros? de )?matricules?(?! nationa)(?: (?:de |du )?(?:salarie|agent|paie|employe)\w*)?|numeros? (?:de |d )(?:salaries?|agents?|employes?)|(?:employee|staff|personnel|payroll) (?:ids?|numbers?|identification numbers?|identifiers?)/,
   ],
   [
     "evaluation",

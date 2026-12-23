@@ -12,6 +12,16 @@ export type Proposal = Finding & {
   /** Where the item is named in the text that was read. */
   at: { start: number; end: number }[];
 };
+/**
+ * The answer offered with a question. Never "spared": any wording can hide a
+ * trap, and believing it wrongly is the costliest error of all. The person gets
+ * the sentence, the one after it, and a neutral question.
+ */
+export function leaning(p: Proposal): Status | undefined {
+  return p.status === "UNKNOWN" || p.status === "EXPLICITLY_EXCLUDED"
+    ? undefined
+    : p.status;
+}
 /** What an unanswered question counts as in the plan. Never as "excluded". */
 export function untilAnswered(p: Proposal): Status {
   if (!p.check) return p.status;

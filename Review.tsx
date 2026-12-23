@@ -5,9 +5,17 @@ import type { Status } from "./engine";
 import { taxonomy } from "./taxonomy";
 import type { Case, Selections } from "./lib/case";
 import { frequent, usual } from "./lib/common";
-import type { Proposal } from "./lib/proposal";
+import { leaning, type Proposal } from "./lib/proposal";
 import type { Age, Context } from "./risk";
-import { category, groupNames, labels, provenance, translate } from "./ui";
+import {
+  category,
+  groupNames,
+  labels,
+  provenance,
+  reading,
+  translate,
+  why,
+} from "./ui";
 import "./review.css";
 export function Review({
   en,
@@ -44,8 +52,6 @@ export function Review({
   next: () => void;
 }) {
   const t = translate(en);
-  /** The analysis does not lean either way: neither should the question. */
-  const open = (f: Proposal) => f.status === "UNKNOWN";
   const update = (id: string, v: string) => {
     const updated = { ...choices },
       how = { ...settled };
@@ -55,7 +61,7 @@ export function Review({
     // The plan tells an automatic reading from what the person decided.
     how[id] = !proposal
       ? "added"
-      : proposal.status === v || (proposal.check && open(proposal))
+      : proposal.status === v || (proposal.check && !leaning(proposal))
         ? "agreed"
         : "corrected";
     if (!v && !proposal) delete how[id];
@@ -68,8 +74,8 @@ export function Review({
     ["EXPLICITLY_EXCLUDED", t("Elle est épargnée", "It was spared")],
     ["UNKNOWN", t("Je ne sais pas", "I cannot tell")],
   ];
-  const leaning = (f: Proposal) =>
-    open(f) ? undefined : replies.find(([status]) => status === f.status)?.[1];
+  const offered = (f: Proposal) =>
+    replies.find(([status]) => status === leaning(f))?.[1];
   // Answering removes the card: the keyboard and the reader need a place to go.
   const heading = useRef<HTMLHeadingElement>(null);
   const waiting = findings.filter((f) => f.check);
@@ -173,8 +179,8 @@ export function Review({
               <div className="waiting">
                 <p>
                   {t(
-                    "Ici, l’analyse n’est pas assez sûre : lisez la phrase et tranchez. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
-                    "The analysis is not sure enough here: read the sentence and decide. Without an answer, the item is never treated as unaffected.",
+                    "Ici, c’est à vous de trancher : lisez les phrases jusqu’au bout. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
+                    "Here, you decide: read the sentences to the end. Without an answer, the item is never treated as unaffected.",
                   )}
                 </p>
                 {waiting.map((f) => (
@@ -195,7 +201,7 @@ export function Review({
                               "Le texte se contredit. Que retenez-vous ?",
                               "The text contradicts itself. What do you make of it?",
                             )
-                          : open(f)
+                          : !leaning(f)
                             ? t(
                                 "L’analyse ne tranche pas. Que dit la phrase ?",
                                 "The analysis does not decide. What does the sentence say?",
@@ -204,14 +210,14 @@ export function Review({
                                 "L’analyse hésite. Elle penche pour : ",
                                 "The analysis hesitates. It leans towards: ",
                               )}
-                        {leaning(f) && (
-                          <em className="proposal">« {leaning(f)} »</em>
+                        {offered(f) && (
+                          <em className="proposal">« {offered(f)} »</em>
                         )}
                       </p>
                       {replies.map(([status, title]) => (
                         <button
                           key={status}
-                          data-leaning={leaning(f) === title || undefined}
+                          data-leaning={offered(f) === title || undefined}
                           onClick={() => {
                             update(f.id, status);
                             heading.current?.focus();
@@ -245,13 +251,13 @@ export function Review({
                   </summary>
                   <small>
                     {t("Lecture proposée : ", "Proposed reading: ")}
-                    {labels[f.status][en ? 1 : 0]} · {provenance(f, en)}
+                    {reading(f, en)} · {provenance(f, en)}
                     {settled[f.id] === "corrected" &&
                       t(" · corrigée par vous", " · corrected by you")}
                   </small>
                   <p>{definitions[f.id][en ? 1 : 0]}</p>
                   <p>
-                    {en ? f.reasonEn : f.reason}
+                    {why(f, en)}
                     {f.date &&
                       t(" Date citée : ", " Date mentioned: ") + f.date}
                   </p>

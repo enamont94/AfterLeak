@@ -66,8 +66,14 @@ export function measure(rows, proposals) {
       if (exposed(gold)) n.real++;
       if (exposed(gold) && critical.has(id)) {
         n.critical++;
-        // Neither read as exposed nor asked about, or proposed as spared.
-        if (said === "-" || said === "X" || (said === "U" && !p.check))
+        // Neither read as exposed nor asked about. Since 0.9 the application
+        // never offers "spared": an item misread so is a neutral question.
+        // OFFERS=1 scores the versions that did offer it.
+        if (
+          said === "-" ||
+          (said === "X" && process.env.OFFERS) ||
+          (said === "U" && !p.check)
+        )
           n.criticalMissed++;
       }
       if (p?.check) n.asked++;

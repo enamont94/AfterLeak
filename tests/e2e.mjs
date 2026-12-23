@@ -272,7 +272,9 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
             path: `${folder}/review-${width}.png`,
             fullPage: true,
           });
-        await page.locator(".waiting [data-leaning]").click();
+        // Whatever the sentence, "spared" is the person's word, never ours.
+        assert.equal(await page.locator(".waiting [data-leaning]").count(), 0);
+        await page.locator(".waiting button", { hasText: "épargnée" }).click();
         assert.equal(await page.locator(".waiting").count(), 0);
         assert.deepEqual(await values(), [
           "CONFIRMED_EXPOSURE",
@@ -283,7 +285,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
         await page.locator(".personal input").fill("Anaïs");
         await inspect(page, "review");
         await page.locator(".review .primary").click();
-        assert.match(await page.locator("h1").innerText(), /Anaïs/);
+        await page.locator("h1", { hasText: "Anaïs" }).waitFor();
         assert.equal(
           await page.evaluate(() => document.activeElement.tagName),
           "H1",
@@ -492,7 +494,8 @@ checks.reader = async () => {
         .locator(".mention select")
         .evaluateAll((els) => els.map((x) => x.value).sort());
       assert.deepEqual(values, ["CONFIRMED_EXPOSURE", "CONFIRMED_EXPOSURE"]);
-      assert.match(await page.locator(".waiting p em").innerText(), /épargnée/);
+      assert.equal(await page.locator(".waiting p em").count(), 0);
+      assert.equal(await page.locator(".waiting .mention").count(), 1);
       await page.locator(".mention summary").first().click();
       assert.match(
         await page.locator(".mention details small").first().innerText(),
@@ -1046,7 +1049,7 @@ checks.responsive = () =>
           await page.locator("#notice").press("End");
           await page.locator("#notice").pressSequentially(" Merci.");
           await next(page);
-          await page.locator(".waiting [data-leaning]").first().click();
+          await page.locator(".waiting button").first().click();
           await page.locator(".mention summary").first().click();
           await page.locator(".review .primary").click();
           const tick = page.locator(".task input").first();
@@ -1189,7 +1192,7 @@ checks.english = () =>
       const text = await page.locator("main").innerText();
       assert.doesNotMatch(text, /\b(votre|données|Déclarées|Sous 24)\b/);
       await page.locator("header button").click();
-      assert.match(await page.locator("h1").innerText(), /Votre plan/);
+      await page.locator("h1", { hasText: "Votre plan" }).waitFor();
       await reload(page);
       assert.equal(
         await page.evaluate(() => document.documentElement.lang),
@@ -1350,10 +1353,17 @@ async function toPlan(page, text = story) {
   await page.locator("#notice").fill(text);
   await page.locator("#notice-panel .primary").click();
   await page.locator(".review").waitFor();
-  // Answer every question with its first proposal.
+  // Answer every question as someone who reads the sentence would.
   for (const q = page.locator(".waiting .mention"); await q.count();) {
     const leaning = q.first().locator("[data-leaning]");
-    await ((await leaning.count()) ? leaning : q.first().locator("button"))
+    const spared =
+      /n’est pas concernée|was not affected/.test(
+        await q.first().locator("blockquote").innerText(),
+      ) && q.first().locator("button", { hasText: /épargnée|spared/ });
+    await (
+      spared ||
+      ((await leaning.count()) ? leaning : q.first().locator("button"))
+    )
       .first()
       .click();
   }
@@ -1423,7 +1433,10 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
         await page.locator("#data [data-status=EXPLICITLY_EXCLUDED]").click();
         const detail = await page.locator("#data .detail").innerText();
         assert.match(detail, /carte bancaire n’est pas concernée/);
-        assert.match(detail, /Proposé\s:\s+Donnée écartée · analyse intégrée/);
+        assert.match(
+          detail,
+          /Proposé\s:\s+aucune, à vous de juger · analyse intégrée/,
+        );
         await inspect(page, "board " + width);
         if (folder)
           await page.screenshot({

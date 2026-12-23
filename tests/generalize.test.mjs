@@ -6,6 +6,8 @@ import test from "node:test";
 import { order, weigh } from "../lib/arbiter.ts";
 import weights from "../lib/arbiter-data.ts";
 import { judgeByRules } from "../lib/judge.ts";
+import { leaning } from "../lib/proposal.ts";
+import { taxonomy } from "../taxonomy.ts";
 
 const items = [
   ["password", "votre mot de passe", "your password"],
@@ -167,6 +169,12 @@ test("data described by its use instead of its name is seen", () => {
     assert.ok(exposed(f) && !f.cited, `${id}: ${text}`);
   }
 });
+/** Shown as a question that offers no answer, or as exposed. */
+const neutral = (f, text) => {
+  assert.ok(f && !f.cited, "lost: " + text);
+  assert.ok(f.check || exposed(f), text);
+  assert.notEqual(leaning(f), "EXPLICITLY_EXCLUDED", text);
+};
 test("a denial taken back by the same letter never clears the data", () => {
   for (const [id, text] of [
     [
@@ -187,7 +195,7 @@ test("a denial taken back by the same letter never clears the data", () => {
     ],
   ]) {
     const f = judgeByRules(text).find((x) => x.id === id);
-    assert.ok(f && f.status !== "EXPLICITLY_EXCLUDED", text);
+    neutral(f, text);
   }
 });
 test("an exception, a lost protection, a correction or 'except you' never suggests spared", () => {
@@ -215,9 +223,76 @@ test("an exception, a lost protection, a correction or 'except you' never sugges
       ...english.map((f) => f(en)),
     ]) {
       const f = judgeByRules(text).find((x) => x.id === id);
-      assert.ok(f, "lost: " + text);
-      assert.notEqual(f.status, "EXPLICITLY_EXCLUDED", text);
+      neutral(f, text);
     }
+});
+test("the sentence after a denial is always quoted, whatever it says", () => {
+  for (const [id, text, last] of [
+    [
+      "bank",
+      "Early findings suggested bank account numbers were not taken. Server logs prove they were downloaded.",
+      /were downloaded/,
+    ],
+    [
+      "health",
+      "Notre courrier du 2 mars affirmait que vos données de santé n'avaient pas été consultées. Nous devons revenir sur cette affirmation.",
+      /revenir sur cette affirmation/,
+    ],
+    [
+      "password",
+      "Les mots de passe de 9 comptes sur 10 n'ont pas été volés. Le vôtre appartient au dixième.",
+      /au dixième/,
+    ],
+    [
+      "passport",
+      "Les passeports des autres passagers n'ont pas été copiés.\n\nLe vôtre, oui.",
+      /Le vôtre, oui/,
+    ],
+    ["iban", "Votre IBAN n'est pas concerné. Le reste non plus.", /non plus/],
+  ]) {
+    const f = judgeByRules(text).find((x) => x.id === id);
+    neutral(f, text);
+    assert.match(f.evidence, last, text);
+  }
+});
+test("'no.' is a number, not a denial, and does not cut the quote", () => {
+  for (const [id, name] of [
+    ["ssn", "Social Security no."],
+    ["passport", "passport no."],
+    ["card", "credit card no."],
+    ["bank", "bank account nos."],
+    ["licence", "driver's license no"],
+  ]) {
+    const text = `Your ${name} was stolen.`;
+    const f = judgeByRules(text).find((x) => x.id === id);
+    assert.ok(exposed(f), text);
+    assert.match(f.evidence, /was stolen/, text);
+  }
+});
+test("a word about the press, an exercise or a reset does not blur a clear fact", () => {
+  for (const [id, text] of [
+    [
+      "iban",
+      "Votre IBAN a été volé le 4 avril. Selon la presse, d'autres sociétés sont touchées.",
+    ],
+    [
+      "ssn",
+      "Your SSN was stolen. According to media reports, other firms were hit too.",
+    ],
+    [
+      "password",
+      "Your password has been reset because it was stolen by the attackers.",
+    ],
+  ]) {
+    const f = judgeByRules(text).find((x) => x.id === id);
+    assert.ok(exposed(f) && !f.check, text);
+  }
+});
+test("an item named in the advice keeps the question about a reported loss", () => {
+  const f = judgeByRules(
+    "Vos accès au portail ont été diffusés. Par prudence : changez votre mot de passe, contrôlez vos relevés bancaires.",
+  ).find((x) => x.id === "password");
+  assert.ok(f.check);
 });
 test("the sentence that corrects an earlier message is quoted with it", () => {
   const [f] = judgeByRules(
@@ -230,6 +305,14 @@ test("the sentence that corrects an earlier message is quoted with it", () => {
 test("everyday and short names of critical data are never dropped", () => {
   for (const [id, text] of [
     ["bank", "Votre nom et votre n° de compte ont été volés."],
+    ["bank", "Your acct number was stolen."],
+    ["ssn", "Votre n° SS a été volé."],
+    ["ssn", "Your SS# was stolen."],
+    ["ssn", "Votre matricule national a été volé."],
+    ["card", "Your Visa number was stolen."],
+    ["pin", "Le code à 4 chiffres de votre carte a été volé."],
+    ["biometric", "Your thumbprint was stolen."],
+    ["health", "Your list of medications was stolen."],
     ["ssn", "Your date of birth and SIN were taken."],
     ["ssn", "Your NI number was copied."],
     ["card", "Your name, address and card were stolen."],
@@ -258,4 +341,21 @@ test("an exercise or a story in the press states nothing", () => {
     "This is only a drill: your passwords were stolen.",
   ])
     for (const f of judgeByRules(text)) assert.ok(f.check, text);
+});
+test("no wording at all makes the analysis offer 'spared'", () => {
+  for (const c of taxonomy)
+    for (const text of [
+      `Votre donnée (${c.fr.toLowerCase()}) n'a pas été volée.`,
+      `Your ${c.en.toLowerCase()} was not taken.`,
+    ])
+      for (const f of judgeByRules(text))
+        assert.notEqual(leaning(f), "EXPLICITLY_EXCLUDED", text);
+});
+test("gift vouchers, rankings and parcel numbers are not bank or job data", () => {
+  for (const [id, text] of [
+    ["bank", "Votre chèque-cadeau vous attend en magasin."],
+    ["jobtitle", "Vos positions au classement ont été publiées."],
+    ["card", "Les 16 chiffres de votre référence colis ont été divulgués."],
+  ])
+    assert.ok(!judgeByRules(text).some((f) => f.id === id), text);
 });

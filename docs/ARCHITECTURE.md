@@ -22,7 +22,6 @@ flowchart LR
 | `engine.ts`, `lib/scope.ts`, `synonyms.ts`                                | Rules, one of the opinions weighed by the default reading.                                                  |
 | `lib/analysis.ts`, `lib/background.ts`, `analysis.worker.ts`              | Reads the notice in a worker, so that the page never freezes.                                               |
 | `lib/arbiter.ts`, `lib/arbiter-data.ts`                                   | Default reading: clues around each mention, and a table learned from notices.                               |
-| `lib/cleared.ts`                                                          | Forbids suggesting "spared" when anything contests the denial.                                              |
 | `lib/critical.ts`                                                         | Data for which an error does the most harm.                                                                 |
 | `lib/unread.ts`                                                           | Lists words that look like data but are not recognized.                                                     |
 | `lib/judge.ts`                                                            | Accept, ask or set apart. See [safety policy](CLASSIFICATION_SAFETY.md).                                    |

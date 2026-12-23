@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.9.0-beta.1 — 23 December 2026
+
+### Changed
+
+- **AfterLeak never suggests "it was spared" any more.** It shows the sentence that contains a denial, and the next one, then asks a neutral question. An unanswered question never counts as "unaffected".
+- **A new default reading.** The hand-written rules are now one opinion among others: a small table learned from 3,181 labelled notices weighs the clues around each data name. It is part of the page, with nothing to download, and works offline. [How it works](docs/ENGINE_V4_ARCHITECTURE.md#without-the-download-since-09).
+- **"I do not know" now leads somewhere.** Each critical item left in doubt brings its harmless precautions.
+- On a slow phone, the plan button answers at once instead of after 0.3 to 0.4 s.
+
+### Fixed
+
+- "Your Social Security no. was stolen": "no." was read as a denial. It means "number".
+- Everyday names of critical data are now seen: "n° de compte", "n° SS", "SS#", "SIN", "acct number", "Visa number", a card's 4-digit code, psychiatric notes, "login details".
+- Advice in the same message no longer cancels a question about data reported as stolen.
+- Money leaving your account now comes before checking a suspicious message.
+- A card exposed with its PIN is blocked. A card whose full number may be exposed is replaced.
+- An unknown licence, tax number or security answer now brings its precautions.
+- A second tab or a failed write can no longer lose a saved case.
+- Asking for a result with an empty field says what is missing. Quotes are announced in their own language by screen readers. The five level names no longer overlap on very small screens.
+
+### Measured
+
+[Results on sealed texts](docs/BENCHMARK_RESULTS.md). The goals for version 1.0 are still missed.
+
 ## 0.8.3-beta.1 — 23 December 2026
 
 Reliability only: no new feature, category, animation or model.

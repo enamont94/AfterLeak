@@ -40,18 +40,18 @@ The notice and its excerpts, the data categories and notes (sensitive by inferen
 
 Likelihood and severity are judgments, not statistics. "Accepted" means known and shown to the person.
 
-| ID  | Risk                                                    | Likelihood | Severity | Treatment                                                                                                      | State                                     |
-| --- | ------------------------------------------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| K1  | Exposed data suggested as spared, and the person agrees | Low        | Critical | Suggested only for a plain, uncontested denial; neutral question otherwise; sentence and its correction quoted | Reduced, [measured](BENCHMARK_RESULTS.md) |
-| K2  | Exposed critical data not shown                         | Medium     | Critical | Unrecognized words listed, common data to tick, plan says the list may be incomplete                           | Open                                      |
-| K3  | "I do not know" leads to nothing                        | Low        | High     | Harmless precautions given for each critical item in doubt                                                     | Closed, tested                            |
-| K4  | A scam read as a real notice                            | Medium     | High     | Warning signs, "cannot authenticate" always shown, no costly step on a suspect message                         | Accepted                                  |
-| K5  | Outdated or wrong advice                                | Medium     | High     | Sources, dates and backing shown; professional review pending                                                  | Open                                      |
-| K6  | Law cited where it does not apply                       | Low        | Medium   | Country chosen by the person; generic letter elsewhere; lawyer pending                                         | Open                                      |
-| K7  | Saved case lost or replaced                             | Low        | Medium   | Confirmation, written before the key is kept, export                                                           | Closed, tested                            |
-| K8  | Dependency or build compromised                         | Low        | Critical | Lockfile, install scripts off, pinned actions, bill of materials, build compared with production               | Accepted                                  |
-| K9  | A flaw cannot be reported in private                    | High       | High     | One GitHub setting, owner only                                                                                 | **Open**                                  |
-| K10 | A single maintainer stops                               | Medium     | Medium   | Open source, static site, documentation                                                                        | Accepted                                  |
+| ID  | Risk                                                    | Likelihood | Severity | Treatment                                                                                        | State                                     |
+| --- | ------------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| K1  | Exposed data suggested as spared, and the person agrees | Low        | Critical | Never suggested since 0.9: neutral question, with the sentence and the next one                  | Reduced, [measured](BENCHMARK_RESULTS.md) |
+| K2  | Exposed critical data not shown                         | Medium     | Critical | Unrecognized words listed, common data to tick, plan says the list may be incomplete             | Open                                      |
+| K3  | "I do not know" leads to nothing                        | Low        | High     | Harmless precautions given for each critical item in doubt                                       | Closed, tested                            |
+| K4  | A scam read as a real notice                            | Medium     | High     | Warning signs, "cannot authenticate" always shown, no costly step on a suspect message           | Accepted                                  |
+| K5  | Outdated or wrong advice                                | Medium     | High     | Sources, dates and backing shown; professional review pending                                    | Open                                      |
+| K6  | Law cited where it does not apply                       | Low        | Medium   | Country chosen by the person; generic letter elsewhere; lawyer pending                           | Open                                      |
+| K7  | Saved case lost or replaced                             | Low        | Medium   | Confirmation, written before the key is kept, export                                             | Closed, tested                            |
+| K8  | Dependency or build compromised                         | Low        | Critical | Lockfile, install scripts off, pinned actions, bill of materials, build compared with production | Accepted                                  |
+| K9  | A flaw cannot be reported in private                    | High       | High     | One GitHub setting, owner only                                                                   | **Open**                                  |
+| K10 | A single maintainer stops                               | Medium     | Medium   | Open source, static site, documentation                                                          | Accepted                                  |
 
 ## Harm from wrong advice
 

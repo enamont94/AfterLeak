@@ -18,7 +18,7 @@ Ranks are a judgment of the project, not a measurement. They need review by an i
 ## Rules
 
 1. **An exclusion always needs the person's agreement**, whatever the engine's confidence. The sentence is shown with the question.
-2. **An exclusion is not even suggested when the text gives a reason to doubt**: the rules read the opposite, the reader is below 90%, the sentence is a question, a correction or a retraction, or no word in it denies anything, or two denials cancel each other, or the text names an exception, a doubt, a part of the customers only, or an earlier belief since corrected (`lib/cleared.ts`). The person is then asked what the sentence says, without a suggestion.
+2. **"Spared" is never suggested**, whatever the wording and however sure the engine is. The person reads the sentence and the one after it, then answers a neutral question. This costs one hint and removes a whole family of dangerous errors.
 3. **Every result quotes the notice.** Without a quote, nothing is concluded.
 4. **An unanswered question never counts as "excluded".** If the text leans towards exposure it counts as "possible"; otherwise as "unknown", and the plan suggests asking the organization.
 5. **A contradiction is always a question** and counts as "possible" until settled.
@@ -35,7 +35,7 @@ The scores of the model are not probabilities that a claim is true. They only de
 
 ## What this does not solve
 
-- "No automatic false exclusion" holds **by construction**, because no exclusion is automatic. A person can still confirm a wrong proposal. The benchmark therefore also counts wrong exclusions _proposed_.
+- "No automatic false exclusion" holds **by construction**, because no exclusion is automatic. A person can still confirm a wrong proposal. Since 0.9 no wrong exclusion can be _proposed_ either. The benchmark still counts how often the engine misreads an exposure as a denial.
 - People may click "Yes" without reading. Only a [test with people](HUMAN_VALIDATION.md) can tell how often.
 - A mistaken "reported" or "possible" is accepted without a question when the engine is confident.
 

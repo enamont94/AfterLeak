@@ -82,9 +82,9 @@ export const synonyms: Record<string, string> = {
     "(?:taux d |carte (?:mobilite )?(?:inclusion|d )?)?(?:invalidite|incapacite)|handicaps?|rqth|amenagements? (?:lies? au handicap|d examen|de poste)|disabilit(?:y|ies)(?: (?:certificates?|status|records?|ratings?))?|reasonable adjustments?|special needs",
   appointments:
     "(?:medical |doctor s? |clinic |hospital )?(?:appointments?|visits?)(?= |,|$)|rendez vous(?: (?:medicaux|chez le medecin|a la clinique))?|(?:dates? (?:de |des )(?:vos )?)?consultations?|clinic visits|dates? of (?:your )?(?:visits?|treatment|service)",
-  jobtitle: `${your}(?:role|position|fonction|poste|metier|profession|occupation|job|grade)|fonctions?(?: occupee)?|(?:intitule |nom )?(?:de |du )poste|job (?:titles?|roles?|positions?)|positions?(?= )|occupations?|professions?|service d affectation|years of service|anciennete`,
+  jobtitle: `${your}(?:role|positions?(?! (?:au|aux|dans|in|on|gps|geo))|fonction|poste|metier|profession|occupation|job|grade)|fonctions?(?: occupee)?|(?:intitule |nom )?(?:de |du )poste|job (?:titles?|roles?|positions?)|positions?(?= )(?! (?:au|aux|dans|in|on|gps|geo))|occupations?|professions?|service d affectation|years of service|anciennete`,
   employeeid:
-    "matricules?(?: (?:salarie|agent|interne))?|(?:staff|employee|personnel|payroll|badge) (?:numbers?|ids?|identifiers?)|numeros? (?:de )?(?:salarie|agent|badge|matricule)",
+    "matricules?(?! nationa)(?: (?:salarie|agent|interne))?|(?:staff|employee|personnel|payroll|badge) (?:numbers?|ids?|identifiers?)|numeros? (?:de )?(?:salarie|agent|badge|matricule)",
   evaluation:
     "(?:entretiens?|evaluations?)(?: (?:annue(?:l|ls|lle|lles)|professionnel(?:le)?s?|d evaluation))?|appraisals?|performance (?:files?|reviews?|ratings?|evaluations?|records?)|(?:disciplinary|personnel|hr) (?:files?|records?|actions?)|dossiers? (?:du personnel|disciplinaires?|rh)|sanctions? disciplinaires?|avertissements?",
   cv: "cvs?|curriculum(?: vitae)?|job applications?|application (?:forms?|files?|letters?)(?! fee)|candidatures?|lettres? de motivation|cover letters?|parcours professionnel|employment history",
@@ -309,8 +309,8 @@ for (const [id, more] of Object.entries(described))
 /** Short and everyday names, from the audit of 0.9: each is a family. */
 const everyday: Record<string, string> = {
   ssn: "(?:numeros? )?insee|numeros? de secu(?:rite)?|ssn (?:numbers?|no)|(?<=(?:and|,) (?:your )?)social(?= numbers?|,|$)",
-  bank: "numeros? (?:de|du) (?:vos |votre |ton |ma |mon )?comptes?(?: (?:bancaires?|a debiter|a crediter))?(?! (?:client|fidelite|utilisateur))|(?:informations?|renseignements?|donnees|coordonnees|references?) (?:bancaires?|(?:de|du) (?:votre |vos )?(?:comptes?(?: bancaires?)?|banque)(?! (?:client|utilisateur|en ligne)))|specimens? de cheques?|(?:void(?:ed)? |blank |images? of (?:a |your )?)?che(?:ques?|ques? barre|ckbooks?|quebooks?|quiers?)|voided checks?|banking (?:information|details|data)",
-  card: "(?:numeros? a )?(?:16|seize|sixteen) (?:chiffres|digits?(?: (?:card )?numbers?)?)|(?:ma|ta|sa|mes) cartes?(?= (?:bleue?s?|bancaires?|de (?:credit|debit)|a ete|est|et)|$|,)(?: (?:bleue?s?|bancaires?|de (?:credit|debit)))?|cartes? bleus?|(?<=(?:saved|stored|registered|added) )an? cards?|(?<=(?:enregistre|ajoute) )(?:une |de )?cartes?|(?:replacement|new|bank|my|saved|stored) cards?(?! (?:pins?|readers?|games?))|(?<=(?:address|name|email|phone|adresse|nom|telephone)(?: and| et|,)(?: the| la| your| my)? )(?:cards?|cartes?)(?=(?: details)?(?: (?:were|was|ont|a)|,|$))|cartes? (?:ayant servi|utilisees?|qui a servi|servant)(?: (?:de|a|au|pour))? \\w+|(?:page|formulaire) de paiement(?= (?:ont|a) ete)",
+  bank: "numeros? (?:de|du) (?:vos |votre |ton |ma |mon )?comptes?(?: (?:bancaires?|a debiter|a crediter))?(?! (?:client|fidelite|utilisateur))|(?:informations?|renseignements?|donnees|coordonnees|references?) (?:bancaires?|(?:de|du) (?:votre |vos )?(?:comptes?(?: bancaires?)?|banque)(?! (?:client|utilisateur|en ligne)))|specimens? de cheques?|(?:void(?:ed)? |blank |images? of (?:a |your )?)?che(?:ques?|ques? barre|ckbooks?|quebooks?|quiers?)(?! (?:cadeaux?|vacances?|dejeuner|repas|emploi|lire|culture))|voided checks?|banking (?:information|details|data)",
+  card: "(?:numeros? a )?(?:16|seize|sixteen) (?:chiffres|digits?(?: (?:card )?numbers?)?)(?! (?:de |d |of |du |for )?(?:votre |vos |la |le |l |your |the )?(?:reference|colis|suivi|commande|parcel|tracking|order|dossier|contrat))|(?:ma|ta|sa|mes) cartes?(?= (?:bleue?s?|bancaires?|de (?:credit|debit)|a ete|est|et)|$|,)(?: (?:bleue?s?|bancaires?|de (?:credit|debit)))?|cartes? bleus?|(?<=(?:saved|stored|registered|added) )an? cards?|(?<=(?:enregistre|ajoute) )(?:une |de )?cartes?|(?:replacement|new|bank|my|saved|stored) cards?(?! (?:pins?|readers?|games?))|(?<=(?:address|name|email|phone|adresse|nom|telephone)(?: and| et|,)(?: the| la| your| my)? )(?:cards?|cartes?)(?=(?: details)?(?: (?:were|was|ont|a)|,|$))|cartes? (?:ayant servi|utilisees?|qui a servi|servant)(?: (?:de|a|au|pour))? \\w+|(?:page|formulaire) de paiement(?= (?:ont|a) ete)",
   idcard:
     "(?:(?:votre |ma |ta |your )?cartes? )?(?:e ?id|eid)(?: cards?)?|cartes? di?dentites?|(?:ma|ta|sa) cartes? (?:d )?identite",
   health:
@@ -323,4 +323,16 @@ const everyday: Record<string, string> = {
   tax: "(?:form )?(?:1040|w 2|w2)s?(?: forms?)?",
 };
 for (const [id, more] of Object.entries(everyday))
+  synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
+/** From the second audit of 0.9. */
+const shorter: Record<string, string> = {
+  ssn: "(?:numeros?|numbers?) (?:de )?ss|ss (?:numbers?|numeros?)|matricules? nationa(?:l|ux)",
+  bank: "(?:bank )?accts?(?: (?:numbers?|details|and (?:sort|routing) (?:codes?|numbers?)))?",
+  card: "(?:visa|mastercard|amex|american express|maestro)(?: (?:cards?|debit|credit))? (?:numbers?|details)|(?:numeros? de )?cartes? (?:visa|mastercard|amex|maestro)",
+  pin: "codes? (?:a |de )?(?:4|quatre) chiffres (?:de |du |d )?(?:votre |vos |la |ma )?(?:cartes?|cb)|(?:4|four) digit (?:card )?(?:codes?|pins?|numbers?) (?:of|for|to) (?:your |the )?cards?",
+  biometric: "(?:thumb|palm|hand|voice) ?prints?|retina(?:l)? scans?",
+  health:
+    "(?:lists? of |details of )(?:your )?(?:medications?|medicines|prescriptions)",
+};
+for (const [id, more] of Object.entries(shorter))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;

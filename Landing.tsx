@@ -129,8 +129,8 @@ export function How({ en }: { en: boolean }) {
     [
       t("Comprenez", "Understand"),
       t(
-        "AfterLeak repère les données citées et celles qui sont épargnées. Vous corrigez si besoin.",
-        "AfterLeak finds the data named as exposed and the data that was spared. You correct it if needed.",
+        "AfterLeak repère les données citées. En cas de doute, il montre la phrase et vous laisse trancher.",
+        "AfterLeak finds the data named in the message. When in doubt, it shows the sentence and lets you decide.",
       ),
     ],
     [

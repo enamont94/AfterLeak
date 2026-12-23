@@ -27,6 +27,24 @@ export function provenance(f: Proposal, en: boolean) {
   };
   return names[f.source][en ? 1 : 0];
 }
+/** What the analysis offered. "Spared" is never offered: the person decides. */
+export function reading(f: Proposal, en: boolean) {
+  return f.status === "EXPLICITLY_EXCLUDED"
+    ? en
+      ? "none, you decide"
+      : "aucune, à vous de juger"
+    : labels[f.status][en ? 1 : 0];
+}
+/** Why, in one sentence. A denial is described, never endorsed. */
+export function why(f: Proposal, en: boolean) {
+  return f.status === "EXPLICITLY_EXCLUDED"
+    ? en
+      ? "The passage contains a denial. Only you can tell whether it covers your data."
+      : "Le passage contient une négation. Vous seul pouvez dire si elle vise vos données."
+    : en
+      ? f.reasonEn
+      : f.reason;
+}
 export function category(id: string, en: boolean) {
   const item = taxonomy.find((r) => r.id === id);
   return item ? (en ? item.en : item.fr) : id;

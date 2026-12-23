@@ -14,7 +14,15 @@ import type { Settled } from "./lib/case";
 import type { Proposal } from "./lib/proposal";
 import { levels, type Action, type Risk } from "./risk";
 import { taxonomy } from "./taxonomy";
-import { category, groupNames, labels, provenance, translate } from "./ui";
+import {
+  category,
+  groupNames,
+  labels,
+  provenance,
+  reading,
+  translate,
+  why,
+} from "./ui";
 
 const count = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
@@ -615,13 +623,13 @@ export function Matrix({
                         {f.evidence}
                       </blockquote>
                       <p>
-                        {en ? f.reasonEn : f.reason}
+                        {why(f, en)}
                         {f.date &&
                           t(" Date citée : ", " Date mentioned: ") + f.date}
                       </p>
                       <small>
                         {t("Proposé : ", "Proposed: ")}
-                        {labels[f.status][L]} · {provenance(f, en)} ·{" "}
+                        {reading(f, en)} · {provenance(f, en)} ·{" "}
                         {t("confiance ", "confidence ")}
                         {
                           {
