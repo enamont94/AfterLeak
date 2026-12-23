@@ -1354,6 +1354,15 @@ checks["board-export"] = () =>
     assert.ok(!(await blocked()));
     await page.locator(boxes).first().check();
     assert.ok(await blocked());
+    // The text version follows the plan, boxes included.
+    const [text] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("a[download]").click(),
+    ]);
+    assert.equal(text.suggestedFilename(), "AfterLeak.txt");
+    const body = readFileSync(await text.path(), "utf8");
+    assert.match(body, /IBAN/);
+    assert.equal(body.match(/\[x\]/gi)?.length, 1);
   });
 
 const names = Object.keys(checks).filter(
