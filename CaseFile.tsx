@@ -105,7 +105,6 @@ export function CaseFile({
         className="field"
         type="password"
         autoComplete="new-password"
-        maxLength={256}
         value={pass}
         onChange={(e) => setPass(e.target.value)}
       />

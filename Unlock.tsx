@@ -113,7 +113,6 @@ export function Unlock({
           className="field"
           type="password"
           autoComplete="off"
-          maxLength={256}
         />
         <button className="primary" disabled={busy}>
           {t("Ouvrir le dossier", "Open the case")}

@@ -256,7 +256,19 @@ function App() {
             <Start
               {...{ en, door, setDoor, input, edit, mail, setMail }}
               review={(f, from) => begin(f, from, 1)}
-              protect={(purpose, watch) => begin([], { purpose, watch }, 2)}
+              watch={file.purpose === "prevention" ? file.watch : []}
+              protect={(purpose, watch) => {
+                // Changing the selection updates the plan, notes included.
+                if (!hasWork || file.purpose !== purpose)
+                  return begin([], { purpose, watch }, 2);
+                setFile(
+                  note(
+                    { ...file, watch },
+                    t("Plan mis à jour", "Plan updated"),
+                  ),
+                );
+                move(2);
+              }}
             />
             <Unlock
               key={String(saved)}

@@ -315,7 +315,6 @@ function PasswordCheck({ en, replace }: { en: boolean; replace: () => void }) {
             className="field"
             type="password"
             autoComplete="off"
-            maxLength={256}
             aria-describedby="candidate-hint"
           />
           <button className="primary" disabled={result === "loading"}>
@@ -352,7 +351,7 @@ function PasswordCheck({ en, replace }: { en: boolean; replace: () => void }) {
               "This does not mean your account was opened: someone else may have chosen the same password. But bots try it on many websites.",
             )}
           </p>
-          <button className="primary" onClick={replace}>
+          <button id="password-plan" className="primary" onClick={replace}>
             {t("Voir comment le remplacer", "See how to replace it")} →
           </button>
           <small>

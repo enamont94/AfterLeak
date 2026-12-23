@@ -207,7 +207,7 @@ function pdf(text) {
 }
 
 const checks = {};
-for (const width of [320, 375, 768, 1280, 1920])
+for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
   checks["journey-" + width] = () =>
     visit(
       async ({ page, external }) => {
@@ -258,7 +258,7 @@ for (const width of [320, 375, 768, 1280, 1920])
         await page.locator(".task input").first().check();
         for (const el of await page.locator(".results details").all())
           await el.evaluate((d) => (d.open = true));
-        await page.locator("#letters select").selectOption("access");
+        await page.locator("#template").selectOption("access");
         await inspect(page, "plan");
         if (folder && [375, 1280].includes(width))
           await page.screenshot({ path: `${folder}/plan-${width}.png` });
@@ -290,7 +290,22 @@ checks.doors = () =>
     await page.locator(".pick").first().click();
     await page.locator("#protect .primary").click();
     assert.ok((await page.locator(".task").count()) >= 3);
-    assert.ok(await page.locator("[data-action=clarify]").isVisible());
+    // Protecting oneself is not being a victim: nothing may suggest a breach.
+    assert.equal(
+      await page.locator(".situation").getAttribute("data-situation"),
+      "prevention",
+    );
+    assert.equal(await page.locator("[data-action=clarify]").count(), 0);
+    assert.doesNotMatch(
+      await page.locator(".results").innerText(),
+      /(?:vos données|votre \S+) (?:ont|a) (?:été exposée?s?|fuité)|déclarées?/i,
+    );
+    await page.locator("#template").selectOption("access");
+    assert.match(
+      await page.locator("#letter").inputValue(),
+      /Je n’ai pas de confirmation/,
+    );
+    await inspect(page, "prevention plan");
   });
 
 checks.catalogue = () =>
@@ -345,6 +360,19 @@ checks.password = () =>
       assert.deepEqual(external, [
         "https://api.pwnedpasswords.com/range/5BAA6",
       ]);
+      await inspect(page, "known password");
+      // The result leads to a plan about the password, not about a breach.
+      await page.locator("#password-plan").click();
+      await page.locator(".results").waitFor();
+      assert.equal(
+        await page.locator(".situation").getAttribute("data-situation"),
+        "password",
+      );
+      assert.equal(
+        await page.locator(".task-card").first().getAttribute("data-action"),
+        "circulating",
+      );
+      assert.ok(!(await page.content()).includes("5BAA6"));
     },
     {
       mocks: (r) =>
@@ -438,7 +466,7 @@ checks.reader = async () => {
       assert.match(await page.locator(".waiting").innerText(), /écartée/);
       await page.locator(".mention summary").first().click();
       assert.match(
-        await page.locator(".mention small").first().innerText(),
+        await page.locator(".mention details small").first().innerText(),
         /AL4/,
       );
       own.stop();
@@ -449,8 +477,17 @@ checks.reader = async () => {
       await page.locator(".review").waitFor({ timeout: 40000 });
       await page.locator(".mention summary").first().click();
       assert.match(
-        await page.locator(".mention small").first().innerText(),
+        await page.locator(".mention details small").first().innerText(),
         /AL4/,
+      );
+      // The model can be deleted; the rules then take over.
+      await page.goBack();
+      await page.locator("#remove-reader").click();
+      await page.locator("#reader button").getByText("Télécharger").waitFor();
+      assert.ok(
+        !(await page.evaluate(() => caches.keys())).some((k) =>
+          k.includes("-reader-"),
+        ),
       );
       assert.deepEqual(external, []);
     },
@@ -483,7 +520,7 @@ checks.vault = () =>
     await page.locator("#protect .primary").click();
     await page.locator(".task input").first().check();
     await page.locator("#notes").fill("Appel du 3, dossier SECRET42");
-    await page.locator("#letters select").selectOption("access");
+    await page.locator("#template").selectOption("access");
     await page.locator("#letter").fill("Courrier SECRET42");
     await page.locator("#passphrase").fill("court");
     await page.getByRole("button", { name: "Enregistrer sur" }).click();
@@ -509,7 +546,7 @@ checks.vault = () =>
     await page.locator(".unlock .primary").click();
     await page.locator("#notes").waitFor();
     assert.match(await page.locator("#notes").inputValue(), /SECRET42/);
-    await page.locator("#letters select").selectOption("access");
+    await page.locator("#template").selectOption("access");
     assert.equal(
       await page.locator("#letter").inputValue(),
       "Courrier SECRET42",
@@ -573,21 +610,17 @@ checks.safety = () =>
       first,
     );
     // Letters survive a detour through the answers.
-    await page.locator("#letters select").selectOption("access");
+    await page.locator("#template").selectOption("access");
     await page.locator("#letter").fill("Brouillon conservé");
     await page.getByRole("button", { name: "Modifier mes réponses" }).click();
-    await page.locator(".review .primary").click();
-    await page.locator("#letters select").selectOption("access");
+    await page.locator("#protect .primary").click();
+    await page.locator("#template").selectOption("access");
     assert.equal(
       await page.locator("#letter").inputValue(),
       "Brouillon conservé",
     );
     // Refusing to replace the current work leaves the form usable.
     // One step at a time, as a person would: each screen must appear.
-    await page.goBack();
-    await page.locator(".review").waitFor();
-    await page.goBack();
-    await page.locator(".results").waitFor();
     await page.goBack();
     await page.locator("#unlock").waitFor();
     await page.locator("#unlock").fill("une phrase secrète longue");
@@ -628,7 +661,7 @@ checks.scam = () =>
     await next(page);
     await page.getByText("J’ai cliqué, répondu").click();
     await page.locator(".review .primary").click();
-    await page.getByText("présente des signes d’arnaque").waitFor();
+    await page.locator("[data-situation=suspect]").waitFor();
     assert.equal(
       await page.locator(".task-card").first().getAttribute("data-action"),
       "phished",
@@ -660,6 +693,66 @@ checks.typing = () =>
       await page.locator("#passphrase").inputValue(),
       "une phrase secrète longue",
     );
+  });
+
+// A passphrase is kept whole or refused, however it is typed.
+checks.passphrase = () =>
+  visit(async ({ page }) => {
+    const phrase = "Clé d’été — 東京 🔐 naïveté";
+    const button = page.getByRole("button", { name: "Enregistrer sur" });
+    const plan = async () => {
+      await page.locator("[data-door=protect]").click();
+      await page.locator(".pick").first().click();
+      await page.locator("#protect .primary").click();
+      await page.locator("#passphrase").waitFor();
+    };
+    await plan();
+    // Interrupted: focus lost half-way, then resumed at the end.
+    await page.locator("#passphrase").pressSequentially(phrase.slice(0, 9));
+    await page.locator("#notes").click();
+    await page.locator("#passphrase").click();
+    await page.keyboard.press("End");
+    await page.keyboard.insertText(phrase.slice(9));
+    assert.equal(await page.locator("#passphrase").inputValue(), phrase);
+    // Two quick clicks save one file that opens.
+    await button.dblclick();
+    await page.getByText("enregistré dans ce navigateur").waitFor();
+    assert.equal(await page.evaluate(() => localStorage.length), 1);
+    // Leaving during the computation keeps the previous file intact.
+    const before = await page.evaluate(() => localStorage["afterleak.case"]);
+    assert.ok(JSON.parse(before));
+    await reload(page);
+    const open = async (value) => {
+      await page.locator("#unlock").fill(value);
+      await page.locator(".unlock .primary").click();
+    };
+    // One character missing never opens the file.
+    await open([...phrase].slice(0, -1).join(""));
+    await page.getByText("Phrase incorrecte").waitFor();
+    // The same letters, composed differently by another keyboard.
+    await open(phrase.normalize("NFD"));
+    await page.locator("#notes").waitFor();
+    // A very long phrase is refused or kept, never cut in silence.
+    const long = "mot ".repeat(400).trim();
+    await page.locator("#passphrase").fill(long);
+    assert.equal(await page.locator("#passphrase").inputValue(), long);
+  });
+
+// Private browsing or a full disk: saving fails out loud, the plan stays.
+checks.blocked = () =>
+  visit(async ({ page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException("full", "QuotaExceededError");
+      };
+    });
+    await reload(page);
+    await page.locator("[data-door=protect]").click();
+    await page.locator("#protect .primary").click();
+    await page.locator("#passphrase").fill("une phrase secrète longue");
+    await page.getByRole("button", { name: "Enregistrer sur" }).click();
+    await page.getByText("a refusé l’enregistrement").waitFor();
+    assert.ok(await page.locator(".results").isVisible());
   });
 
 // The logo opens the home page, never blocks a click, and the waves move.
@@ -695,7 +788,7 @@ checks.asked = () =>
     await inspect(page, "asked");
     await next(page);
     await page.locator(".review .primary").click();
-    await page.getByText("présente des signes d’arnaque").waitFor();
+    await page.locator("[data-situation=suspect]").waitFor();
   });
 
 checks.offline = async () => {
@@ -832,6 +925,15 @@ if (engine === "chromium")
       assert.match(body, /Votre plan d’action/);
       assert.match(body, /Vérifier vos opérations bancaires/);
       assert.match(body, /Fraude bancaire/);
+      for (const part of [
+        /Exposition déclarée/,
+        /Données examinées/,
+        /Sur quoi repose chaque ligne/,
+        /Méthode et limites/,
+        /Chronologie/,
+        /Sources/,
+      ])
+        assert.match(body, part);
       // Notice text and private notes stay out of the printed plan.
       assert.ok(!body.includes(secret));
       assert.ok(!(await read(early))[0].includes(secret));

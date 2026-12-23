@@ -22,6 +22,7 @@ export function Start({
   mail,
   setMail,
   review,
+  watch,
   protect,
 }: {
   en: boolean;
@@ -35,11 +36,13 @@ export function Start({
     findings: Proposal[],
     from: Partial<Pick<Case, "origin" | "notice" | "suspect">>,
   ) => void;
+  /** What the current prevention plan protects. */
+  watch: string[];
   /** Never about a breach: the person wants to protect these. */
   protect: (purpose: "prevention" | "password", ids: string[]) => void;
 }) {
   const t = translate(en);
-  const [picked, pick] = useState<string[]>([]);
+  const [picked, pick] = useState<string[]>(watch);
   const choice = (id: string) => (
     <label key={id} className="pick">
       <input

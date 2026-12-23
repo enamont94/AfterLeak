@@ -32,6 +32,8 @@ const negation =
   /(?<!\p{L})(?:ne|n['’]|not|never|jamais|aucune?|no)(?!\p{L})/iu;
 
 export function scope(raw: string): Scope[] {
+  // No real sentence is this long; the search below grows with its square.
+  if (raw.length > 2000) return [];
   const items = spans(raw);
   if (items.length < 2) return [];
   const out = new Map<Span, Scope["side"]>();

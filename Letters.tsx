@@ -69,6 +69,7 @@ export function Letters({
       <label className="scope">
         {t("Modèle", "Template")}
         <select
+          id="template"
           value={id}
           onChange={(e) => {
             pick(e.target.value as LetterId);
