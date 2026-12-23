@@ -5,4 +5,4 @@ docs/history/BLIND2.md
 docs/history/FINAL_BENCHMARK*.md
 docs/history/REGRESSION*.md
 lib/wording-data.ts
-lib/wording-data-probe.json
+tests/data

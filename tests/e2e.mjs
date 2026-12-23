@@ -781,8 +781,12 @@ checks.asked = () =>
     await page
       .locator("#notice")
       .fill(
-        "Bonjour, ici Sonia du centre d’opposition. Votre carte a été clonée après la fuite. Un coursier passera la récupérer.",
+        "Nos services vous informent que l’incident de juin a concerné votre adresse e-mail. Un formulaire à remplir est joint à cette lettre.",
       );
+    assert.notEqual(
+      await page.locator(".authenticity").getAttribute("data-doubt"),
+      "likely",
+    );
     await page.locator("#asks").check();
     await page.getByText("Méfiez-vous").waitFor();
     await inspect(page, "asked");

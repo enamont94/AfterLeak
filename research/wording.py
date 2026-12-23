@@ -70,7 +70,7 @@ def load(path):
 if __name__ == "__main__":
     args = sys.argv[1:]; calm = []
     if "--calm" in args:
-        i = args.index("--calm"); calm = [(r["text"], 0, 0.3) for r in json.load(open(args[i + 1]))][::3]; del args[i:i + 2]
+        i = args.index("--calm"); calm = [(r["text"], 0, 0.3) for r in json.load(open(args[i + 1]))]; del args[i:i + 2]
     out, *files = args; data = {f: load(f) for f in files}; P, Y = [], []
     for f in files:
         p = predict(fit(sum((data[g] for g in files if g != f), []) + calm), [t for t, _, _ in data[f]]); y = np.array([v for _, v, _ in data[f]]); P.append(p); Y.append(y)

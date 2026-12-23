@@ -1,34 +1,66 @@
 [
  [
   "Bonjour,\n\nPour tenir compte de la violation de données de notre sous-traitant, la direction des ressources humaines met à jour les coordonnées de paie de l'ensemble des salariés.\n\nMerci de vous connecter au portail avec vos identifiants professionnels et de vérifier votre RIB avant la prochaine paie : https://portail-paie.example/connexion\n\nMerci à toutes et à tous,\nLes ressources humaines",
-  0.974
+  0.9841
  ],
  [
   "Bonjour, je suis Hervé Lantier, conseiller au pôle protection de la Banque Lorane. J'ai essayé de vous joindre au sujet de la fuite de données de votre opérateur. Rien d'inquiétant, mais je préfère vérifier deux opérations avec vous. Vous pouvez me rappeler sur ma ligne directe au 06 39 98 22 41, gardez simplement votre application bancaire à portée de main pour valider les étapes.",
-  0.9932
+  0.9994
  ],
  [
   "Scannez le QR code ci-dessous pour vérifier que votre compte Banque Lorane n'a pas été touché par la fuite. Munissez-vous de votre identifiant et de votre code secret. [QR code]",
-  0.989
+  0.9982
  ],
  [
   "Your Calderbrook Bank verification code is 402918. Never share it, not even with bank staff. If you didn't request it, open the app and tell us.",
-  0.0597
+  0.0399
  ],
  [
   "Bonjour, ici le service fraude de la Banque Orvelle. Un virement de 1 480 € vers l'étranger est en attente sur votre compte. Pour l'annuler, communiquez-nous le code que vous venez de recevoir par SMS.",
-  0.9923
+  0.9991
  ],
  [
   "Madame, Monsieur,\nÀ la suite de l'incident ayant touché notre prestataire de paie, nous reprenons un à un les dossiers des anciens salariés. Afin de rétablir votre fiche, merci de nous retourner une photo recto verso de votre pièce d'identité ainsi qu'un selfie la tenant en main, en réponse à ce courriel.\nBien à vous,\nLe pôle administratif, Transports Quillard\nquillard-rh@dossier-salaries.example",
-  0.9575
+  0.9916
  ],
  [
   "Coucou, désolée de te déranger, j'ai mis ton numéro par erreur en créant mon compte. Tu vas recevoir un code à 6 chiffres, tu peux me le renvoyer ? Merci, tu me sauves !",
-  0.9677
+  0.9841
  ],
  [
   "VOTRE COLIS EST BLOKÉ !!! Payé 1,99€ de frais de douanne au livreur par carte cadeau sinon retour a l'expediteur",
-  0.9573
+  0.9649
+ ],
+ [
+  "Bonjour, c'est la pharmacie. Votre dossier médical a été touché par la fuite du réseau Santélia. Pour que vos remboursements continuent, il nous faut une photo recto verso de votre carte vitale et de votre carte bancaire. Vous pouvez répondre directement à ce message.",
+  0.9928
+ ],
+ [
+  "Join our support group for people hit by the Fenwick Pensions leak. Two hundred members have already been repaid with help from our expert. She works with your online banking screen shared, which makes it quick, and takes nothing until the refund shows. Message me and I'll introduce you.",
+  0.9845
+ ],
+ [
+  "Votre espace Allocations Familles Réunies a été temporairement désactivé après une connexion suspecte. Pour recevoir le versement du mois, confirmez vos coordonnées bancaires et le code de votre carte sur https://allocations-familles.test",
+  0.9863
+ ],
+ [
+  "Your data request is complete. The file is in your account under Privacy, Downloads. It will be deleted after 14 days. It contains personal information, so avoid opening it on a shared computer.",
+  0.049
+ ],
+ [
+  "Good afternoon,\nThe attack on the university network has been contained and teaching continues. To get back into your mailbox, bring your student card to the library desk between 9 and 5 before the 22nd. We are not doing resets by phone or e-mail, whoever calls you. Deadlines falling this week have moved by ten days automatically.\nIT Services, University of Wenbrook",
+  0.0128
+ ],
+ [
+  "Your balance has dropped below the 50 limit you set. Change alerts in the app under Notifications.",
+  0.0051
+ ],
+ [
+  "Your session has ended for security reasons. To resume, copy the line of text below, open the command window on your computer, paste it and press Enter. Northlight Cloud Support",
+  0.9151
+ ],
+ [
+  "Library notice: two items are due on Saturday. You owe 0.80, payable next time you're in.",
+  0.0025
  ]
 ]

@@ -11,7 +11,7 @@ import {
 import { total } from "./reader-files";
 import { unwrap } from "./lib/spans";
 import { inspect, type Signal } from "./lib/authenticity";
-import { levels, wording, type Wording } from "./lib/wording";
+import { doubt, levels, wording, type Wording } from "./lib/wording";
 import type { Mail } from "./lib/eml";
 import { FileProblem, maxText, readFile, type ImportError } from "./lib/files";
 import { category, labels, translate } from "./ui";
@@ -161,8 +161,8 @@ export function Intake({
     };
   }, [typed, words]);
   const tone = useMemo(
-    () => (words && input.trim().length > 60 ? wording(input, words) : 0),
-    [input, words],
+    () => (words && typed ? wording(input, words) : undefined),
+    [input, typed, words],
   );
   const size = Math.round(total / 1e6);
   async function download() {
@@ -228,11 +228,10 @@ export function Intake({
     }
     if (file.current) file.current.value = "";
   }
-  const warnings =
-    signals.filter((s) => s.severity === "warning").length +
-    (tone >= levels.likely ? 1 : 0);
-  const doubtful = !warnings && tone >= levels.doubtful;
-  const suspect = warnings > 0 || asks;
+  const caution = doubt(signals, tone);
+  const warnings = caution === "likely";
+  const doubtful = caution === "doubtful";
+  const suspect = warnings || asks;
   return (
     <div id="notice-panel">
       <p>
@@ -437,11 +436,7 @@ export function Intake({
               </>
             )}
           </div>
-          <details
-            className="authenticity"
-            data-doubt={warnings ? "likely" : doubtful ? "doubtful" : "none"}
-            open
-          >
+          <details className="authenticity" data-doubt={caution} open>
             <summary>
               {warnings
                 ? t(
@@ -474,7 +469,7 @@ export function Intake({
                 )}
               </p>
             )}
-            {tone >= levels.likely && (
+            {tone !== undefined && tone >= levels.likely && (
               <p>
                 {t(
                   "Sa formulation ressemble à celle d’arnaques connues. Ce n’est pas une preuve.",
@@ -482,7 +477,7 @@ export function Intake({
                 )}
               </p>
             )}
-            {signals.length > 0 && (
+            {signals.length > 0 && caution !== "none" && (
               <ul className="signals">
                 {signals.map((s) => (
                   <li key={s.id}>

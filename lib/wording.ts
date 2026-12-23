@@ -6,7 +6,7 @@ import type data from "./wording-data.ts";
  * Same steps as research/wording.py; a test compares both.
  */
 export type Wording = typeof data;
-export const levels = { likely: 0.5, doubtful: 0.3 };
+export const levels = { likely: 0.6, doubtful: 0.2 };
 function plain(text: string) {
   return text
     .toLowerCase()
@@ -51,4 +51,26 @@ export function wording(text: string, { bias, words }: Wording) {
     if (norm) sum += dot / Math.sqrt(norm);
   }
   return 1 / (1 + Math.exp(-sum));
+}
+export type Doubt = "likely" | "doubtful" | "none";
+/** Phrases that scams use, but official letters too when they give advice. */
+const phrases = new Set(["requests-data", "urgency", "payment"]);
+/**
+ * Overall caution level. Technical signs (deceptive link, reply address) count
+ * alone. Phrases only count when the whole message also reads like a scam:
+ * alone, they flagged 52 of 114 genuine official letters.
+ * Without the wording model (tone undefined), every sign counts.
+ */
+export function doubt(
+  signals: { id: string; severity: string }[],
+  tone: number | undefined,
+): Doubt {
+  const warnings = signals.filter((s) => s.severity === "warning");
+  if (tone === undefined) return warnings.length ? "likely" : "none";
+  return tone >= levels.likely ||
+    warnings.some((s) => !phrases.has(s.id) || tone >= levels.doubtful)
+    ? "likely"
+    : tone >= levels.doubtful
+      ? "doubtful"
+      : "none";
 }

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { doubt, wording } from "../lib/wording.ts";
+import words from "../lib/wording-data.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { htmlToText, parseEml } from "../lib/eml.ts";
@@ -192,4 +195,37 @@ test("file type relies on content; bounds apply", async () => {
     new File([new Uint8Array([0x74, 0xe9, 0x6c, 0xe9])], "a.txt"),
   );
   assert.equal(latin.text, "télé");
+});
+
+test("the wording reader matches the training script and keeps its levels", () => {
+  const probes = JSON.parse(
+    readFileSync(new URL("data/wording-probe.json", import.meta.url), "utf8"),
+  );
+  for (const [text, expected] of probes)
+    assert.ok(Math.abs(wording(text, words) - expected) < 0.002, text);
+  const level = (text) => doubt(inspect(text), wording(text, words));
+  // An official letter that gives ordinary advice is not a scam.
+  assert.equal(
+    level(
+      "We are writing to inform you of a data security incident involving your name and Social Security number. When you place a fraud alert, a business is required to take steps to verify the consumer's identity before extending new credit. If you believe you are a victim, contact your local police immediately. We regret any inconvenience.",
+    ),
+    "none",
+  );
+  assert.equal(
+    level(
+      "Service remboursement : suite à la fuite de données, votre indemnité de 210 euros est en attente. Répondez avec le numéro de votre carte et le code reçu par SMS.",
+    ),
+    "likely",
+  );
+  // A deceptive link counts whatever the tone.
+  assert.equal(
+    doubt([{ id: "link-mismatch", severity: "warning" }], 0),
+    "likely",
+  );
+  assert.equal(doubt([{ id: "urgency", severity: "warning" }], 0), "none");
+  // Hostile input stays fast.
+  const start = performance.now();
+  for (const unit of ["a.", "!", "a", "é ", "http://"])
+    wording(unit.repeat(30000).slice(0, 30000), words);
+  assert.ok(performance.now() - start < 3000);
 });
