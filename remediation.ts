@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "4.1.0";
+export const policyVersion = "4.2.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -17,8 +17,36 @@ export type Action = {
   jurisdiction: string;
   source: string;
   checkedOn: string;
+  /** How far the source backs this advice. */
+  backing: Backing;
   letter?: string;
 };
+/**
+ * "read": the page was read and covers the advice. "part": only sections of a
+ * long guide were read. "unread": nobody could check the page automatically.
+ * "practice": common practice, the page covers the subject but not this step.
+ */
+export type Backing = "read" | "part" | "unread" | "practice";
+/** What the reader of a plan needs to know about the source of an advice. */
+export const backed = (
+  { backing, checkedOn }: Pick<Action, "backing" | "checkedOn">,
+  en: boolean,
+) =>
+  ({
+    read: [`page lue le ${checkedOn}`, `page read on ${checkedOn}`],
+    part: [
+      `guide lu en partie le ${checkedOn}`,
+      `guide partly read on ${checkedOn}`,
+    ],
+    unread: [
+      "lien officiel, contenu non vérifié",
+      "official link, content not checked",
+    ],
+    practice: [
+      "usage courant, non détaillé sur cette page",
+      "common practice, not detailed on this page",
+    ],
+  })[backing][en ? 1 : 0];
 export const horizons: readonly Pair[] = [
   ["Immédiatement", "Immediately"],
   ["Sous 24 h", "Within 24 hours"],
@@ -27,56 +55,71 @@ export const horizons: readonly Pair[] = [
   ["Sous 90 jours", "Within 90 days"],
   ["En continu", "Ongoing"],
 ];
+/**
+ * Address, date and, when the page could not be read in full that day, why:
+ * "unread" (it refuses automated reading or was down: a person must open it)
+ * or "part" (long guide, only the relevant sections were read).
+ */
 export const sources = {
   breach: [
     "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/que-faire-en-cas-de-fuite-de-donnees-personnelles",
-    "2026-12-22",
+    "2026-12-23",
   ],
   account: [
     "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/piratage-de-compte",
     "2026-12-21",
+    "unread",
   ],
   identity: [
     "https://www.cnil.fr/fr/comment-reagir-face-une-usurpation-didentite",
-    "2026-12-21",
+    "2026-12-23",
   ],
   iban: [
     "https://www.cnil.fr/fr/fuite-de-donnees-sur-internet-et-vol-de-votre-iban-comment-vous-proteger-si-vous-etes-concerne",
-    "2026-12-22",
+    "2026-12-23",
   ],
   debit: [
     "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/prelevements-bancaires-comment-vous-opposer-des-prelevements-indus",
     "2026-12-22",
+    "unread",
   ],
   ficoba: [
     "https://www.service-public.gouv.fr/particuliers/vosdroits/F2233",
-    "2026-12-22",
+    "2026-12-23",
   ],
   card: [
     "https://www.service-public.gouv.fr/particuliers/vosdroits/F31324",
-    "2026-12-21",
+    "2026-12-23",
   ],
   health: [
     "https://www.ameli.fr/assure/adresses-et-contacts/vos-paiements-vos-remboursements/consulter-vos-derniers-remboursements",
     "2026-12-21",
+    "unread",
   ],
   auth: [
     "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf#page=37",
-    "2026-12-21",
+    "2026-12-23",
+    "part",
   ],
-  help: ["https://17cyber.gouv.fr/", "2026-12-22"],
-  secrets: ["https://pages.nist.gov/800-63-4/sp800-63b.html", "2026-12-23"],
+  help: ["https://17cyber.gouv.fr/", "2026-12-22", "unread"],
+  secrets: [
+    "https://pages.nist.gov/800-63-4/sp800-63b.html",
+    "2026-12-23",
+    "part",
+  ],
   code: [
     "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it",
     "2026-12-23",
+    "unread",
   ],
   wallet: [
     "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0",
     "2026-12-23",
+    "unread",
   ],
-  watermark: ["https://filigrane.beta.gouv.fr/", "2026-12-23"],
+  watermark: ["https://filigrane.beta.gouv.fr/", "2026-12-23", "unread"],
   plate: [
-    "https://www.service-public.gouv.fr/particuliers/vosdroits/F34300",
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F34375",
     "2026-12-23",
   ],
   uk: ["https://www.ncsc.gov.uk/guidance/data-breaches", "2026-12-23"],
@@ -87,9 +130,13 @@ export const sources = {
   swiss: ["https://www.bacs.admin.ch/fr/piratage-fuite", "2026-12-23"],
   scam: [
     "https://www.cnil.fr/fr/spam-phishing-arnaques-signaler-pour-agir",
-    "2026-12-22",
+    "2026-12-23",
   ],
-  ukcredit: ["https://ico.org.uk/for-the-public/identity-theft/", "2026-12-23"],
+  ukcredit: [
+    "https://ico.org.uk/for-the-public/identity-theft/",
+    "2026-12-23",
+    "unread",
+  ],
   swisscredit: [
     "https://www.edoeb.admin.ch/fr/credit-et-encaissement",
     "2026-12-23",
@@ -97,12 +144,15 @@ export const sources = {
   eucredit: [
     "https://www.citizensinformation.ie/en/money-and-tax/personal-finance/loans-and-credit/your-credit-history/",
     "2026-12-23",
+    "unread",
   ],
   freeze: [
     "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
     "2026-12-22",
+    "unread",
   ],
 } as const;
+type Source = readonly [url: string, date: string, partly?: "unread" | "part"];
 export type Situation = {
   fraud: boolean;
   reuse: boolean;
@@ -147,6 +197,8 @@ type Entry = {
   verify: Pair;
   limits: Pair;
   letter?: string;
+  /** The cited page does not cover the advice itself. */
+  practice?: true;
   /** Kept in a plan where no breach is claimed. Others are left out. */
   preventive?: true;
 };
@@ -234,13 +286,14 @@ export const catalogue: readonly Entry[] = [
       "Report logged and evidence saved.",
     ],
     limits: [
-      "Un remboursement dépend de votre situation et de l’examen de la banque.",
-      "Any refund depends on your situation and the bank’s review.",
+      "En France, la banque rembourse un paiement par carte frauduleux au plus tard le jour ouvrable suivant votre contestation, sauf opposition tardive. Ailleurs, les règles varient.",
+      "In France, the bank refunds a fraudulent card payment by the end of the next working day after your dispute, unless you blocked the card late. Elsewhere, rules vary.",
     ],
     letter: "bank",
   },
   {
     id: "phished",
+    practice: true,
     when: 0,
     source: "scam",
     jurisdiction: "ANY",
@@ -269,8 +322,8 @@ export const catalogue: readonly Entry[] = [
       ],
     ],
     why: [
-      "Les fraudeurs utilisent souvent ces informations dans l’heure.",
-      "Scammers often use these details within the hour.",
+      "Les fraudeurs peuvent utiliser ces informations très vite.",
+      "Scammers can use these details very quickly.",
     ],
     verify: [
       "Banque prévenue et accès changés.",
@@ -321,8 +374,8 @@ export const catalogue: readonly Entry[] = [
       "Bank consulted, card blocked if needed.",
     ],
     limits: [
-      "L’opposition est irréversible et peut être facturée par certaines banques.",
-      "Blocking a card is permanent and some banks may charge for it.",
+      "Une opposition tardive peut faire refuser le remboursement. En France, si la banque est injoignable : 0 892 705 705, 24 h/24 (appel payant).",
+      "Blocking late can lead to a refused refund. In France, if the bank is unreachable: 0 892 705 705, 24/7 (paid call).",
     ],
   },
   {
@@ -428,8 +481,8 @@ export const catalogue: readonly Entry[] = [
     title: ["Vérifier vos opérations bancaires", "Review your bank activity"],
     steps: () => [
       [
-        "Contrôlez les prélèvements et virements récents dans votre espace habituel.",
-        "Check recent debits and transfers in your usual online banking.",
+        "Contrôlez les prélèvements, les virements et la liste des créanciers autorisés dans votre espace habituel.",
+        "Check debits, transfers and the list of authorized creditors in your usual online banking.",
       ],
       [
         "Signalez toute opération inconnue à votre banque.",
@@ -722,6 +775,7 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "work",
+    practice: true,
     when: 1,
     source: "breach",
     jurisdiction: "ANY",
@@ -868,8 +922,8 @@ export const catalogue: readonly Entry[] = [
     ],
     verify: ["Relevé vérifié.", "Statement reviewed."],
     limits: [
-      "En France, vous avez 13 mois pour contester, mais souvent 70 jours si le paiement part hors de l’Espace économique européen. N’attendez pas.",
-      "Deadlines vary. In France: 13 months, but often 70 days for payments outside the European Economic Area. Do not wait.",
+      "En France, un paiement par carte se conteste sous 13 mois, ou 70 jours s’il a été fait hors de l’Espace économique européen. N’attendez pas.",
+      "Deadlines vary. In France, a card payment can be disputed for 13 months, or 70 days if it was made outside the European Economic Area. Do not wait.",
     ],
     letter: "bank",
   },
@@ -907,7 +961,7 @@ export const catalogue: readonly Entry[] = [
     source: "ficoba",
     jurisdiction: "FR",
     group: identity,
-    applies: (f) => f.fraud && f.has(`${papers} ${account}`),
+    applies: (f) => (f.fraud || f.phished) && f.has(`${papers} ${account}`),
     title: [
       "Vérifier les comptes ouverts à votre nom",
       "Check accounts opened in your name",
@@ -928,8 +982,8 @@ export const catalogue: readonly Entry[] = [
     ],
     verify: ["Liste reçue et vérifiée.", "List received and checked."],
     limits: [
-      "Démarche utile en cas d’anomalie. L’administration ne la recommande pas sans mouvement suspect.",
-      "Useful when something is wrong. The tax authority does not advise it without suspicious activity.",
+      "Utile dès que vous suspectez une usurpation. Seuls les comptes ouverts en France y figurent.",
+      "Useful as soon as you suspect identity theft. It only lists accounts opened in France.",
     ],
   },
   {
@@ -961,6 +1015,7 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "pin",
+    practice: true,
     when: 0,
     source: "card",
     jurisdiction: "ANY",
@@ -1005,8 +1060,8 @@ export const catalogue: readonly Entry[] = [
     ],
     steps: () => [
       [
-        "Dans les réglages du compte, supprimez l’application d’authentification, puis ajoutez-la de nouveau : un nouveau secret est créé.",
-        "In the account settings, remove the authenticator app, then add it again: this creates a new secret.",
+        "Vérifiez d’abord que vous avez un autre moyen de connexion. Dans les réglages du compte, supprimez l’application d’authentification, puis ajoutez-la de nouveau : un nouveau secret est créé.",
+        "First check that you have another way to sign in. In the account settings, remove the authenticator app, then add it again: this creates a new secret.",
       ],
       [
         "Supprimez l’ancienne entrée de votre application, puis testez une connexion.",
@@ -1090,6 +1145,7 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "keys",
+    practice: true,
     when: 0,
     source: "secrets",
     jurisdiction: "ANY",
@@ -1325,6 +1381,7 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "alerts",
+    practice: true,
     when: 2,
     source: "breach",
     jurisdiction: "ANY",
@@ -1456,8 +1513,8 @@ export const catalogue: readonly Entry[] = [
     title: ["Demander une alerte de fraude", "Ask for a fraud alert"],
     steps: () => [
       [
-        "Contactez Equifax Canada et TransUnion Canada : demandez votre dossier de crédit et une alerte de fraude.",
-        "Contact Equifax Canada and TransUnion Canada: ask for your credit report and a fraud alert.",
+        "Prévenez votre banque et demandez de nouvelles cartes. Contactez Equifax Canada et TransUnion Canada : demandez votre dossier de crédit et une alerte de fraude.",
+        "Tell your bank and ask for new cards. Contact Equifax Canada and TransUnion Canada: ask for your credit report and a fraud alert.",
       ],
       [
         "Usage inconnu : prévenez le créancier, la police et le Centre antifraude du Canada.",
@@ -1519,8 +1576,8 @@ export const catalogue: readonly Entry[] = [
         "Request an extract from the debt enforcement office where you live.",
       ],
       [
-        "Demandez aux sociétés de renseignement de crédit les données qu’elles ont sur vous.",
-        "Ask credit information companies which data they hold about you.",
+        "Demandez aux sociétés de renseignement de crédit, à la ZEK et à l’IKO les données qu’elles ont sur vous.",
+        "Ask credit information companies, ZEK and IKO which data they hold about you.",
       ],
     ],
     why: [
@@ -1575,8 +1632,8 @@ export const catalogue: readonly Entry[] = [
     title: ["Signaler en Suisse", "Report it in Switzerland"],
     steps: () => [
       [
-        "Annoncez l’incident à l’Office fédéral de la cybersécurité : le formulaire donne une première évaluation.",
-        "Report the incident to the National Cyber Security Centre: the form gives a first assessment.",
+        "Bloquez le compte piraté, puis annoncez l’incident à l’Office fédéral de la cybersécurité.",
+        "Block the hacked account, then report the incident to the National Cyber Security Centre.",
       ],
       [
         "Compte piraté ou argent perdu : déposez une plainte pénale à la police.",
@@ -1584,8 +1641,8 @@ export const catalogue: readonly Entry[] = [
       ],
     ],
     why: [
-      "L’office conseille, la police enquête.",
-      "The centre advises, the police investigate.",
+      "L’office suit les tendances et informe, la police enquête.",
+      "The centre tracks trends and informs, the police investigate.",
     ],
     verify: ["Annonce ou plainte faite.", "Report or complaint made."],
     limits: [
@@ -1606,12 +1663,12 @@ export const catalogue: readonly Entry[] = [
     ],
     steps: () => [
       [
-        "Déposez plainte pour usurpation de plaque et gardez le récépissé.",
-        "Report number plate cloning to the police and keep the receipt.",
+        "Déposez plainte pour usurpation de plaque et gardez le récépissé. Radar automatique : demandez la photo et joignez-la à la plainte.",
+        "Report number plate cloning to the police and keep the receipt. Speed or red-light camera: request the photo and attach it to the report.",
       ],
       [
-        "Contestez l’amende avec ce récépissé, sans la payer, puis demandez un nouveau numéro sur le site de l’ANTS.",
-        "Dispute the fine with that receipt, without paying it, then request a new number on the ANTS website.",
+        "Contestez l’amende avec ce récépissé, sans la payer, dans les 45 jours suivant la réception de l’avis (30 jours si elle est majorée). Demandez ensuite un nouveau numéro sur le site de l’ANTS.",
+        "Dispute the fine with that receipt, without paying it, within 45 days of receiving the notice (30 days if it was increased). Then request a new number on the ANTS website.",
       ],
     ],
     why: [
@@ -1638,8 +1695,8 @@ export const catalogue: readonly Entry[] = [
     ],
     steps: () => [
       [
-        "Ne donnez jamais un code reçu par SMS ou affiché dans une application, même à « votre banque ».",
-        "Never share a code received by text or shown in an app, even with “your bank”.",
+        "Ne donnez jamais un code reçu par SMS ou affiché dans une application, même à « votre banque ». Ne validez aucune opération et ne faites aucun virement à la demande d’un appelant. Ne remettez jamais votre carte à un coursier.",
+        "Never share a code received by text or shown in an app, even with “your bank”. Never approve a transaction or make a transfer because a caller asks. Never hand your card to a courier.",
       ],
       [
         "Raccrochez, puis rappelez le numéro officiel que vous avez trouvé vous-même.",
@@ -1707,7 +1764,7 @@ export function recommend(
     .sort((a, b) => a.when - b.when || first(a.id) - first(b.id))
     .map((entry) => {
       const steps = entry.steps(facts).map(say);
-      const [source, checkedOn] = sources[entry.source];
+      const [source, checkedOn, partly] = sources[entry.source] as Source;
       return {
         id: entry.id,
         when: entry.when,
@@ -1722,6 +1779,7 @@ export function recommend(
         jurisdiction: places[entry.jurisdiction][lang],
         source,
         checkedOn,
+        backing: entry.practice ? "practice" : (partly ?? "read"),
         ...(entry.letter ? { letter: entry.letter } : {}),
       };
     });

@@ -8,7 +8,7 @@ import type { Country } from "../remediation.ts";
  * `seen` says how the official text was checked: "page" when the official page
  * was read, "extract" when only an official extract could be read.
  */
-export const lawVersion = "1.0.1";
+export const lawVersion = "1.1.0";
 type Pair = readonly [fr: string, en: string];
 export type Reference = { text: Pair; url: string; seen: "page" | "extract" };
 export type Law = {
@@ -69,8 +69,8 @@ export const laws: Record<Country, Law> = {
     authority: {
       name: ["CNIL", "CNIL"],
       before: [
-        "Pour une demande d’accès ou d’effacement, écrivez d’abord à l’organisme. La CNIL peut être saisie sans réponse après un mois, ou si la réponse ne vous satisfait pas.",
-        "For an access or erasure request, write to the organization first. You can turn to the CNIL if there is no reply after one month, or if the reply is unsatisfactory.",
+        "Pour une demande d’accès ou d’effacement, écrivez d’abord à l’organisme. La CNIL peut être saisie sans réponse après un mois, ou si, après avoir contesté sa réponse auprès de lui, le problème persiste.",
+        "For an access or erasure request, write to the organization first. You can turn to the CNIL if there is no reply after one month, or if the problem remains after you have contested its reply with it.",
       ],
       url: "https://www.cnil.fr/fr/plaintes",
     },
@@ -107,6 +107,14 @@ export const laws: Record<Country, Law> = {
         url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035430562",
         seen: "extract",
       },
+      {
+        text: [
+          "Service-Public : fraude à la carte bancaire",
+          "Service-Public: bank card fraud",
+        ],
+        url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F31324",
+        seen: "page",
+      },
     ],
   },
   EU: {
@@ -138,7 +146,7 @@ export const laws: Record<Country, Law> = {
         "Vous pouvez saisir l’autorité du pays où vous vivez ou travaillez, ou de celui où le problème a eu lieu. Beaucoup demandent que vous ayez d’abord écrit à l’organisme.",
         "You can turn to the authority where you live or work, or where the problem occurred. Many expect you to have written to the organization first.",
       ],
-      url: "https://www.edpb.europa.eu/about-edpb/about-edpb/members_en",
+      url: "https://www.edpb.europa.eu/about-edpb/our-members_en",
     },
     payment: {
       basis: [
@@ -212,7 +220,15 @@ export const laws: Record<Country, Law> = {
           "Data (Use and Access) Act 2025, section 76",
         ],
         url: "https://www.legislation.gov.uk/ukpga/2025/18/section/76",
-        seen: "extract",
+        seen: "page",
+      },
+      {
+        text: [
+          "Data Protection Act 2018, article 164A (réclamation)",
+          "Data Protection Act 2018, section 164A (complaint)",
+        ],
+        url: "https://www.legislation.gov.uk/ukpga/2018/12/section/164A",
+        seen: "page",
       },
       {
         text: ["ICO : faire effacer ses données", "ICO: get your data deleted"],
@@ -225,7 +241,7 @@ export const laws: Record<Country, Law> = {
           "Payment Services Regulations 2017, regulation 76",
         ],
         url: "https://www.legislation.gov.uk/uksi/2017/752/regulation/76",
-        seen: "extract",
+        seen: "page",
       },
     ],
   },
@@ -247,8 +263,8 @@ export const laws: Record<Country, Law> = {
       url: "https://reportfraud.ftc.gov/",
     },
     paymentNote: [
-      "Carte de débit ou compte : prévenez la banque aussitôt, et au plus tard 60 jours après l’envoi du relevé (Regulation E). Carte de crédit : écrivez à l’adresse des réclamations dans les 60 jours qui suivent le premier relevé concerné (Regulation Z).",
-      "Debit card or account: tell the bank at once, and at the latest 60 days after the statement was sent (Regulation E). Credit card: write to the billing inquiries address within 60 days of the first statement showing the charge (Regulation Z).",
+      "Carte de débit ou compte : prévenez la banque aussitôt, dans les 2 jours ouvrables si la carte est perdue ou volée, et au plus tard 60 jours après l’envoi du relevé (Regulation E). Carte de crédit : votre lettre doit parvenir à l’adresse des réclamations dans les 60 jours suivant l’envoi du premier relevé concerné (Regulation Z).",
+      "Debit card or account: tell the bank at once, within 2 business days if the card was lost or stolen, and at the latest 60 days after the statement was sent (Regulation E). Credit card: your letter must reach the billing inquiries address within 60 days after the first statement showing the charge was sent (Regulation Z).",
     ],
     references: [
       {
@@ -256,13 +272,13 @@ export const laws: Record<Country, Law> = {
           "Regulation E, 12 CFR 1005.6 et 1005.11",
           "Regulation E, 12 CFR 1005.6 and 1005.11",
         ],
-        url: "https://www.ecfr.gov/current/title-12/chapter-X/part-1005/subpart-A/section-1005.11",
-        seen: "extract",
+        url: "https://www.consumerfinance.gov/rules-policy/regulations/1005/6/",
+        seen: "page",
       },
       {
         text: ["Regulation Z, 12 CFR 1026.13", "Regulation Z, 12 CFR 1026.13"],
         url: "https://www.consumerfinance.gov/rules-policy/regulations/1026/13/",
-        seen: "extract",
+        seen: "page",
       },
       {
         text: [
@@ -277,8 +293,8 @@ export const laws: Record<Country, Law> = {
   CA: {
     name: ["Canada (LPRPDE)", "Canada (PIPEDA)"],
     applies: [
-      "Activité commerciale liée au Canada. Le Québec, l’Alberta et la Colombie-Britannique ont leur propre loi : retirez alors la référence.",
-      "Commercial activity linked to Canada. Quebec, Alberta and British Columbia have their own laws: remove the reference in that case.",
+      "Activité commerciale liée au Canada. Le Québec, l’Alberta et la Colombie-Britannique ont leur propre loi : retirez la référence, sauf pour une banque, un opérateur télécom, un transporteur aérien ou des données qui franchissent une frontière provinciale ou nationale.",
+      "Commercial activity linked to Canada. Quebec, Alberta and British Columbia have their own laws: remove the reference, except for a bank, telecom company, airline or data that crosses a provincial or national border.",
     ],
     access: {
       basis: [
@@ -299,7 +315,7 @@ export const laws: Record<Country, Law> = {
         "Écrivez d’abord au responsable de la vie privée de l’organisme. Au Québec, l’autorité est la Commission d’accès à l’information et ses délais sont plus courts.",
         "Write to the organization’s privacy officer first. In Quebec, the authority is the Commission d’accès à l’information and its deadlines are shorter.",
       ],
-      url: "https://www.priv.gc.ca/en/report-a-concern/file-a-formal-privacy-complaint/file-a-complaint-about-a-business/",
+      url: "https://www.priv.gc.ca/en/report-a-concern/",
     },
     paymentNote: [
       "Prévenez la banque aussitôt et relisez votre contrat de carte : aucun délai légal de remboursement n’a été trouvé.",
@@ -339,8 +355,8 @@ export const laws: Record<Country, Law> = {
     },
     erasure: {
       basis: [
-        "l’article 32 de la loi fédérale sur la protection des données (LPD)",
-        "Article 32 of the Federal Act on Data Protection (FADP)",
+        "l’article 32, al. 2, let. c, de la loi fédérale sur la protection des données (LPD)",
+        "Article 32(2)(c) of the Federal Act on Data Protection (FADP)",
       ],
     },
     authority: {
@@ -349,8 +365,8 @@ export const laws: Record<Country, Law> = {
         "the Federal Data Protection and Information Commissioner (FDPIC)",
       ],
       before: [
-        "Son formulaire demande que vous ayez d’abord écrit à l’organisme et attendu au moins un mois sans réponse, ou que vous contestiez sa réponse. Il ne tranche pas les litiges individuels.",
-        "Its form requires that you wrote to the organization first and waited at least one month without a reply, or that you contest the reply. It does not settle individual disputes.",
+        "Son formulaire demande que vous ayez d’abord écrit à l’organisme et attendu au moins un mois sans réponse, ou que vous ayez déjà contesté sa réponse auprès de lui sans résultat. Il ne tranche pas les litiges individuels.",
+        "Its form requires that you wrote to the organization first and waited at least one month without a reply, or that you already contested its reply with it without success. It does not settle individual disputes.",
       ],
       url: "https://www.edoeb.admin.ch/en/report-form-data-subjects",
     },
@@ -362,7 +378,7 @@ export const laws: Record<Country, Law> = {
       {
         text: ["LPD, articles 25 et 32", "FADP, Articles 25 and 32"],
         url: "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2022/491/20250707/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2022-491-20250707-fr-pdf-a.pdf",
-        seen: "extract",
+        seen: "page",
       },
     ],
   },

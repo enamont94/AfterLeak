@@ -1,3 +1,4 @@
+import { backed } from "./remediation";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { reveal } from "./Dashboard";
 import { horizonsOf, related } from "./lib/dashboard";
@@ -222,7 +223,7 @@ export function Actions({
                         <a href={x.source} target="_blank" rel="noreferrer">
                           {new URL(x.source).hostname.replace(/^www\./, "")}
                         </a>{" "}
-                        · {t("consulté le", "checked on")} {x.checkedOn}
+                        · {backed(x, en)}
                       </small>
                     </details>
                   </div>

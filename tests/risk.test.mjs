@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assess } from "../risk.ts";
-import { catalogue, horizons, sources } from "../remediation.ts";
+import { backed, catalogue, horizons, sources } from "../remediation.ts";
 import { definitions } from "../definitions.ts";
 import { laws } from "../lib/law.ts";
 import { allLetters } from "../lib/letters.ts";
@@ -154,7 +154,7 @@ test("letters claim no right, deadline or breach that is not established", () =>
     for (const r of references)
       assert.match(
         new URL(r.url).hostname,
-        /(?:cnil\.fr|legifrance\.gouv\.fr|europa\.eu|gov\.uk|ico\.org\.uk|\.gov|gc\.ca|canada\.ca|admin\.ch)$/,
+        /(?:cnil\.fr|legifrance\.gouv\.fr|service-public\.gouv\.fr|europa\.eu|gov\.uk|ico\.org\.uk|\.gov|gc\.ca|canada\.ca|admin\.ch)$/,
       );
 });
 
@@ -285,4 +285,19 @@ test("every category is defined in both languages", () => {
   for (const pair of Object.values(definitions))
     for (const text of pair) assert.ok(text.length > 10 && text.endsWith("."));
   assert.ok(taxonomy.length >= 80);
+});
+test("an advice never claims a source nobody could read", () => {
+  const all = run(
+    taxonomy.map((c) => c.id),
+    [],
+    { fraud: true, phished: true },
+  ).actions;
+  for (const a of all) {
+    const line = backed(a, true);
+    if (a.backing === "unread" || a.backing === "practice")
+      assert.doesNotMatch(line, /\d{4}/, a.id);
+    else assert.match(line, /read on \d{4}-\d\d-\d\d/, a.id);
+  }
+  assert.ok(all.some((a) => a.backing === "unread"));
+  assert.ok(all.some((a) => a.backing === "practice"));
 });

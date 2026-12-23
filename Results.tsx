@@ -7,7 +7,7 @@ import { advisories } from "./providers";
 import type { Case } from "./lib/case";
 import type { Origin } from "./risk";
 import { situationOf, situations } from "./lib/situation";
-import { policyVersion } from "./remediation";
+import { backed, policyVersion } from "./remediation";
 import { riskVersion } from "./risk";
 import { taxonomyVersion } from "./taxonomy";
 import type { Proposal } from "./lib/judge";
@@ -534,10 +534,12 @@ export function Results({
             )}
             <h3>{t("Sources", "Sources")}</h3>
             <ul>
-              {[...new Set(actions.map((a) => a.source))].map((s) => (
-                <li key={s}>
-                  {s} ({actions.find((a) => a.source === s)!.checkedOn})
-                </li>
+              {[
+                ...new Set(
+                  actions.map((a) => `${a.source} (${backed(a, en)})`),
+                ),
+              ].map((s) => (
+                <li key={s}>{s}</li>
               ))}
             </ul>
           </div>
