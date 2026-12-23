@@ -3,7 +3,7 @@
 // comes from a labelled corpus.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { order, weigh } from "../lib/arbiter.ts";
+import { clues, order, weigh } from "../lib/arbiter.ts";
 import weights from "../lib/arbiter-data.ts";
 import { judgeByRules } from "../lib/judge.ts";
 import { leaning } from "../lib/proposal.ts";
@@ -358,4 +358,19 @@ test("gift vouchers, rankings and parcel numbers are not bank or job data", () =
     ["card", "Les 16 chiffres de votre référence colis ont été divulgués."],
   ])
     assert.ok(!judgeByRules(text).some((f) => f.id === id), text);
+});
+test("the clues of an item come from its sentence and from what introduces a list", () => {
+  const bag = (text, id) =>
+    new Set(clues(text, new Map()).find((x) => x.id === id).clues);
+  const list = `Les données volées sont :\n- IBAN\n- mot de passe`;
+  assert.ok(bag(list, "iban").has("list"));
+  assert.ok(bag(list, "password").has("h:volees"));
+  // An ordinary line above does not introduce anything.
+  assert.ok(!bag("Bonjour\n- IBAN", "iban").has("h:bonjour"));
+  // Another item in the sentence becomes one neutral word; its own name goes.
+  const words = [
+    ...bag("Votre IBAN et votre mot de passe ont fuité.", "iban"),
+  ].join(" ");
+  assert.match(words, /zdata/);
+  assert.doesNotMatch(words, /passe/);
 });

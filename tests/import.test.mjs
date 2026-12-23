@@ -229,3 +229,38 @@ test("the wording reader matches the training script and keeps its levels", () =
     wording(unit.repeat(30000).slice(0, 30000), words);
   assert.ok(performance.now() - start < 3000);
 });
+test("raw UTF-8 headers, numeric entities and unknown names are decoded safely", () => {
+  const mail = parseEml(
+    new TextEncoder().encode(
+      "From: Société <a@exemple.fr>\r\nSubject: Données touchées\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p>l&#233;gal &#xE9;t&#xe9; a&#0;b &#x110000; &inconnu;</p>",
+    ),
+  );
+  assert.equal(mail.subject, "Données touchées");
+  assert.equal(mail.fromName, "Société");
+  assert.match(mail.text, /^légal été ab\s+&inconnu;$/);
+  assert.equal(
+    eml("From: a@b.fr\nSubject: =?ISO-8859-1?Q?R=E9ponse?=\n\nx").subject,
+    "Réponse",
+  );
+});
+test("only a real link to another site is noted, not an address in the text", () => {
+  const from = (body, type = "text/html") =>
+    inspect(
+      ...((m) => [m.text, m])(
+        eml(`From: a@banque.fr\nSubject: x\nContent-Type: ${type}\n\n${body}`),
+      ),
+    ).map((s) => s.id);
+  const foreign = (ids) => ids.includes("link-foreign");
+  assert.ok(foreign(from('<a href="https://autre.example/a">Lire</a>')));
+  assert.ok(!foreign(from('<a href="https://www.banque.fr/a">Lire</a>')));
+  assert.ok(!foreign(from("Voir cnil.fr pour vos droits.", "text/plain")));
+  assert.ok(foreign(from("Voir https://autre.example", "text/plain")));
+});
+test("a deadline pressing the reader is urgent, the organization's own is not", () => {
+  const urgent = (text) => inspect(text).some((s) => s.id === "urgency");
+  assert.ok(urgent("Répondez sous 24 heures."));
+  assert.ok(urgent("Reply within 48 hours."));
+  assert.ok(!urgent("Nous avons informé la CNIL sous 72 heures."));
+  assert.ok(!urgent("We notified the regulator within 72 hours."));
+  assert.ok(!urgent("Vous pouvez nous écrire."));
+});

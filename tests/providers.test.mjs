@@ -58,6 +58,23 @@ test("breach catalogue is validated and stripped", async () => {
   ])
     assert.equal(parseBreaches(bad), null, bad);
 });
+test("dates and flags come from the source, or stay empty", () => {
+  const read = (more) => parseBreaches(JSON.stringify([entry(more)]))[0];
+  assert.equal(read({ AddedDate: "2024-05-06T00:00:00Z" }).added, "2024-05-06");
+  for (const AddedDate of ["soon", 5, null])
+    assert.equal(read({ AddedDate }).added, "");
+  for (const [flag, field] of [
+    ["IsVerified", "verified"],
+    ["IsFabricated", "fabricated"],
+    ["IsSensitive", "sensitive"],
+    ["IsSpamList", "spamList"],
+  ]) {
+    assert.equal(read({ [flag]: true })[field], true, flag);
+    // Anything but a plain "true" is not a yes.
+    for (const v of [false, "true", 1])
+      assert.equal(read({ [flag]: v })[field], false, flag);
+  }
+});
 test("search is local, tolerant and ranked", () => {
   const all = parseBreaches(
     JSON.stringify([

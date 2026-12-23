@@ -104,7 +104,7 @@ export function inspect(text: string, mail?: Mail): Signal[] {
   }
 
   const sender = mail?.from.split("@")[1] ?? "";
-  const links = [
+  const links: { href: string; label: string; bare?: boolean }[] = [
     ...(mail?.links ?? []),
     // Addresses are often written without "https://".
     ...[
@@ -136,7 +136,7 @@ export function inspect(text: string, mail?: Mail): Signal[] {
     const shown = /(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,})/i.exec(label);
     if (shown && site(shown[1]) !== site(target))
       add("link-mismatch", "warning", shown[1] + " → " + target);
-    else if (sender && !("bare" in link) && site(sender) !== site(target))
+    else if (sender && !link.bare && site(sender) !== site(target))
       add("link-foreign", "note", target);
   }
   if (mail) {

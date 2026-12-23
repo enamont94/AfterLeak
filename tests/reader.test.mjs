@@ -446,3 +446,29 @@ test("failing to prevent a theft never clears the data", () => {
       assert.notEqual(found.status, "EXPLICITLY_EXCLUDED", text);
     }
 });
+test("each conclusion says where it comes from and how firm it is", () => {
+  const settled = (p, model) =>
+    settle(text, [{ ...reading("iban", p), model }]).find(
+      (x) => x.id === "iban",
+    );
+  // Reader and rules agree.
+  let f = settled([0.99, 0.01, 0, 0, 0, 0]);
+  assert.deepEqual(
+    [f.source, f.confidence, f.check, f.ruleId],
+    ["both", "high", false, "AL4-reader-iban"],
+  );
+  f = settled([0.9, 0.1, 0, 0, 0, 0]);
+  assert.deepEqual(
+    [f.source, f.confidence, f.check],
+    ["both", "medium", false],
+  );
+  // Sure, but the rules read something else: never "high".
+  f = settled([0.01, 0.99, 0, 0, 0, 0]);
+  assert.deepEqual([f.source, f.confidence], ["disagreement", "medium"]);
+  // In doubt: always a question, always "low".
+  f = settled([0.4, 0.05, 0.05, 0.5, 0, 0]);
+  assert.deepEqual([f.check, f.confidence], [true, "low"]);
+  // Without the download.
+  f = settled([0.99, 0.01, 0, 0, 0, 0], false);
+  assert.deepEqual([f.source, f.ruleId], ["rules", "AL5-weigh-iban"]);
+});
