@@ -1,5 +1,7 @@
 # User pilot protocol
 
+**For the first ten sessions, use the corrected protocol and scenarios in [PRE_USER_TEST_REVIEW](PRE_USER_TEST_REVIEW.md) (French).** Where the two differ, it replaces this page.
+
 **Status: pending. No participant has taken part and no result is claimed.** The maturity score gives this item zero points until it is done. Automated tests, AI reviews and demonstrations cannot replace participants.
 
 ## Participants
