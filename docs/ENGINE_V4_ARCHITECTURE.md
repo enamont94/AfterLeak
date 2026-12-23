@@ -1,6 +1,6 @@
 # Exposure engine 4
 
-Engine 4 finds data names with rules, then reads what the letter says about them with a small language model that runs on the device. The person settles what remains doubtful. The model is optional: without it, rules do the reading and ask more questions.
+Engine 4 finds data names with rules, then reads what the letter says about them with a small language model that runs on the device. The person settles what remains doubtful. The model is optional: without it, a small learned table does the reading and asks more questions.
 
 ```mermaid
 flowchart LR
@@ -9,7 +9,7 @@ flowchart LR
   D --> C[3 Find data names]
   C --> M{Model installed?}
   M -- yes --> R[4 Read claims: model]
-  M -- no --> E[4 Read claims: rules]
+  M -- no --> E[4 Read claims: clues and learned table]
   R --> J[5 Judge: accept, ask, set apart]
   E --> J
   J --> P[6 Person confirms or corrects]
@@ -26,6 +26,18 @@ flowchart LR
 | Judge            | `lib/judge.ts`                                          | [Safety policy](CLASSIFICATION_SAFETY.md). Attaches the sentences and the limits                                                                                              |
 | Not understood   | `lib/unread.ts`                                         | Lists members of a data list that no category recognizes                                                                                                                      |
 | Confirm          | `Review.tsx`                                            | Questions first, then accepted items, then mentions found in the advice                                                                                                       |
+
+### Without the download, since 0.9
+
+Hand-written rules had stopped improving: each new exception broke another. The default reading now works in three stages.
+
+1. **Clues.** For each mention of a data name, `lib/arbiter.ts` lists what surrounds it: verbs, negations, the role of the sentence, the clause, the section, and what the rules of `engine.ts` would answer.
+2. **A learned table.** `lib/arbiter-data.ts` holds one small weight per clue, learned from 3,181 notices. It is part of the page: nothing more to download, and the same text always gives the same answer. During training, the answer of the rules is hidden half of the time, so that the table does not simply repeat it.
+3. **A veto on good news.** `lib/cleared.ts` looks for anything that contests a denial: an exception, "most customers", "except you", a safety that is itself denied, an earlier belief, a reversal in the next sentence. If there is one, "spared" is not suggested; the person gets a neutral question, with the next sentence when it corrects the first.
+
+With the precise reader installed, its scores and those of the table are combined (70% and 30%).
+
+The table is trained by `research/arbiter.mjs`. Its scores order the answers; they are not probabilities.
 
 The model never writes text and never chooses an action. Instructions hidden in a notice cannot do more than shift one of six scores.
 

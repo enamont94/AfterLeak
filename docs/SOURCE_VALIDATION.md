@@ -28,6 +28,18 @@ Line by line, with the sentence found on each page: [advice](sources/advice-2026
 
 A child's data: the plan says that parents, as a rule, make requests for the child. The CNIL says so for [France](https://www.cnil.fr/fr/recommandation-2-encourager-les-mineurs-exercer-leurs-droits); this was not checked elsewhere.
 
+## Read for 0.9
+
+| Point                           | Official page                                                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Fake parcel messages            | [NCSC](https://www.ncsc.gov.uk/guidance/scam-missed-parcel-sms-messages)                                                             |
+| Infected device                 | [Swiss cyber security office](https://www.bacs.admin.ch/en/device-infected)                                                          |
+| Recovering a hacked account     | [NCSC](https://www.ncsc.gov.uk/guidance/recovering-a-hacked-account)                                                                 |
+| Changing an exposed card PIN    | [CFPB](https://www.consumerfinance.gov/archive/blog/four-steps-you-can-take-if-you-think-your-credit-or-debit-card-data-was-hacked/) |
+| Hacked account, steps in France | [Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F34010)                                                   |
+
+The FTC site refused automated reading during this check.
+
 ## First check, before 0.8.2
 
 |                     | Checked | Backed by the page |      Partly | Not covered by the page | Page not readable or fact not found |

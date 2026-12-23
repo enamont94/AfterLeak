@@ -18,7 +18,7 @@ Ranks are a judgment of the project, not a measurement. They need review by an i
 ## Rules
 
 1. **An exclusion always needs the person's agreement**, whatever the engine's confidence. The sentence is shown with the question.
-2. **An exclusion is not even suggested when the text gives a reason to doubt**: the rules read the opposite, the reader is below 90%, the sentence is a question, a correction or a retraction, or no word in it denies anything, or two denials cancel each other. The person is then asked what the sentence says, without a suggestion.
+2. **An exclusion is not even suggested when the text gives a reason to doubt**: the rules read the opposite, the reader is below 90%, the sentence is a question, a correction or a retraction, or no word in it denies anything, or two denials cancel each other, or the text names an exception, a doubt, a part of the customers only, or an earlier belief since corrected (`lib/cleared.ts`). The person is then asked what the sentence says, without a suggestion.
 3. **Every result quotes the notice.** Without a quote, nothing is concluded.
 4. **An unanswered question never counts as "excluded".** If the text leans towards exposure it counts as "possible"; otherwise as "unknown", and the plan suggests asking the organization.
 5. **A contradiction is always a question** and counts as "possible" until settled.
@@ -27,7 +27,9 @@ Ranks are a judgment of the project, not a measurement. They need review by an i
 8. **Data named only in advice** (credit bureaus, regulators, enrolment steps) is listed apart, with its sentence. It is not said to be safe.
 9. **Words that look like data but are not recognized are listed**, so that the person can add them.
 10. **Advice does not count as a claim.** When a sentence reports or denies something about an item, advice, questions and corrected statements about it are left out ([roles](DOCUMENT_UNDERSTANDING.md)).
-11. **Silence proves nothing.** Data absent from the letter is never described as spared.
+11. **Critical data named outside advice is never left as "unknown" in silence**: it always becomes a question.
+12. **"I do not know" leads somewhere.** Each critical item left in doubt brings its harmless precautions.
+13. **Silence proves nothing.** Data absent from the letter is never described as spared.
 
 The scores of the model are not probabilities that a claim is true. They only decide whether to ask.
 
