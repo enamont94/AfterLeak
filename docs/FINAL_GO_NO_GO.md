@@ -11,7 +11,7 @@
 
 **Why go.** It makes fewer of the errors that hurt people: 39 hidden exposures instead of 53 of 869, 1 wrong "excluded" proposal instead of 5, and a page that no longer freezes.
 
-**Why conditional.** The goals are missed ([benchmark](BENCHMARK_REPORT.md)), and one automatic answer in four is wrong on real letters. No person has tested the product, and no professional has read its advice.
+**Why conditional.** The goals are missed ([benchmark](BENCHMARK_REPORT.md)), and one automatic answer in four is wrong on real letters. The first eight real French texts reach 51%. No person has tested the product, and no professional has read its advice.
 
 **Did the engine improve?** On safety, yes. On overall accuracy, no: 87.2% against 89.1% on the same unseen texts, because it asks more open questions. New word lists cut the misses on known texts from 66 to 5, but only by a quarter on unseen ones. This approach is reaching its limit: real notices, then learned detection of data names, are the next lever.
 

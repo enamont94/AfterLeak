@@ -43,7 +43,8 @@ On texts the engine had never seen, sealed before the test and opened once:
 
 The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met.** On the same texts, version 0.7 scored a little higher (91.9% and 81.7%) but made more of the dangerous errors below. We chose safety.
 
-- **Real letters are harder:** 76.8% on 35 American letters already used for earlier versions, on the 46 types of data they are labelled for. One item in four accepted without a question was wrong. Real French letters have not been tested.
+- **Real letters are harder:** 76.8% on 35 American letters already used for earlier versions, on the 46 types of data they are labelled for. One item in four accepted without a question was wrong.
+- **First real French texts: 51%.** Eight public announcements only, so between 27% and 71%. It showed 30 of the 36 exposures, the 5 most sensitive included, and suggested no wrong exclusion. It also reported or questioned 14 items the texts do not mention as exposed.
 - **The worst error is calling exposed data "excluded".** So AfterLeak never does it alone: it shows the sentence and asks. It proposed this wrongly for 1 of 869 exposures, against 5 with version 0.7.
 - **It can also miss exposed data:** 39 of 869, against 53 with version 0.7. Words it does not recognize are listed, and you can always add an item.
 - **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages (measured for version 0.7, unchanged since).

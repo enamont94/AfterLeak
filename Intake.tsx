@@ -207,7 +207,8 @@ export function Intake({
   async function proceed() {
     if (!input.trim()) return document.getElementById("notice")?.focus();
     let readings;
-    if (reader === "present") {
+    // Someone quick may get here before the reader was found on the device.
+    if (reader === "present" || (reader === "absent" && (await installed()))) {
       setReader("reading");
       try {
         readings = await readLocally(unwrap(input));

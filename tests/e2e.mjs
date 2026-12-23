@@ -189,7 +189,10 @@ async function inspect(page, step) {
   assert.deepEqual(issues, [], step);
 }
 // The notice is read in the background: the next screen follows.
+// Its result moves the button down a little: click once it is there, or the
+// press and the release would land on two different places.
 const next = async (page) => {
+  await page.locator('.insight[aria-busy="false"]').waitFor();
   await page.locator("#notice-panel .primary").click();
   await page.locator(".review").waitFor({ timeout: 40000 });
 };
@@ -1413,22 +1416,24 @@ const names = Object.keys(checks).filter(
   (n) => !process.env.ONLY || n.startsWith(process.env.ONLY),
 );
 let failed = 0;
-// A few pages at a time keeps CI fast without starving the machine.
-const queue = [...names];
-await Promise.all(
-  [1, 2, 3].map(async () => {
-    for (let name; (name = queue.shift());) {
-      const start = Date.now();
-      try {
-        await checks[name]();
-        console.log("ok   " + name + " " + (Date.now() - start) + " ms");
-      } catch (e) {
-        failed++;
-        console.log("FAIL " + name + "\n" + (e.message ?? e).slice(0, 1500));
-      }
+// Checks that measure time run alone: other pages would slow them down.
+const timed = ["speed", "analysis-away", "vitals"];
+const run = async (queue) => {
+  for (let name; (name = queue.shift());) {
+    const start = Date.now();
+    try {
+      await checks[name]();
+      console.log("ok   " + name + " " + (Date.now() - start) + " ms");
+    } catch (e) {
+      failed++;
+      console.log("FAIL " + name + "\n" + (e.message ?? e).slice(0, 1500));
     }
-  }),
-);
+  }
+};
+await run(names.filter((n) => timed.includes(n)));
+// A few pages at a time keeps CI fast without starving the machine.
+const queue = names.filter((n) => !timed.includes(n));
+await Promise.all([1, 2, 3].map(() => run(queue)));
 await browser.close();
 main.stop();
 console.log(names.length - failed + "/" + names.length + " passed");

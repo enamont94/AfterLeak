@@ -23,7 +23,7 @@ Texts used to build and measure AfterLeak, in [evaluation/](../evaluation). Form
 ## Limits
 
 - **Every label was made by an AI agent.** Two of them agreed at 99.6% on `final-6`, but they can share the same mistakes. No person has checked them.
-- **Real letters are few, American and in English.** The goal of 200 real notices, French ones included, is not reached: we have no real French notice that we may reuse.
+- **Real texts are few.** The goal of 200 real notices is not reached: 114 American letters, and 8 French-language public announcements ([links and labels](../evaluation/real-fr-1.tsv), texts not copied). We have no personal letter in French.
 - **Older sets only know 46 categories.** They cannot show whether the newer ones are read correctly.
 - Fictional notices are shorter and cleaner than real ones, so scores on them are flattering.
 - Languages are roughly balanced between French and English. Mixed texts are rare.

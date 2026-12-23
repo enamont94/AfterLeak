@@ -40,6 +40,27 @@ Both corpora together, 320 unseen notices, 869 exposures, with the precise reade
 
 35 public American letters, opened for version 0.6: **no longer independent**. On the 46 categories labelled then: micro-F1 76.8, against 77.3 for 0.7 measured the same day with the same tool. 8 exposures of 172 are not shown, as before. **No progress.** About one item in four decided without a question is still wrong.
 
+## First real French texts
+
+Eight public announcements by France Travail and the governments of Quebec and Luxembourg, tested once with the frozen engine. [Labels and links](../evaluation/real-fr-1.tsv); the texts are not copied here. They are announcements to the public, longer and vaguer than a personal letter.
+
+| Measure, precise reader                                        |      0.7 |      0.8 |
+| -------------------------------------------------------------- | -------: | -------: |
+| Micro-F1 (0.8: 95% interval 27–71)                             |     48.9 | **51.1** |
+| Exposures shown                                                | 30 of 36 | 30 of 36 |
+| Critical exposures shown (social security numbers)             |   5 of 5 |   5 of 5 |
+| Exposed data proposed as excluded                              |        0 |        0 |
+| Items reported or questioned although not mentioned as exposed |       14 |       14 |
+
+**This is far below the 91% of fictional notices**, even if eight texts prove little.
+
+- **Seven statuses wrong in one text.** France Travail wrote that data was "likely to be disclosed" after it was viewed: the label says reported, the engine says possible.
+- **Six exposures missed**, such as "identifiant France Travail", a device list, a weekly pay amount and vague "professional contact details".
+- **Fourteen items too many.** Ordinary sentences of an announcement ("risk evaluation", "commission for access to information", "identity protection offered") are taken for data.
+- **Denials lost.** "Never give your password" next to "passwords are not affected" turns a clear exclusion into a question. Safe, but tiring.
+
+The labels were written before the test by the AI assistant that also helps write the code: **they are not independent.** No person checked them. These texts are now development data for 0.9. The engine was not changed after this test.
+
 ## Speed
 
 The rules now run away from the page. On a 30,000 character text built to be slow, the longest freeze fell from 1.3 s to about 0.06 s on the test machine. The browser check `analysis-away` fails above 0.4 s. A reading that lasts more than 15 seconds is stopped, and the page says that nothing is concluded.

@@ -8,6 +8,7 @@ A reliability release: no new category, no new screen.
 
 - When a sentence gives a reason to doubt, AfterLeak no longer suggests "excluded". It asks what the sentence says, without leaning either way.
 - The notice is read in the background. A text built to be slow no longer freezes the page.
+- Someone who goes on very quickly now gets the precise reader if it is already on the device.
 
 ### Added
 
@@ -17,6 +18,8 @@ A reliability release: no new category, no new screen.
 ### Measured
 
 On 320 unseen notices, with the precise reader and against 0.7: exposed data never shown, 39 instead of 53 of 869; proposed as excluded by mistake, 1 instead of 5.
+
+First test on real French texts: 51% on 8 public announcements. Too few to conclude, but far below the fictional notices.
 
 ### Known problems
 

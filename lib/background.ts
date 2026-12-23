@@ -2,6 +2,13 @@ import type { Analysis, Notice } from "./analysis";
 /** Talks to the analysis, which runs in its own worker on this device. */
 let worker: Worker | undefined;
 let last = 0;
+/** Readings under way. Stopping the worker ends them all, without an event. */
+const waiting = new Set<() => void>();
+function halt() {
+  worker?.terminate();
+  worker = undefined;
+  for (const give of waiting) give();
+}
 /** Far beyond any real letter: a text built to exhaust the analysis. */
 const patience = 15_000;
 export function analyseAway(notice: Notice, signal?: AbortSignal) {
@@ -14,14 +21,13 @@ export function analyseAway(notice: Notice, signal?: AbortSignal) {
     const stop = () => {
       clearTimeout(limit);
       active.removeEventListener("message", heard);
-      active.removeEventListener("error", broken);
-      signal?.removeEventListener("abort", broken);
+      active.removeEventListener("error", halt);
+      signal?.removeEventListener("abort", halt);
+      waiting.delete(give);
     };
     // A reading nobody waits for any more must not delay the next one.
-    const broken = () => {
+    const give = () => {
       stop();
-      active.terminate();
-      if (worker === active) worker = undefined;
       fail(new Error("analysis"));
     };
     const heard = ({
@@ -31,15 +37,13 @@ export function analyseAway(notice: Notice, signal?: AbortSignal) {
       stop();
       done(data.analysis);
     };
-    const limit = setTimeout(broken, patience);
+    const limit = setTimeout(halt, patience);
     active.addEventListener("message", heard);
-    active.addEventListener("error", broken);
-    signal?.addEventListener("abort", broken);
+    active.addEventListener("error", halt);
+    signal?.addEventListener("abort", halt);
+    waiting.add(give);
     active.postMessage({ id, ...notice });
   });
 }
 /** Release the text and the memory held by the analysis. */
-export function closeAnalysis() {
-  worker?.terminate();
-  worker = undefined;
-}
+export const closeAnalysis = halt;

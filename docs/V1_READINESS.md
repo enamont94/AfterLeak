@@ -7,7 +7,7 @@
 |   1 | Macro-F1 of 95% on an unseen corpus       | **No.** 85.8% by category ([benchmark](BENCHMARK_REPORT.md))                                                       | Code and real notices              |
 |   2 | 99% of critical exposures shown           | **No.** 93.8% (121 of 129)                                                                                         | Code and real notices              |
 |   3 | No critical exposure proposed as excluded | **No.** 0 of 129 with the precise reader, but 1 with the simple one. Fictional notices, labels unchecked by people | Code and real notices              |
-|   4 | Tested on real French notices             | **No**                                                                                                             | Volunteers                         |
+|   4 | Validated on real French notices          | **No.** 8 public announcements: 51% ([details](BENCHMARK_REPORT.md#first-real-french-texts)). No personal letter   | Volunteers                         |
 |   5 | Advice and official sources reviewed      | **No** professional review                                                                                         | A security or privacy professional |
 |   6 | Legal review, licence of the model        | **No** ([caution](ENGINE_V4_ARCHITECTURE.md#licence-caution))                                                      | A lawyer                           |
 |   7 | Real iPhone and Android                   | **No.** [Protocol ready](OPERATIONS.md#after-deployment)                                                           | Anyone with a phone                |

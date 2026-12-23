@@ -43,7 +43,8 @@ Sur des textes que le moteur n’avait jamais vus, scellés avant le test et ouv
 
 Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint.** Sur les mêmes textes, la version 0.7 obtenait un peu plus (91,9 % et 81,7 %), mais commettait davantage des erreurs dangereuses décrites ci-dessous. Nous avons choisi la prudence.
 
-- **Les vraies lettres sont plus difficiles :** 76,8 % sur 35 lettres américaines déjà utilisées pour les versions précédentes, sur les 46 types de données qui y sont annotés. Un résultat sur quatre retenu sans question y était faux. Aucune vraie lettre en français n’a été testée.
+- **Les vraies lettres sont plus difficiles :** 76,8 % sur 35 lettres américaines déjà utilisées pour les versions précédentes, sur les 46 types de données qui y sont annotés. Un résultat sur quatre retenu sans question y était faux.
+- **Premiers vrais textes en français : 51 %.** Seulement huit communiqués publics, donc entre 27 % et 71 %. Il a montré 30 des 36 expositions, dont les 5 plus sensibles, et n’a proposé aucune exclusion à tort. Il a aussi signalé ou mis en question 14 données que les textes ne disent pas exposées.
 - **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait donc jamais seul : il montre la phrase et vous interroge. Il l’a proposé à tort pour 1 exposition sur 869, contre 5 avec la version 0.7.
 - **Il peut aussi ne pas voir une donnée exposée :** 39 sur 869, contre 53 avec la version 0.7. Les mots qu’il ne reconnaît pas sont listés, et vous pouvez toujours ajouter une donnée.
 - **Alerte sur les arnaques :** 91 arnaques fictives sur 100 signalées, mais aussi 4 vrais messages sur 100 (mesure de la version 0.7, inchangée depuis).

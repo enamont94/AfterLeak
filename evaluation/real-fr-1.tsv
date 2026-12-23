@@ -1,0 +1,9 @@
+notice	publisher	labels	page
+lu1	Gouvernement du Luxembourg	phone:P email:P	https://gouvernement.lu/fr/actualites/toutes_actualites/communiques/2026/08-aout/07-incident-cybersecurite.html
+lu2	Gouvernement du Luxembourg	name:C phone:C email:C device:C	https://gouvernement.lu/fr/actualites/toutes_actualites/communiques/2026/03-mars/06-hpcn-ctie.html
+qc1	Gouvernement du Québec	name:C firstname:C ssn:C	https://www.quebec.ca/nouvelles/actualites/details/declaration-dun-bris-de-confidentialite-a-legard-de-donnees-personnelles-39424
+qc2	Gouvernement du Québec	-	https://www.quebec.ca/nouvelles/actualites/details/le-ministere-de-la-cybersecurite-et-du-numerique-a-pris-des-mesures-immediates-pour-proteger-les-employes-de-la-fonction-publique-apres-une-violation-de-la-confidentialite-57608
+qc3	Gouvernement du Québec	name:C firstname:C ssn:C birthdate:P income:P tax:X	https://www.quebec.ca/nouvelles/actualites/details/bris-de-confidentialite-a-legard-de-donnees-personnelles-demployes-de-revenu-quebec
+qc4	Gouvernement du Québec	name:P ssn:P address:P birthdate:P employeeid:P income:P loyalty:X	https://www.quebec.ca/nouvelles/actualites/details/la-saq-a-fait-lobjet-dune-tentative-de-piratage-informatique-externe
+ft1	France Travail	name:C firstname:C birthdate:C ssn:C customerid:C email:C address:C phone:C password:X bank:X	https://www.francetravail.org/accueil/communiques/2024/france-travail-et-cap-emploi-victimes-dune-cyberattaque.html?type=article
+ft2	France Travail	name:C firstname:C birthdate:C ssn:C customerid:C email:C address:C phone:C password:X bank:X	https://www.francetravail.org/accueil/communiques/2025/le-reseau-des-missions-locales-et-france-travail-appellent-a-la-vigilance-apres-un-acte-de-cyber-malveillance.html?type=article
