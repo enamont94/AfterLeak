@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "4.2.0";
+export const policyVersion = "4.3.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -100,6 +100,10 @@ export const sources = {
     "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-authentification_multifacteur_et_mots_de_passe.pdf#page=37",
     "2026-12-23",
     "part",
+  ],
+  passwords: [
+    "https://www.cnil.fr/fr/conseils-fuite-vol-donnees",
+    "2026-12-23",
   ],
   help: ["https://17cyber.gouv.fr/", "2026-12-22", "unread"],
   secrets: [
@@ -381,7 +385,7 @@ export const catalogue: readonly Entry[] = [
   {
     id: "password",
     when: 0,
-    source: "account",
+    source: "passwords",
     jurisdiction: "ANY",
     group: login,
     applies: (f) => f.has(secret) && !f.secured && f.purpose !== "password",
@@ -409,15 +413,20 @@ export const catalogue: readonly Entry[] = [
   {
     id: "reuse",
     when: 0,
-    source: "account",
+    source: "passwords",
     jurisdiction: "ANY",
     group: login,
-    applies: (f) => f.has(secret) && f.reuse && f.purpose !== "password",
+    // Never conditional on a box the person may not have seen.
+    applies: (f) => f.has(secret) && f.purpose !== "password",
     title: [
-      "Changer ce mot de passe partout ailleurs",
-      "Change this password everywhere else",
+      "Changer ce mot de passe partout où il sert",
+      "Change this password everywhere you use it",
     ],
-    steps: () => [
+    steps: (f) => [
+      [
+        "Changez-le sur chaque compte où vous utilisez le même mot de passe, avec un mot de passe différent à chaque fois.",
+        "Change it on every account where you use the same password, with a different one each time.",
+      ],
       [
         "Commencez par votre messagerie : elle permet de réinitialiser vos autres comptes.",
         "Start with your email account: it can reset your other accounts.",
@@ -426,6 +435,14 @@ export const catalogue: readonly Entry[] = [
         "Continuez par la banque, les impôts et les réseaux sociaux. Un gestionnaire de mots de passe facilite la suite.",
         "Continue with banking, taxes and social networks. A password manager makes the rest easier.",
       ],
+      ...(f.reuse
+        ? []
+        : [
+            [
+              "Il ne servait nulle part ailleurs ? Cochez cette action : elle est faite.",
+              "You used it nowhere else? Tick this action: it is done.",
+            ] as Pair,
+          ]),
     ],
     why: [
       "Un seul mot de passe connu peut ouvrir plusieurs comptes.",
@@ -1315,7 +1332,7 @@ export const catalogue: readonly Entry[] = [
   {
     id: "circulating",
     when: 0,
-    source: "account",
+    source: "passwords",
     jurisdiction: "ANY",
     group: login,
     preventive: true,

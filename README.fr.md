@@ -8,7 +8,7 @@
 
 Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulent ? AfterLeak vous aide à comprendre ce qui s’est passé, ce que vous risquez et quoi faire en premier. C’est gratuit, sans compte, et tout se passe dans votre navigateur, en français ou en anglais.
 
-> **Bêta publique, version 0.8.1-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
+> **Bêta publique, version 0.8.2-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
 
 ## Ce que vous pouvez faire
 

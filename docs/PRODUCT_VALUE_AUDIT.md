@@ -150,7 +150,7 @@ Rien n'est à supprimer avant le test : masquer d'abord, observer, puis décider
 
 ## 8. Cinq améliorations, par valeur et effort
 
-Aucune n'a été réalisée. Les deux premières répondent à un défaut mesuré ; les autres réduisent une incertitude.
+Au moment de l'audit, aucune n'était réalisée ; les points 1 et 2 sont corrigés en [0.8.2](#après-correction-version-082). Les deux premières répondent à un défaut mesuré ; les autres réduisent une incertitude.
 
 |   # | Action                                                                                       | Problème                                                                                                        | Effort                    |
 | --: | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------- |
@@ -180,6 +180,27 @@ Le résultat de la ligne 2 est optimiste : la liste a été choisie en partie su
 | Une page officielle ou un assistant fait aussi bien                | Réduire AfterLeak à une courte liste d'actions avec courriers, ou arrêter |
 
 L'objectif de 95 % de lecture exacte n'est pas le bon juge. Mieux vaut mesurer **la part de personnes qui font la bonne première action**, et la part de plans où une action urgente manque : 18 % aujourd'hui sur les vraies lettres.
+
+## Après correction, version 0.8.2
+
+Les points 1 et 2 sont corrigés. **Ces chiffres sont simulés : aucun utilisateur n'a été observé.** Mêmes 61 vraies lettres, même analyse. Le bon plan contient maintenant toujours le conseil sur le mot de passe réutilisé ; la ligne « avant » est donc recalculée et diffère un peu du tableau de la partie 1.
+
+| Situation simulée                                   | Plans complets | Actions urgentes manquantes | Actions en trop | Gestes par lettre |
+| --------------------------------------------------- | -------------: | --------------------------: | --------------: | ----------------: |
+| Avant, sans répondre                                |      41 sur 61 |                  18 sur 195 |              12 |                 0 |
+| Après, sans répondre                                |             43 |                          16 |              12 |                 0 |
+| Avant, bonnes réponses aux questions                |             38 |                          13 |               4 |               1,1 |
+| Après, bonnes réponses, rien coché de plus          |             40 |                          11 |               4 |               1,1 |
+| Après, et tous les oublis visibles cochés           |             46 |                           5 |               4 |               1,2 |
+| **Après, et tous les oublis des 19 données cochés** |         **49** |                       **2** |           **4** |           **1,7** |
+| Même chose, mais la personne voit 8 oublis sur 10   |             47 |                         3,4 |              23 |               2,0 |
+| Même chose, mais elle n'en voit que la moitié       |             45 |                         6,1 |              23 |               1,8 |
+
+- « Complet » : aucune action ne manque ; il peut y en avoir en trop. « Gestes » : réponses et cases, sans les boutons pour avancer.
+- Les deux dernières lignes supposent aussi 2 % de cases cochées à tort. **C'est le revers de la liste : des actions en trop,** 23 au lieu de 4, et 52 avec 5 % d'erreurs. Ces taux sont inventés ; seule l'observation donnera les vrais.
+- Sur les 8 communiqués français, avec de bonnes réponses : 3 plans complets avant, 8 après ; 4 actions urgentes manquantes avant, 0 après. Huit textes ne prouvent pas grand-chose, et la liste a été choisie en partie sur eux.
+- **Longueur sur téléphone, trois cas :** la vérification passe de 3,0–4,7 à 3,0–4,5 écrans, avec environ 50 mots de plus. Le plan ne change que si un mot de passe est exposé : 12,3 écrans au lieu de 11,7. Il n'a pas été raccourci, comme décidé.
+- **Cohérence :** un test automatique vérifie que les ajouts et les « Je ne sais pas » arrivent bien dans le plan, le tableau de bord, le texte et la partie imprimée en PDF, et qu'une case vide n'écarte rien.
 
 ## Méthode
 

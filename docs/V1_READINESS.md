@@ -1,6 +1,6 @@
 # Road to version 1.0
 
-23 December 2026. **Not ready: 2 conditions of 12 are met.** Version 0.8.1-beta.1 is a public beta.
+23 December 2026. **Not ready: 2 conditions of 12 are met.** Version 0.8.2-beta.1 is a public beta.
 
 |   # | Condition                                 | State                                                                                                                                  | Who can lift it                    |
 | --: | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -8,7 +8,7 @@
 |   2 | 99% of critical exposures shown           | **No.** 93.8% (180 of 192); 96.2% on real letters                                                                                      | Code and real notices              |
 |   3 | No critical exposure proposed as excluded | **Not yet.** 0 of 192 in this test, with and without the reader. Labels unchecked by people                                            | People to check the labels         |
 |   4 | Validated on real French notices          | **No.** 16 public announcements in two tests: 51%, then 42%. No personal letter                                                        | Volunteers                         |
-|   5 | Advice and official sources reviewed      | **No** professional review. 29 of 45 actions compared with their page, 16 pages to open by hand ([details](SOURCE_VALIDATION.md))      | A security or privacy professional |
+|   5 | Advice and official sources reviewed      | **No** professional review. 32 of 45 actions compared with their page, 13 pages to open by hand ([details](SOURCE_VALIDATION.md))      | A security or privacy professional |
 |   6 | Legal review, licence of the model        | **No** ([caution](ENGINE_V4_ARCHITECTURE.md#licence-caution))                                                                          | A lawyer                           |
 |   7 | Real iPhone and Android                   | **No.** [Protocol ready](OPERATIONS.md#after-deployment)                                                                               | Anyone with a phone                |
 |   8 | Chromium, Firefox and WebKit engines      | **Yes**, on every push                                                                                                                 | —                                  |

@@ -16,6 +16,8 @@ export type Context = {
   blocked: boolean;
   /** Two-factor authentication is already on. */
   mfa: boolean;
+  /** The person does not know whether other data was affected. */
+  unsure: boolean;
   age: Age;
   country: Country;
 };
@@ -682,7 +684,9 @@ export function assess(
   const actions = recommend(
     en,
     all,
-    origin.unresolved || possible.some((k) => !certain.has(k)),
+    origin.unresolved ||
+      context.unsure ||
+      possible.some((k) => !certain.has(k)),
     {
       ...context,
       purpose: origin.purpose,

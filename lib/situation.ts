@@ -21,6 +21,8 @@ export type Known = {
   conflicting: string[];
   excluded: string[];
   unknown: string[];
+  /** The person does not know whether other data was affected. */
+  unsure?: boolean;
 };
 export function situationOf(k: Known): SituationId {
   if (k.purpose !== "incident") return k.purpose;
@@ -29,7 +31,7 @@ export function situationOf(k: Known): SituationId {
   if (k.confirmed.length) return "reported";
   if (k.conflicting.length) return "conflicting";
   if (k.possible.length) return "possible";
-  if (k.unknown.length || !k.excluded.length) return "unclear";
+  if (k.unknown.length || k.unsure || !k.excluded.length) return "unclear";
   return "excluded";
 }
 type Pair = readonly [fr: string, en: string];
@@ -126,3 +128,8 @@ export const situations: Record<
     ],
   },
 };
+/** Said wherever the situation is: on the plan, in the PDF and in the text. */
+export const notSure: Pair = [
+  "Vous ne savez pas si d’autres données sont touchées. Le plan peut donc être incomplet : posez la question à l’organisme.",
+  "You do not know whether other data was affected. The plan may therefore be incomplete: ask the organization.",
+];

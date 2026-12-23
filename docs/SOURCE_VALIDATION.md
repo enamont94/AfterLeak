@@ -4,11 +4,13 @@ Checked on 23 December 2026 by AI agents, against the official pages as download
 
 Line by line, with the sentence found on each page: [advice](sources/advice-2026-12-23.tsv), [law](sources/law-2026-12-23.tsv). Both files describe the texts **before** the corrections below.
 
+**Update, 0.8.2:** the three actions about changing an exposed password now rest on a [CNIL page](https://www.cnil.fr/fr/conseils-fuite-vol-donnees) that was read: change your passwords, start with the most important services, do not use one password for several services, keep them in a manager, turn on two-factor authentication. Changing the same password on your other accounts is said in so many words by the British [NCSC](https://www.ncsc.gov.uk/guidance/data-breaches). Passkeys and hashes are our additions.
+
 ## Result
 
 |                     | Checked | Backed by the page |      Partly | Not covered by the page | Page not readable or fact not found |
 | ------------------- | ------: | -----------------: | ----------: | ----------------------: | ----------------------------------: |
-| Actions of the plan |      45 |                  5 |          19 |                       5 |                                  16 |
+| Actions of the plan |      45 |                  5 |          22 |                       5 |                                  13 |
 | Legal points        |      48 |                 28 | 7 imprecise |                       — |                                  13 |
 
 No action was contradicted by its source, and no legal point was wrong. "Partly" often means that the page backs the main step, not every detail.
@@ -46,20 +48,20 @@ Each action shows one of four notes, on screen, and the PDF repeats it with the 
 
 They refuse automated reading. This was not bypassed.
 
-| Site                                                                      | Used by                                                           |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| cybermalveillance.gouv.fr, hacked account page                            | `password`, `reuse`, `session`, `apps`, `question`, `circulating` |
-| 17cyber.gouv.fr                                                           | `respond`, `extortion`                                            |
-| economie.gouv.fr, direct debits                                           | `statement`                                                       |
-| ameli.fr, reimbursements                                                  | `reimbursements`                                                  |
-| consumer.ftc.gov                                                          | `freeze`, `code`                                                  |
-| investor.gov                                                              | `wallet`                                                          |
-| ico.org.uk                                                                | `credit-uk`, UK letters                                           |
-| citizensinformation.ie                                                    | `credit-eu`                                                       |
-| filigrane.beta.gouv.fr (down that day)                                    | `watermark`                                                       |
-| legifrance.gouv.fr, eur-lex.europa.eu, laws-lois.justice.gc.ca, canada.ca | Letters for France, the EU and Canada                             |
+| Site                                                                      | Used by                               |
+| ------------------------------------------------------------------------- | ------------------------------------- |
+| cybermalveillance.gouv.fr, hacked account page                            | `session`, `apps`, `question`         |
+| 17cyber.gouv.fr                                                           | `respond`, `extortion`                |
+| economie.gouv.fr, direct debits                                           | `statement`                           |
+| ameli.fr, reimbursements                                                  | `reimbursements`                      |
+| consumer.ftc.gov                                                          | `freeze`, `code`                      |
+| investor.gov                                                              | `wallet`                              |
+| ico.org.uk                                                                | `credit-uk`, UK letters               |
+| citizensinformation.ie                                                    | `credit-eu`                           |
+| filigrane.beta.gouv.fr (down that day)                                    | `watermark`                           |
+| legifrance.gouv.fr, eur-lex.europa.eu, laws-lois.justice.gc.ca, canada.ca | Letters for France, the EU and Canada |
 
-Start with the first line: six actions depend on it.
+Start with the first line: three actions depend on it.
 
 ## Known gaps
 

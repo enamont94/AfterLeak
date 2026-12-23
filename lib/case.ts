@@ -41,6 +41,7 @@ export const emptyContext: Context = {
   phished: false,
   blocked: false,
   mfa: false,
+  unsure: false,
   age: "",
   country: "FR",
 };
@@ -116,6 +117,7 @@ export function restore(raw: unknown): Case {
       phished: context.phished === true,
       blocked: context.blocked === true,
       mfa: context.mfa === true,
+      unsure: context.unsure === true,
       age: ages.includes(context.age as Age) ? (context.age as Age) : "",
       country: countries.includes(context.country as Country)
         ? (context.country as Country)

@@ -6,7 +6,7 @@ import { Letters } from "./Letters";
 import { advisories } from "./providers";
 import type { Case } from "./lib/case";
 import type { Origin } from "./risk";
-import { situationOf, situations } from "./lib/situation";
+import { notSure, situationOf, situations } from "./lib/situation";
 import { backed, policyVersion } from "./remediation";
 import { riskVersion } from "./risk";
 import { taxonomyVersion } from "./taxonomy";
@@ -78,6 +78,7 @@ export function Results({
     conflicting,
     excluded,
     unknown,
+    unsure: context.unsure,
   });
   const { name: state, happened, means } = situations[situation];
   // Contradictory claims are handled as a possible exposure.
@@ -171,6 +172,7 @@ export function Results({
           <small>{state[en ? 1 : 0]}</small>
           <p>{t(...happened)}</p>
           <p className={file.suspect ? "problem" : undefined}>{t(...means)}</p>
+          {incident && context.unsure && <p>{t(...notSure)}</p>}
         </section>
         <div className="next-action" aria-live="polite">
           {todo.length ? (
@@ -434,7 +436,11 @@ export function Results({
         <Delivery
           en={en}
           name={name}
-          situation={state[en ? 1 : 0] + ". " + happened[en ? 1 : 0]}
+          situation={[
+            state[en ? 1 : 0] + ".",
+            happened[en ? 1 : 0],
+            ...(incident && context.unsure ? [notSure[en ? 1 : 0]] : []),
+          ].join(" ")}
           rows={actions.map((x) => ({
             priority: x.priority,
             title: x.title,

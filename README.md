@@ -8,7 +8,7 @@
 
 You received a breach notice, or you wonder if your data leaked? AfterLeak helps you understand what happened, what you risk and what to do first. It is free, needs no account and works in your browser, in English and French.
 
-> **Public beta, version 0.8.1-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
+> **Public beta, version 0.8.2-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
 
 ## What you can do
 

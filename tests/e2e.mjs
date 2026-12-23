@@ -1184,6 +1184,51 @@ checks["open-question"] = () =>
     await inspect(page, "open question");
   });
 
+// What the analysis missed can be added at a tap, and doubt can be said.
+checks["usual-data"] = () =>
+  visit(async ({ page }) => {
+    await page.locator("#notice").fill("Votre IBAN a été volé.");
+    await page.locator("#notice-panel .primary").click();
+    await page.locator(".review").waitFor();
+    const pick = (id) => page.locator(`[data-pick=${id}] input`);
+    // Already found: not offered twice.
+    assert.equal(await pick("iban").count(), 0);
+    assert.equal(await page.locator(".pick:visible").count(), 8);
+    assert.equal(await page.locator(".pick :checked").count(), 0);
+    await pick("password").check();
+    await pick("phone").check();
+    await pick("phone").uncheck();
+    await page.locator(".frequent summary").click();
+    await pick("licence").check();
+    await page.getByLabel("Permis de conduire").last().selectOption("UNKNOWN");
+    await page.locator("#unsure").check();
+    await inspect(page, "usual data");
+    await page.locator(".review .primary").click();
+    await page.locator("#timeline").waitFor();
+    const has = (id) => page.locator(`[data-action=${id}]`).count();
+    assert.ok((await has("password")) && (await has("reuse")));
+    assert.ok((await has("clarify")) && !(await has("phone")));
+    const rows = await page.locator("#reviewed").textContent();
+    assert.match(rows, /Déclarées[^É]*Mot de passe/);
+    assert.match(rows, /ÉcartéesAucune/);
+    assert.match(rows, /À préciserPermis de conduire/);
+    assert.match(
+      await page.locator("#reasons").textContent(),
+      /ajouté par vous/,
+    );
+    assert.match(
+      await page.locator(".situation").innerText(),
+      /ne savez pas si d’autres données/,
+    );
+    const [text] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("a[download]").click(),
+    ]);
+    const body = readFileSync(await text.path(), "utf8");
+    assert.match(body, /partout où il sert/);
+    assert.match(body, /ne savez pas si d’autres données/);
+  });
+
 // The dashboard. Every figure is compared with the plan on the page.
 const story =
   "Votre nom, votre adresse e-mail, votre numéro de téléphone et votre IBAN ont été volés. Votre mot de passe a pu être consulté. Votre carte bancaire n’est pas concernée.";

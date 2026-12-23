@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.2-beta.1 — 23 December 2026
+
+Two fixes from the [product value audit](docs/PRODUCT_VALUE_AUDIT.md). The engine and the list of categories are unchanged.
+
+### Fixed
+
+- When a password is exposed, the plan always says to change it everywhere it is used, with a different one each time. This no longer depends on an optional box. The official page behind this advice is now one we could read.
+- What the analysis missed is easier to add: common types of data are shown as boxes to tick instead of closed lists. The other categories are still there, one tap away.
+- "I do not know" is now a clear answer, for one item or for the rest. The plan then says it may be incomplete and suggests asking the organization. An unticked item is never treated as unaffected.
+
+### Measured
+
+A simulation on the same 61 real letters, not a user test. [Results](docs/PRODUCT_VALUE_AUDIT.md#après-correction-version-082).
+
 ## 0.8.1-beta.1 — 23 December 2026
 
 Evidence and trust: no new category, feature or animation.

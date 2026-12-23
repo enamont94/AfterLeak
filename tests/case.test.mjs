@@ -51,7 +51,7 @@ test("imported cases are rebuilt from known fields only", () => {
       evil: "CONFIRMED_EXPOSURE",
       email: "<x>",
     },
-    context: { fraud: "yes", reuse: true },
+    context: { fraud: "yes", reuse: true, unsure: "yes" },
     done: ["bank", "bank", "nope", 3],
     notes: "n".repeat(10000),
     history: [{ at: "x", what: "ok" }, null, { what: 5 }],
@@ -66,6 +66,7 @@ test("imported cases are rebuilt from known fields only", () => {
     phished: false,
     blocked: false,
     mfa: false,
+    unsure: false,
     age: "",
     country: "FR",
   });

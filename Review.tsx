@@ -1,6 +1,7 @@
 import { definitions } from "./definitions";
 import { taxonomy, type Status } from "./engine";
 import type { Case, Selections } from "./lib/case";
+import { frequent, usual } from "./lib/common";
 import type { Proposal } from "./lib/judge";
 import type { Age, Context } from "./risk";
 import { category, groupNames, labels, provenance, translate } from "./ui";
@@ -58,6 +59,22 @@ export function Review({
   const waiting = findings.filter((f) => f.check);
   const read = findings.filter((f) => !f.check && !f.cited);
   const cited = findings.filter((f) => f.cited);
+  const listed = new Set(findings.filter((f) => !f.cited).map((f) => f.id));
+  const missing = (ids: string[]) => ids.filter((id) => !listed.has(id));
+  const added = missing([...usual, ...frequent]).filter((id) => choices[id]);
+  // A tick repeats what the message says. No tick says nothing at all.
+  const pick = (id: string) => (
+    <label key={id} className="pick" data-pick={id}>
+      <input
+        type="checkbox"
+        checked={!!choices[id]}
+        onChange={(e) =>
+          update(id, e.target.checked ? "CONFIRMED_EXPOSURE" : "")
+        }
+      />
+      {category(id, en)}
+    </label>
+  );
   function control(id: string, title = category(id, en)) {
     return (
       <label className="scope">
@@ -69,7 +86,9 @@ export function Review({
           <option value="">{t("Non sélectionnée", "Not selected")}</option>
           {Object.entries(labels).map(([v, pair]) => (
             <option key={v} value={v}>
-              {pair[en ? 1 : 0]}
+              {v === "UNKNOWN"
+                ? t("Je ne sais pas", "I do not know")
+                : pair[en ? 1 : 0]}
             </option>
           ))}
         </select>
@@ -211,12 +230,20 @@ export function Review({
         ) : (
           <p>
             {t(
-              "Aucune suggestion automatique. Sélectionnez les données connues ou continuez sans sélection pour un plan général.",
-              "No automatic suggestions. Select what you know or continue without selecting anything for a general plan.",
+              "Aucune donnée repérée. Cochez celles que vous connaissez, ou continuez sans rien cocher pour un plan général.",
+              "No data found. Tick what you know, or continue without ticking anything for a general plan.",
             )}
           </p>
         )}
-        <h2>{t("Autres données", "Other data")}</h2>
+        <h2>
+          {t("D’autres données sont-elles citées ?", "Is other data named?")}
+        </h2>
+        <p>
+          {t(
+            "Cochez ce que votre message dit touché. Une donnée non cochée n’est pas forcément épargnée.",
+            "Tick what your message says was affected. An item left unticked is not necessarily safe.",
+          )}
+        </p>
         {unread.length > 0 && (
           <div className="unread">
             <p>
@@ -234,6 +261,35 @@ export function Review({
             </ul>
           </div>
         )}
+        <div className="picks">{missing(usual).map(pick)}</div>
+        {missing(frequent).length > 0 && (
+          <details className="family frequent">
+            <summary>
+              {t("Aussi : ", "Also: ")}
+              {missing(frequent)
+                .map((id) => category(id, en).toLowerCase())
+                .join(", ")}
+            </summary>
+            <div className="picks">{missing(frequent).map(pick)}</div>
+          </details>
+        )}
+        {added.map((id) => (
+          <div key={id}>{control(id)}</div>
+        ))}
+        <label className="item">
+          <input
+            id="unsure"
+            type="checkbox"
+            checked={context.unsure}
+            onChange={(e) =>
+              setContext({ ...context, unsure: e.target.checked })
+            }
+          />
+          {t(
+            "Je ne sais pas si d’autres données sont touchées.",
+            "I do not know whether other data was affected.",
+          )}
+        </label>
         {cited.length > 0 && (
           <details className="family cited">
             <summary>
@@ -256,25 +312,35 @@ export function Review({
             ))}
           </details>
         )}
-        {groupNames.map((names, i) => {
-          const items = taxonomy.filter(
-            (row) =>
-              row.group === i &&
-              !findings.some((f) => f.id === row.id && !f.cited),
-          );
-          if (!items.length) return null;
-          const selected = items.filter((row) => choices[row.id]).length;
-          return (
-            <details key={i} className="family">
-              <summary>
-                {names[en ? 1 : 0]} {selected ? " · " + selected : ""}
-              </summary>
-              {items.map((item) => (
-                <div key={item.id}>{control(item.id)}</div>
-              ))}
-            </details>
-          );
-        })}
+        <details className="family">
+          <summary>
+            {t(
+              "Autre chose ? Toutes les catégories",
+              "Something else? All categories",
+            )}
+          </summary>
+          {groupNames.map((names, i) => {
+            const items = taxonomy.filter(
+              (row) =>
+                row.group === i &&
+                !listed.has(row.id) &&
+                !usual.includes(row.id) &&
+                !frequent.includes(row.id),
+            );
+            if (!items.length) return null;
+            const selected = items.filter((row) => choices[row.id]).length;
+            return (
+              <details key={i} className="family">
+                <summary>
+                  {names[en ? 1 : 0]} {selected ? " · " + selected : ""}
+                </summary>
+                {items.map((item) => (
+                  <div key={item.id}>{control(item.id)}</div>
+                ))}
+              </details>
+            );
+          })}
+        </details>
         {Object.values(choices).some(
           (x) => x === "UNKNOWN" || x === "CONTRADICTORY_INFORMATION",
         ) && (

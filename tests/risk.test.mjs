@@ -5,8 +5,9 @@ import { backed, catalogue, horizons, sources } from "../remediation.ts";
 import { definitions } from "../definitions.ts";
 import { laws } from "../lib/law.ts";
 import { allLetters } from "../lib/letters.ts";
-import { situations } from "../lib/situation.ts";
+import { situationOf, situations } from "../lib/situation.ts";
 import { taxonomy } from "../taxonomy.ts";
+import { frequent, usual } from "../lib/common.ts";
 const clean = {
   fraud: false,
   reuse: false,
@@ -78,6 +79,50 @@ test("reuse, changed passwords and fraud change priorities", () => {
   assert.ok(keys(reuse).includes("session"));
   assert.equal(run(["email"], [], { fraud: true }).rank, 4);
   assert.ok(!keys(run(["iban"])).includes("card"));
+});
+test("an exposed password always calls for a change wherever it is used", () => {
+  for (const id of ["password", "hash"])
+    for (const possible of [false, true]) {
+      const plan = possible ? run([], [id]) : run([id]);
+      const reuse = plan.actions.find((a) => a.id === "reuse");
+      assert.ok(reuse, id + " without the optional box");
+      assert.equal(reuse.when, 0);
+      assert.match(reuse.action, /même mot de passe|same password/);
+      assert.ok(keys(plan).includes("password") && keys(plan).includes("mfa"));
+      assert.equal(reuse.backing, "read");
+    }
+  assert.ok(!keys(run(["email"])).includes("reuse"));
+  assert.match(
+    run(["password"], [], { reuse: true }).actions.find((a) => a.id === "reuse")
+      .action,
+    /^(?!.*(?:Cochez cette action|Tick this action))/,
+  );
+});
+test("not knowing asks the organization and clears nothing", () => {
+  assert.ok(!keys(run(["iban"])).includes("clarify"));
+  const unsure = run(["iban"], [], { unsure: true });
+  assert.ok(keys(unsure).includes("clarify"));
+  assert.deepEqual(
+    keys(unsure).filter((k) => k !== "clarify"),
+    keys(run(["iban"])),
+  );
+  const known = {
+    purpose: "incident",
+    suspect: false,
+    confirmed: [],
+    possible: [],
+    conflicting: [],
+    excluded: ["card"],
+    unknown: [],
+  };
+  assert.equal(situationOf(known), "excluded");
+  assert.equal(situationOf({ ...known, unsure: true }), "unclear");
+});
+test("the 19 usual items are existing categories, listed once", () => {
+  const ids = [...usual, ...frequent];
+  assert.equal(ids.length, 19);
+  assert.equal(new Set(ids).size, 19);
+  assert.ok(ids.every((id) => taxonomy.some((x) => x.id === id)));
 });
 test("no wording presents the level as a probability", () => {
   const text = JSON.stringify([

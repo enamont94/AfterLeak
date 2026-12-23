@@ -60,6 +60,21 @@ For each: seconds to the first correct action, number of correct actions out of 
 
 Open question: what was confusing, missing or useless?
 
+## Targets for the first ten sessions
+
+Proposed by the project owner on 23 December 2026. Not measured yet. Development of new features is frozen until then.
+
+| What                                                  | Target                   |
+| ----------------------------------------------------- | ------------------------ |
+| Time to find the priority actions                     | Under 3 minutes          |
+| People who understand what to do                      | At least 90%             |
+| People who finish without help                        | At least 90%             |
+| Urgent actions missing from the plan they end up with | 0 on the scenarios above |
+| People who prefer AfterLeak to the alternative        | At least 70%             |
+| Data sent without consent                             | 0                        |
+
+Also note, on the review screen: do they tick data the message does not name, and do they miss data it does name?
+
 ## Decision rule, fixed in advance
 
 - 16 of 20 people give a correct first action without help in under 60 seconds.
