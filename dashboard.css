@@ -695,3 +695,10 @@ body:has(.results) main {
     transition: none !important;
   }
 }
+
+/* Safari's engine lets a long chosen option widen the page. */
+.results .scope {
+  overflow: clip;
+  padding: 4px;
+  margin-inline: -4px;
+}

@@ -850,6 +850,15 @@ const lit = (page) =>
     for (let i = 3; i < data.length; i += 4) if (data[i] > 40) n++;
     return n / (data.length / 4);
   });
+// The first drawing may come a moment after the page.
+const drawn = async (page) => {
+  let share = 0;
+  for (let i = 0; i < 20 && share <= 0.003; i++) {
+    share = await lit(page);
+    await page.waitForTimeout(100);
+  }
+  return share;
+};
 for (const width of [375, 1280])
   checks["identity-" + width] = async () => {
     await visit(
@@ -870,12 +879,7 @@ for (const width of [375, 1280])
         await page.keyboard.press("Shift");
         await opening.waitFor({ state: "detached" });
         assert.equal(await page.locator("header .glyph").count(), 5);
-        // The first drawing may come a moment after the opening.
-        let share = 0;
-        for (let i = 0; i < 20 && share <= 0.003; i++) {
-          share = await lit(page);
-          await page.waitForTimeout(100);
-        }
+        const share = await drawn(page);
         assert.ok(share > 0.003 && share < 0.4, "waves " + share);
         const frame = () =>
           page.evaluate(() => document.querySelector(".current").toDataURL());
@@ -908,7 +912,7 @@ for (const width of [375, 1280])
     await visit(
       async ({ page }) => {
         assert.equal(await page.locator(".opening").count(), 0);
-        assert.ok((await lit(page)) > 0.003);
+        assert.ok((await drawn(page)) > 0.003);
       },
       { viewport: { width, height: 800 } },
     );

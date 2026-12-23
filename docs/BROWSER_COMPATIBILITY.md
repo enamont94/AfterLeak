@@ -26,9 +26,11 @@ Same production build and same security headers as the site, run by CI on Linux 
 
 — means not testable by script in that engine, not that it fails.
 
-## Defect found this way
+## Defects found this way
 
 The company search field pushed its button 5 px outside the page in Firefox and WebKit. Chromium hid it. Fixed.
+
+On screens under 380 px, a long letter name widened the whole plan in WebKit. Fixed.
 
 ## Never run
 
