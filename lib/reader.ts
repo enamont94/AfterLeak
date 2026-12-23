@@ -1,6 +1,7 @@
 import { sort } from "./document.ts";
 import type { Span } from "./spans.ts";
 import type { Token } from "./tokenizer.ts";
+import { weigh } from "./understand.ts";
 /** Order of the answers given by the model. The last one means "not a data item". */
 export const answers = [
   "CONFIRMED_EXPOSURE",
@@ -31,7 +32,7 @@ export async function read(
   model: Model,
   progress: (done: number, total: number) => void = () => {},
 ): Promise<Reading[]> {
-  const found = sort(text).reported;
+  const found = weigh(text, sort(text).reported);
   if (!found.length) return [];
   const tokens = tokenize(text);
   const names = (t: Token, s: Span) =>

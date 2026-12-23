@@ -1,4 +1,5 @@
 import { spans, type Span } from "./spans.ts";
+import { role } from "./understand.ts";
 /**
  * Real letters run over several pages, and most of them is advice: credit
  * bureaus, regulators, enrolment codes. Data named there was not declared
@@ -15,6 +16,7 @@ const generic =
 // Unless the same sentence reports something about the reader's own data.
 const about =
   /\b(?:may have (?:been|included|contained)|(?:was|were) (?:\w+ )?(?:accessed|acquired|exposed|stolen|copied|taken|involved|affected|impacted|compromised|included)|contained|impacted|ont [ée]t[ée]|a [ée]t[ée]|contenai(?:t|ent)|figurai(?:t|ent)|sont concern|est concern|n.(?:est|ont|a|sont) pas)\b/i;
+const claims = new Set(["reported", "possible", "excluded", "mixed", "open"]);
 export function blocks(text: string): Block[] {
   const out: Block[] = [];
   let advice = false;
@@ -48,7 +50,10 @@ export function blocks(text: string): Block[] {
         out.push({
           start: hit.index + part.index,
           end: hit.index + part.index + part[0].length,
-          advice: generic.test(part[0]) && !about.test(part[0]),
+          advice:
+            generic.test(part[0]) &&
+            !about.test(part[0]) &&
+            !claims.has(role(part[0])),
         });
   }
   return out;

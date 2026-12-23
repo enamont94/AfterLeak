@@ -3,6 +3,7 @@ import { taxonomy } from "../taxonomy.ts";
 import { report, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
 import { spans, unwrap } from "./spans.ts";
+import { rolesOf, twice, understand } from "./understand.ts";
 /**
  * A proposal, and whether the person must answer before it counts. Until then
  * the item is never treated as cleared: see `untilAnswered`.
@@ -133,9 +134,11 @@ const plain = /^AL3-(?:contrast-scope|neither-nor|scope-denial|denial|table)-/;
  */
 export function judge(text: string, readings: Reading[]): Proposal[] {
   const second = new Map(analyze(report(text)).map((f) => [f.id, f]));
+  const statements = understand(text);
   const claims = readings.flatMap(({ id, probabilities: p, spans }) => {
     const group = taxonomy.find((x) => x.id === id)!.group;
     const noise = p[5];
+    const roles = rolesOf(statements, spans);
     let top = 0;
     for (let i = 1; i < 6; i++) if (p[i] > p[top]) top = i;
     if (top === 5) {
@@ -144,10 +147,20 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
     }
     const other = second.get(id);
     const evidence = passages(text, spans);
+    // Every sentence that names it denies the exposure, and nothing more.
+    const spared =
+      p[2] >= thresholds.excluded &&
+      !retracts.test(evidence) &&
+      roles.every((r) => r === "excluded");
     // No quote, no conclusion.
-    if (!evidence || (top === 2 && doubtful(evidence, other?.status, p[2])))
+    if (
+      !evidence ||
+      (top === 2 &&
+        !spared &&
+        (twice.test(evidence) || doubtful(evidence, other?.status, p[2])))
+    )
       top = 3;
-    const abstains = answers[3] === answers[top] && p[3] < thresholds.exposed;
+    const abstains = top === 3 && p[3] < thresholds.exposed;
     const status = answers[top] as Status;
     const sure = p[top];
     const denied =
@@ -196,6 +209,7 @@ export function judgeByRules(raw: string): Proposal[] {
     const unsure =
       found.status === excluded &&
       (doubtful(found.evidence) ||
+        twice.test(found.evidence) ||
         (wide.test(found.ruleId) && taken.test(found.evidence)));
     const f = unsure
       ? {

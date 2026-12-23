@@ -196,3 +196,46 @@ const late: Record<string, string> = {
 };
 for (const [id, more] of Object.entries(late))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
+/** Wordings found missing while reading the errors of 0.8, in opened texts. */
+const evidence: Record<string, string> = {
+  identity:
+    "(?:other )?(?:government|state|federally)(?: or (?:state|government))?(?: |-)?(?:issued)? (?:identification|identifiers?|ids?)(?: (?:numbers?|documents?|cards?|information))?|(?:other )?(?:forms? of )?government identifiers?|military (?:id|identification)(?: (?:numbers?|cards?))?",
+  idcard:
+    "state (?:identification|id) (?:cards?|numbers?)|(?<=licen[cs]e or )(?:state )?identification (?:cards?|numbers?)|pieces? nationales? d identite",
+  insurance:
+    "(?<=(?:and|or|as|,) )insurance (?:information|details|numbers?|ids?)|insurance (?:policy|member|subscriber|claims?) (?:information|numbers?|ids?)",
+  prescription:
+    "(?:medications?|prescriptions?|pharmacy) (?:information|details|data|names?|history)|medications?(?= |,)(?=,| and| or)",
+  health:
+    "(?:immuni[sz]ation|nurse s office|vaccination) records?|medical charts?|letters? from (?:your )?(?:gps?|doctors?)|resultats? d analyses? medicales?|projets? d accueil (?:individualise|medicalise|personnalise)",
+  name: "(?:noms?|names?) (?:de|of) (?:votre|your) (?:enfant|child)|display names?",
+  phone:
+    "(?:cell|mobile) (?:numbers?|nos?)|(?:numeros?) (?:de votre ligne|depuis lequel vous appel\\w+)|votre numero de ligne",
+  benefits:
+    "montant de vos (?:aides|allocations|prestations)|entitlement to (?:public )?(?:assistance|benefits)|public assistance",
+  travel:
+    "vos (?:itineraires|reservations|billets)|(?:dates?|horaires?) de (?:votre |vos )?sejours?|trips? (?:booked|taken)|ride history",
+  loyalty: "frequent flyer (?:numbers?|accounts?|ids?)",
+  vehicle: "(?:car|vehicle) s (?:number |licen[cs]e )?plates?(?: numbers?)?",
+  transactions:
+    "(?:vos )?(?:dernieres|recentes) operations(?: bancaires)?|operations (?:recentes|bancaires)",
+  purchases:
+    "what you (?:ordered|bought|purchased)|ce que vous avez (?:commande|achete)",
+  calls:
+    "logs? of who you called|who you (?:called|phoned|rang)|relevees? (?:detaillant )?(?:les |des )?numeros? appeles",
+  history:
+    "pages (?:que )?vous avez (?:visitees|consultees)|pages you (?:browse|browsed|visit|visited|opened)",
+  support:
+    "tickets? (?:que vous avez )?ouverts?(?: aupres de)?|(?:transcripts? of )?your chats? with (?:our |the )?(?:help ?desk|support|staff|agents?)",
+  emergency:
+    "(?:proche|personne)s? a (?:joindre|prevenir|contacter)(?: en cas (?:de (?:probleme|besoin)|d urgence|d accident))?",
+  intimate: "(?:the )?(?:sexual )?orientation (?:you selected|sexuelle)",
+  appointments: "session times?|horaires? de (?:vos )?rendez vous",
+  contract: "(?:your )?signed agreements?|commercial terms",
+  income:
+    "(?:date|montant) (?:de |du )?(?:calcul|versement) (?:de |des )?(?:salaires?|remuneration)",
+  location: "passages? aux? (?:barrieres?|peages?)|pick ?up coordinates",
+  card: "(?:credit|debit|payment|bank) cards? (?:information|details|data)|donnees? de cartes?",
+};
+for (const [id, more] of Object.entries(evidence))
+  synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
