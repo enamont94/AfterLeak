@@ -59,7 +59,7 @@ const leftover = word(
 );
 /** Other ways to say that something happened, which the roles do not settle. */
 const mishap = word(
-  "(?:pirat|hack|breach|vid[ée]|empti|emptied|sold|selling|vend|vente|captur|harvest|r[ée]colt|intercept|scrap|aspir|perdu|lost|missing|disparu|retrouv|found|circul|posted|en ligne|online|dark web|ouvert|opened|vu|seen|lus?|read|lisible|readable|visible|transmis|envoy|sent|r[ée]cup[ée]r|obtenu|pris|hame[çc]onn|phish|fuite|leak|mis(?:e|es)? en ligne)\\p{L}{0,4}",
+  "(?:pirat|hack|breach|vid[ée]|empti|emptied|sold|bought|achet|purchas|selling|vend|vente|captur|harvest|r[ée]colt|intercept|scrap|aspir|perdu|lost|missing|disparu|retrouv|found|circul|posted|en ligne|online|dark web|ouvert|opened|vu|seen|lus?|read|lisible|readable|visible|transmis|envoy|sent|r[ée]cup[ée]r|obtenu|pris|hame[çc]onn|phish|fuite|leak|mis(?:e|es)? en ligne)\\p{L}{0,4}",
 );
 /** Does this sentence tell of something that happened to data? */
 export const tells = (text: string, { start, end, role }: Statement) =>

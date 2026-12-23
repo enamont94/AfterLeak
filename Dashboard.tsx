@@ -531,6 +531,7 @@ export function Matrix({
   const settledBy: Record<Settled, string> = {
     analysis: t("lu par l’analyse", "read by the analysis"),
     agreed: t("confirmé par vous", "confirmed by you"),
+    decided: t("décidé par vous", "decided by you"),
     corrected: t("corrigé par vous", "corrected by you"),
     added: t("ajouté par vous", "added by you"),
   };

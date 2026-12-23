@@ -92,7 +92,7 @@ export const synonyms: Record<string, string> = {
     "(?:sick|parental|annual|maternity|medical) leave(?: (?:dates?|records?))?|(?:arrets?|conges?) (?:de travail|maladie|maternite|paternite|parental|payes)|conges|absences?|leave (?:records?|dates?|balances?)|holiday records?",
   student:
     "(?:student|pupil) (?:numbers?|ids?|records?|files?)|(?:numeros? |cartes? )?(?:d )?(?:etudiant|eleve)s?(?: numbers?)|(?:numeros?|dossiers?|cartes?) (?:d )?(?:etudiants?|eleves?)|dossiers? (?:scolaires?|universitaires?|pedagogiques?)|ine|enrol?ment (?:records?|numbers?)|education(?:al)? records?|parcours scolaire",
-  grades: `${your}(?:notes|marks|grades|results|resultats)(?! (?:d |de )(?:performance|service|analyse|laboratoire|biologie|sang|sante|therapie|consultation|seance))|transcripts?|(?:exam|test|academic) (?:results|marks|grades|scores)|bulletins? (?:de notes|scolaires?|trimestriels?)|(?:releves?|moyennes?) (?:de )?notes?|notes (?:de (?:votre|l) (?:enfant|eleve)|obtenues|scolaires|d examen)|marks|grades|resultats (?:scolaires?|aux? examens?|d examens?)|report cards?|moyennes`,
+  grades: `${your}(?:notes|marks|grades|results|resultats)(?! (?:d |de )(?:performance|service|depistage|analyse|laboratoire|biologie|sang|sante|therapie|consultation|seance))|transcripts?|(?:exam|test|academic) (?:results|marks|grades|scores)|bulletins? (?:de notes|scolaires?|trimestriels?)|(?:releves?|moyennes?) (?:de )?notes?|notes (?:de (?:votre|l) (?:enfant|eleve)|obtenues|scolaires|d examen)|marks|grades|resultats (?:scolaires?|aux? examens?|d examens?)|report cards?|moyennes`,
   software:
     "(?:browser|operating system|os)(?: (?:types?|versions?|you use|and (?:operating system|os)))*|(?:versions?|types?|modeles?|nom) (?:de |du |de votre |de l )?(?:navigateur|systeme(?: d exploitation)?|logiciels?)|navigateur(?: (?:utilise|internet))?|systeme d exploitation|user agents?",
   logs: "horodatages?(?: (?:de |des )(?:vos )?(?:connexions?|acces))?|(?:dates?|heures?|historique|journaux|journal|traces?) (?:et heures? )?(?:de |des )(?:vos |votre )?(?:derniere )?connexions?|(?:login|sign ?in|log ?in|access|connection|session) (?:logs?|times?|records?|histor(?:y|ies)|timestamps?|dates?)|(?:dates?|times?) (?:and times? )?of (?:each |your )?(?:last )?(?:sign ins?|log ?ins?|connections?)|last login",
@@ -330,9 +330,10 @@ const shorter: Record<string, string> = {
   bank: "(?:bank )?accts?(?: (?:numbers?|details|and (?:sort|routing) (?:codes?|numbers?)))?",
   card: "(?:visa|mastercard|amex|american express|maestro)(?: (?:cards?|debit|credit))? (?:numbers?|details)|(?:numeros? de )?cartes? (?:visa|mastercard|amex|maestro)",
   pin: "codes? (?:a |de )?(?:4|quatre) chiffres (?:de |du |d )?(?:votre |vos |la |ma )?(?:cartes?|cb)|(?:4|four) digit (?:card )?(?:codes?|pins?|numbers?) (?:of|for|to) (?:your |the )?cards?",
+  identity: "pieces? di?dentites?",
   biometric: "(?:thumb|palm|hand|voice) ?prints?|retina(?:l)? scans?",
   health:
-    "(?:lists? of |details of )(?:your )?(?:medications?|medicines|prescriptions)",
+    "(?:lists? of |details of )(?:your )?(?:medications?|medicines|prescriptions)|(?:resultats?|tests?|examens?|donnees|rendez vous) (?:de |d |du )(?:votre )?depistages?|(?:cancer |health |hiv )?screening (?:results?|tests?|records?)|(?:therap|psych)\\w+ (?:s )?(?:notes?|records?|sessions?|files?)",
 };
 for (const [id, more] of Object.entries(shorter))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;

@@ -285,6 +285,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
         await page.locator(".personal input").fill("Anaïs");
         await inspect(page, "review");
         await page.locator(".review .primary").click();
+        await page.locator(".results").waitFor();
         await page.locator("h1", { hasText: "Anaïs" }).waitFor();
         assert.equal(
           await page.evaluate(() => document.activeElement.tagName),
@@ -324,6 +325,7 @@ checks.doors = () =>
     await page.locator("[data-door=protect]").click();
     await page.locator(".pick").first().click();
     await page.locator("#protect .primary").click();
+    await page.locator(".results").waitFor();
     assert.ok((await page.locator(".task").count()) >= 3);
     // Protecting oneself is not being a victim: nothing may suggest a breach.
     assert.equal(
@@ -431,7 +433,8 @@ checks.unavailable = () =>
       await inspect(page, "provider down");
       await page.locator("[data-door=protect]").click();
       await page.locator("#protect .primary").click();
-      assert.ok(await page.locator(".results").isVisible());
+      await page.locator(".results").waitFor();
+      await page.locator(".results").waitFor();
     },
     { mocks: (r) => r.abort() },
   );
@@ -580,7 +583,8 @@ checks.readerless = () =>
         .waitFor({ timeout: 40000 });
       await next(page);
       await page.locator(".review .primary").click();
-      assert.ok(await page.locator(".results").isVisible());
+      await page.locator(".results").waitFor();
+      await page.locator(".results").waitFor();
     },
     { mocks: (r) => r.abort() },
   );
@@ -590,6 +594,7 @@ checks.vault = () =>
     await page.locator("[data-door=protect]").click();
     await page.locator(".pick").nth(6).click();
     await page.locator("#protect .primary").click();
+    await page.locator(".results").waitFor();
     await page.locator(".task input").first().check();
     await page.locator("#notes").fill("Appel du 3, dossier SECRET42");
     await page.locator("#template").selectOption("access");
@@ -647,6 +652,7 @@ checks["two-cases"] = () =>
       await page.locator("[data-door=protect]").click();
       await page.locator(".pick").nth(nth).click();
       await page.locator("#protect .primary").click();
+      await page.locator(".results").waitFor();
       await page.locator("#passphrase").fill(secret);
     };
     const save = () =>
@@ -743,6 +749,7 @@ checks.safety = () =>
     await page.locator("#letter").fill("Brouillon conservé");
     await page.getByRole("button", { name: "Modifier mes réponses" }).click();
     await page.locator("#protect .primary").click();
+    await page.locator(".results").waitFor();
     await page.locator("#template").selectOption("access");
     assert.equal(
       await page.locator("#letter").inputValue(),
@@ -790,6 +797,7 @@ checks.scam = () =>
     await next(page);
     await page.getByText("J’ai cliqué, répondu").click();
     await page.locator(".review .primary").click();
+    await page.locator(".results").waitFor();
     await page.locator("[data-situation=suspect]").waitFor();
     assert.equal(
       await page.locator(".task-card").first().getAttribute("data-action"),
@@ -833,6 +841,7 @@ checks.passphrase = () =>
       await page.locator("[data-door=protect]").click();
       await page.locator(".pick").first().click();
       await page.locator("#protect .primary").click();
+      await page.locator(".results").waitFor();
       await page.locator("#passphrase").waitFor();
     };
     await plan();
@@ -878,10 +887,11 @@ checks.blocked = () =>
     await reload(page);
     await page.locator("[data-door=protect]").click();
     await page.locator("#protect .primary").click();
+    await page.locator(".results").waitFor();
     await page.locator("#passphrase").fill("une phrase secrète longue");
     await page.getByRole("button", { name: "Enregistrer sur" }).click();
     await page.getByText("a refusé l’enregistrement").waitFor();
-    assert.ok(await page.locator(".results").isVisible());
+    await page.locator(".results").waitFor();
   });
 
 // The logo opens the home page, never blocks a click, and the waves move.
@@ -1052,6 +1062,7 @@ checks.responsive = () =>
           await page.locator(".waiting button").first().click();
           await page.locator(".mention summary").first().click();
           await page.locator(".review .primary").click();
+          await page.locator(".results").waitFor();
           const tick = page.locator(".task input").first();
           await tick.waitFor();
           await tick.click();
@@ -1094,6 +1105,7 @@ checks.asked = () =>
     await inspect(page, "asked");
     await next(page);
     await page.locator(".review .primary").click();
+    await page.locator(".results").waitFor();
     await page.locator("[data-situation=suspect]").waitFor();
   });
 
@@ -1119,6 +1131,7 @@ checks.offline = async () => {
       await page.locator(".insight li").first().waitFor();
       await next(page);
       await page.locator(".review .primary").click();
+      await page.locator(".results").waitFor();
       assert.ok((await page.locator(".task").count()) > 3);
       await reload(page);
       // WebKit hides requests behind a service worker: this one would be real.
@@ -1189,6 +1202,7 @@ checks.english = () =>
       await page.locator(".sample").first().click();
       await next(page);
       await page.locator(".review .primary").click();
+      await page.locator(".results").waitFor();
       const text = await page.locator("main").innerText();
       assert.doesNotMatch(text, /\b(votre|données|Déclarées|Sous 24)\b/);
       await page.locator("header button").click();
@@ -1211,6 +1225,7 @@ if (engine === "chromium")
       const early = await page.pdf({ preferCSSPageSize: true });
       await next(page);
       await page.locator(".review .primary").click();
+      await page.locator(".results").waitFor();
       await page.locator("#notes").fill(secret);
       const plan = await page.pdf({
         preferCSSPageSize: true,
@@ -1321,6 +1336,7 @@ checks["usual-data"] = () =>
     await page.locator("#unsure").check();
     await inspect(page, "usual data");
     await page.locator(".review .primary").click();
+    await page.locator(".results").waitFor();
     await page.locator("#timeline").waitFor();
     const has = (id) => page.locator(`[data-action=${id}]`).count();
     assert.ok((await has("password")) && (await has("reuse")));
@@ -1368,6 +1384,7 @@ async function toPlan(page, text = story) {
       .click();
   }
   await page.locator(".review .primary").click();
+  await page.locator(".results").waitFor();
   await page.locator("#timeline").waitFor();
 }
 const boxes = ".task-card input";
@@ -1428,7 +1445,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
         );
         if (width >= 1024) assert.ok((await wires()) >= harms * 2);
         await page.locator('#map [data-node="action:bank"]').click();
-        assert.ok(await page.locator('[data-action="bank"]').isVisible());
+        await page.locator('[data-action="bank"]').waitFor();
         // The matrix shows the passage behind each answer.
         await page.locator("#data [data-status=EXPLICITLY_EXCLUDED]").click();
         const detail = await page.locator("#data .detail").innerText();
@@ -1474,23 +1491,23 @@ checks["board-filters"] = () =>
     assert.equal(await page.locator(boxes + ":checked").count(), 1);
     await page.locator("#sort").selectOption("theme");
     assert.equal(await seen(), total);
-    assert.match(await page.locator("#timeline").innerText(), /Banque/);
+    await page.locator("#timeline", { hasText: "Banque" }).waitFor();
   });
 checks["board-anchors"] = () =>
   visit(async ({ page }) => {
     // Section links once sent people back to the home page.
     await page.locator('header a[href="#faq"]').click();
     await page.waitForTimeout(100);
-    assert.ok(await page.locator("#notice").isVisible());
+    await page.locator("#notice").waitFor();
     await toPlan(page);
     await page.getByRole("button", { name: /Voir toutes les actions/ }).click();
     for (const b of await page.locator(".jump button").all()) await b.click();
     await page.evaluate(() => (location.hash = "#timeline"));
     await page.waitForTimeout(100);
-    assert.ok(await page.locator("#timeline").isVisible());
+    await page.locator("#timeline").waitFor();
     await page.goBack();
     await page.goBack();
-    assert.ok(await page.locator(".review").isVisible());
+    await page.locator(".review").waitFor();
   });
 checks["board-prevention"] = () =>
   visit(async ({ page }) => {
@@ -1503,6 +1520,7 @@ checks["board-prevention"] = () =>
         .locator("input")
         .check();
     await page.locator("#protect .primary").click();
+    await page.locator(".results").waitFor();
     const body = await page.locator("main").innerText();
     assert.doesNotMatch(
       body,
@@ -1515,6 +1533,7 @@ checks["board-prevention"] = () =>
       .getByRole("button", { name: /Modifier/ })
       .first()
       .click();
+    await page.locator("#protect").waitFor();
     assert.equal(await page.locator("#protect input:checked").count(), 3);
     // "I think my data has leaked": possible, never declared, with its advice.
     page.once("dialog", (d) => d.accept());
@@ -1522,6 +1541,7 @@ checks["board-prevention"] = () =>
       .getByRole("button", { name: /Je pense que mes données/ })
       .click();
     await page.locator(".review .primary").click();
+    await page.locator(".results").waitFor();
     assert.equal(
       await page.locator("#data [data-status=POSSIBLE_EXPOSURE]").count(),
       3,
@@ -1536,6 +1556,7 @@ checks["board-prevention"] = () =>
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Tout effacer" }).click();
     await page.locator("[data-door=protect]").click();
+    await page.locator("#protect").waitFor();
     assert.equal(await page.locator("#protect input:checked").count(), 0);
   });
 for (const motion of ["no-preference", "reduce"])

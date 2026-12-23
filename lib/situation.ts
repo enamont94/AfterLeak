@@ -117,14 +117,14 @@ export const situations: Record<
     ],
   },
   excluded: {
-    name: ["Données déclarées épargnées", "Data reported as unaffected"],
+    name: ["Aucune donnée retenue", "No data kept"],
     happened: [
-      "La source indique que les données examinées ne sont pas touchées.",
-      "The source states that the data reviewed was not affected.",
+      "Vous avez indiqué que les données examinées ne sont pas touchées.",
+      "You indicated that the data reviewed was not affected.",
     ],
     means: [
-      "AfterLeak ne l’a pas vérifié. D’autres données peuvent être concernées : surveillez les nouvelles de l’organisme.",
-      "AfterLeak has not verified this. Other data may be affected: watch for updates from the organization.",
+      "AfterLeak ne peut pas le vérifier. En cas de doute, relisez votre message ou demandez à l’organisme. D’autres données peuvent être concernées : surveillez les nouvelles de l’organisme.",
+      "AfterLeak cannot verify this. If in doubt, reread your message or ask the organization. Other data may be affected: watch for updates from the organization.",
     ],
   },
 };

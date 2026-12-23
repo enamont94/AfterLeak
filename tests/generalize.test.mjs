@@ -7,6 +7,7 @@ import { clues, order, weigh } from "../lib/arbiter.ts";
 import weights from "../lib/arbiter-data.ts";
 import { judgeByRules } from "../lib/judge.ts";
 import { leaning } from "../lib/proposal.ts";
+import { unwrap } from "../lib/spans.ts";
 import { taxonomy } from "../taxonomy.ts";
 
 const items = [
@@ -373,4 +374,57 @@ test("the clues of an item come from its sentence and from what introduces a lis
   ].join(" ");
   assert.match(words, /zdata/);
   assert.doesNotMatch(words, /passe/);
+});
+test("two sentences follow a denial, and a title does not end one", () => {
+  for (const [id, text, last] of [
+    [
+      "password",
+      "Aucun mot de passe n'a été volé. C'est ce que nous affirmait notre hébergeur. Il mentait.",
+      /Il mentait/,
+    ],
+    [
+      "ssn",
+      "Your SSN was not taken. Dr. Lee confirms. But it was in the second attack.",
+      /second attack/,
+    ],
+    [
+      "iban",
+      "Votre IBAN n'est pas concerné. M. Durand le confirme. Rectificatif : si.",
+      /Rectificatif/,
+    ],
+  ]) {
+    const f = judgeByRules(text).find((x) => x.id === id);
+    neutral(f, text);
+    assert.match(f.evidence, last, text);
+  }
+});
+test("a title or a cell that denies leads to a question, not to an exposure", () => {
+  const read = (text, id) => judgeByRules(text).find((f) => f.id === id);
+  for (const [id, text] of [
+    ["card", "Affected data\n- passport\n\nUnaffected data\n- credit card"],
+    ["iban", "Données volées\n- nom\n\nDonnées non concernées\n- IBAN"],
+    ["email", "Données touchées ?\nE-mail ; N\nIBAN ; O"],
+  ])
+    assert.ok(read(text, id).check, text);
+  for (const [id, text] of [
+    ["passport", "Affected data\n- passport\n\nUnaffected data\n- credit card"],
+    ["iban", "Données touchées ?\nE-mail ; N\nIBAN ; O"],
+    // The protection is denied here, not the theft.
+    ["iban", "Données non chiffrées volées :\n- IBAN\n- passeport"],
+  ])
+    assert.ok(exposed(read(text, id)) && !read(text, id).check, text);
+});
+test("more short and everyday names are known", () => {
+  for (const [id, text] of [
+    ["ssn", "Your Soc. Sec. no. was stolen."],
+    ["ssn", "Votre no. de sécu. a été volé."],
+    ["bank", "Votre n° de cpte bancaire a été volé."],
+    ["health", "Vos résultats de dépistage ont été volés."],
+    ["health", "Your therapist's notes were stolen."],
+    ["identity", "On a volé ma piece didentite"],
+    ["password", "Quelqu'un a acheté vos accès à notre plateforme."],
+  ]) {
+    const f = judgeByRules(unwrap(text)).find((x) => x.id === id);
+    assert.ok(f && !f.cited && (f.check || exposed(f)), text);
+  }
 });

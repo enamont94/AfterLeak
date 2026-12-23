@@ -7,7 +7,7 @@ export type Entry = { at: string; what: string };
  * Who settled each item: the analysis alone, the person agreeing with it, the
  * person correcting it, or the person adding it.
  */
-export type Settled = "analysis" | "agreed" | "corrected" | "added";
+export type Settled = "analysis" | "agreed" | "decided" | "corrected" | "added";
 /** What a saved case contains. The notice and its excerpts are never included. */
 export type Case = {
   v: 1;
@@ -71,7 +71,13 @@ const statuses: Status[] = [
   "CONTRADICTORY_INFORMATION",
 ];
 const purposes: Purpose[] = ["incident", "prevention", "password"];
-const settlements: Settled[] = ["analysis", "agreed", "corrected", "added"];
+const settlements: Settled[] = [
+  "analysis",
+  "agreed",
+  "decided",
+  "corrected",
+  "added",
+];
 const ages: Age[] = ["", "recent", "months", "old"];
 const text = (x: unknown, max: number) =>
   typeof x === "string" ? x.slice(0, max) : "";

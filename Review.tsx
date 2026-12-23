@@ -61,9 +61,11 @@ export function Review({
     // The plan tells an automatic reading from what the person decided.
     how[id] = !proposal
       ? "added"
-      : proposal.status === v || (proposal.check && !leaning(proposal))
-        ? "agreed"
-        : "corrected";
+      : proposal.check && !leaning(proposal)
+        ? "decided" // Asked without a suggestion: nothing to agree with.
+        : proposal.status === v
+          ? "agreed"
+          : "corrected";
     if (!v && !proposal) delete how[id];
     setChoices(updated, how);
     if (findings.some((f) => f.id === id && f.check)) answer(id);
@@ -179,8 +181,8 @@ export function Review({
               <div className="waiting">
                 <p>
                   {t(
-                    "Ici, c’est à vous de trancher : lisez les phrases jusqu’au bout. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
-                    "Here, you decide: read the sentences to the end. Without an answer, the item is never treated as unaffected.",
+                    "Ici, c’est à vous de trancher : lisez les phrases jusqu’au bout, et la suite de votre message. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
+                    "Here, you decide: read the sentences to the end, and the rest of your message. Without an answer, the item is never treated as unaffected.",
                   )}
                 </p>
                 {waiting.map((f) => (

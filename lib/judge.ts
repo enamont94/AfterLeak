@@ -3,7 +3,7 @@ import { taxonomy } from "../taxonomy.ts";
 import { clues, weigh, type Weights } from "./arbiter.ts";
 import learned from "./arbiter-data.ts";
 import { critical } from "./critical.ts";
-import { report, aside, blocks, sort } from "./document.ts";
+import { report, aside, setAside, blocks, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
 import type { Proposal } from "./proposal.ts";
 import { unwrap } from "./spans.ts";
@@ -23,14 +23,21 @@ const [confirmed, possible, excluded, unknown, conflict] = answers;
 /** Words that can carry a denial. Without one, nothing says "spared". */
 const denies =
   /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn(?!es?(?![\p{L}]))\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
+/** "Dr. Lee", "M. Durand", "J. Smith": the sentence goes on. */
+const titled = /(?<!\p{L})(?:Dr|Mr|Mrs|Ms|Me|Pr|Prof|Ste?|Jr|Art|\p{Lu})$/u;
 /** The end of a sentence, or of a paragraph. "Acct. was" is neither. */
 const stops = (text: string, at: number) =>
-  /^(?:[.!?]\s(?!\s*\p{Ll})|\n\s*\n)/u.test(text.slice(at, at + 12));
+  /^(?:[.!?]\s(?!\s*\p{Ll})|\n\s*\n)/u.test(text.slice(at, at + 12)) &&
+  !(text[at] === "." && titled.test(text.slice(Math.max(0, at - 6), at)));
 /**
  * The sentences that name an item, quoted from the notice. After a denial the
- * next sentence comes too, whatever it says: it may take the denial back.
+ * following ones come too, whatever they say: they may take the denial back.
  */
-export function passages(text: string, at: { start: number; end: number }[]) {
+export function passages(
+  text: string,
+  at: { start: number; end: number }[],
+  after = 1,
+) {
   const quoted: string[] = [];
   let done = -1;
   for (const { start, end } of [...at].sort((a, b) => a.start - b.start)) {
@@ -40,8 +47,11 @@ export function passages(text: string, at: { start: number; end: number }[]) {
     while (from > 0 && start - from < 200 && !stops(text, from - 1)) from--;
     while (to < text.length && to - end < 200 && !stops(text, to)) to++;
     if (denies.test(text.slice(from, to))) {
-      const next = /^[.!?]*\s*[^.!?\n]{1,300}/u.exec(text.slice(to));
-      if (next) to += next[0].length;
+      for (let n = 0; n < after && to < text.length; n++) {
+        to += /^[.!?]*\s*/.exec(text.slice(to))![0].length;
+        const from = to;
+        while (to < text.length && to - from < 300 && !stops(text, to)) to++;
+      }
     }
     done = to;
     quoted.push(
@@ -109,6 +119,7 @@ function others(text: string, known: Set<string>): Proposal[] {
         evidence: passages(
           text,
           at.filter((s) => s.id === id),
+          2,
         ),
         confidence: "low",
         reason: explanations.UNKNOWN[0],
@@ -168,7 +179,7 @@ function withImplied(text: string, list: Proposal[]): Proposal[] {
         cited: false,
         source: "unread",
         at: at.map(({ start, end }) => ({ start, end })),
-        evidence: passages(text, at),
+        evidence: passages(text, at, 2),
         confidence: "low",
         reason: explanations.UNKNOWN[0],
         reasonEn: explanations.UNKNOWN[1],
@@ -237,7 +248,8 @@ export function settle(
       // Every sentence says "may have been": nothing states more than that.
       if (top === 0 && all(roles, "possible")) top = 1;
       // Perhaps about something else: ask, without suggesting an answer.
-      const elsewhere = top < 2 && aside(text, spans);
+      const elsewhere =
+        top < 2 && (aside(text, spans) || setAside(text, spans));
       if (elsewhere) top = 3;
       // A critical item named in a sentence that reports a loss is never left
       // aside in silence because an advice names it too.
@@ -276,7 +288,8 @@ export function settle(
                   ? "disagreement"
                   : "model",
           at: spans.map(({ start, end }) => ({ start, end })),
-          evidence,
+          // What the person reads goes further than what the engine weighs.
+          evidence: passages(text, spans, 2),
           confidence: check
             ? "low"
             : sure >= 0.95 && other?.status === status

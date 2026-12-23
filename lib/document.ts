@@ -82,13 +82,44 @@ const asides = new RegExp(
 );
 /** The whole message is an exercise or an example: nothing happened. */
 const drill =
-  /(?<!\p{L})(?:(?:sc[ée]nario|incident|cas) fictif|fictitious|fictional (?:scenario|incident)|(?:this|ceci) (?:is|est) (?:only |just |uniquement |seulement )?(?:a |une? )?(?:drill|simulation|exercise|exercice|test))(?!\p{L})/iu;
+  /(?<!\p{L})(?:(?:sc[ée]nario|incident|cas) fictif|fictitious|fictional (?:scenario|incident)|(?:this|ceci) (?:is|est) (?:only |just |uniquement |seulement )?(?:a |une? )?(?:drill|simulation|exercise|exercice|test(?! (?:of|de|du) (?:our|nos|notre|the|la|le) (?:new|nouve)))(?!\p{L}))(?!\p{L})/iu;
 /** The sentence tells of an exercise, or repeats the press. Others may not. */
 const hearsay =
   /(?<!\p{L})(?:exercice de (?:crise|simulation|s[ée]curit[ée])|(?:security|crisis|tabletop) (?:drill|exercise)|selon (?:la presse|les m[ée]dias)|according to (?:the )?(?:press|media|news))(?!\p{L})/iu;
 const sentenceAt = (text: string, s: { start: number; end: number }) =>
   (/[^.!?\n]*$/.exec(text.slice(Math.max(0, s.start - 400), s.start))?.[0] ??
     "") + (/^[^.!?\n]*/.exec(text.slice(s.start, s.end + 400))?.[0] ?? "");
+/** "Phone ; N", "IBAN — no": the last cell of a short line says no. */
+const refused =
+  /(?:[;:|\t=]|\s[-–—])\s*(?:n|non|no|aucune?|none|never|jamais|ko|0|✗|✘|❌)\s*[|;.]?\s*$/iu;
+const bullet = /^\s*(?:[-–—•*·▪◦]|\d{1,2}[.)])\s*/u;
+/** "Unaffected data" above a list, with or without a colon. */
+const cleared =
+  /(?<!\p{L})(?:un(?:affected|touched|exposed|compromised|impacted)|safe|spared|(?:not|non|pas)(?! (?:chiffr|encrypt|hach|hash|prot[ée]|crypt|only|seulement|uniquement))|n['’]ont pas|aucun\p{L}*|hors|[ée]pargn\p{L}*|intact\p{L}*|excluded?|exclu\p{L}*|pr[ée]serv\p{L}*)(?!\p{L})/iu;
+/** Every mention sits in a table cell or under a title that denies it. */
+export function setAside(
+  text: string,
+  at: readonly { start: number; end: number }[],
+) {
+  if (!at.length) return false;
+  const line = (i: number) => {
+    const from = text.lastIndexOf("\n", i - 1) + 1,
+      to = text.indexOf("\n", i);
+    return { from, text: text.slice(from, to < 0 ? text.length : to) };
+  };
+  return at.every((s) => {
+    let l = line(s.start);
+    if (l.text.length > 110) return false;
+    if (refused.test(l.text)) return true;
+    if (!bullet.test(l.text)) return false;
+    for (let n = 0; n < 40 && l.from > 0; n++) {
+      l = line(l.from - 1);
+      if (!l.text.trim() || bullet.test(l.text)) continue;
+      return l.text.length <= 110 && cleared.test(l.text);
+    }
+    return false;
+  });
+}
 /** Every mention may be about something else: ask, state nothing. */
 export function aside(
   text: string,

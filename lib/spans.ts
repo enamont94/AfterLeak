@@ -52,10 +52,16 @@ export function unwrap(text: string) {
     /([\p{L})])\s*\.{3,}\s*(yes|no|oui|non)\b[ \t]*/giu,
     "$1: $2\n",
   );
+  text = text
+    .replace(/(?<!\p{L})(soc)\. ?(sec)\./giu, "$1 $2")
+    .replace(
+      /(?<!\p{L})n(?:o|um|r)s?\. ?(?=(?:de |d['’])(?:votre |vos |la |l['’])?(?:compte|cpte|carte|client|s[ée]cu|t[ée]l|passeport|permis))/giu,
+      "n° ",
+    );
   // "Your passport no. was stolen": a number, not the word "no", nor a full
   // stop. Only the sign changes, so that the sentence stays readable.
   text = text.replace(
-    /(?<=(?:security|passport|card|account|acct|sort|licen[cs]e|insurance|policy|phone|telephone|mobile|tax|id|identity|identification|member(?:ship)?|reference|customer|patient|employee|staff|driver['’]?s|ssn|iban|visa|health|social|bank|serial|plate|registration)[ \t]{1,3})nos?(?:\.(?=\s|[,;:)]|$)|(?=[ \t]+(?:was|were|has|have|had|is|are|and|or|may|might|on|in)\b))/gimu,
+    /(?<=(?:security|sec\.?|passport|card|account|acct|sort|licen[cs]e|insurance|policy|phone|telephone|mobile|tax|id|identity|identification|member(?:ship)?|reference|customer|patient|employee|staff|driver['’]?s|ssn|iban|visa|health|social|bank|serial|plate|registration)[ \t]{1,3})nos?(?:\.(?=\s|[,;:)]|$)|(?=[ \t]+(?:was|were|has|have|had|is|are|and|or|may|might|on|in)\b))/gimu,
     "n°",
   );
   // Delimited tables keep one record per line.
@@ -80,18 +86,23 @@ export function unwrap(text: string) {
 
 /** What a number belongs to, in English. */
 const numbered =
-  /(?<!\p{L})(?:security|passport|card|account|acct|sort|licen[cs]e|insurance|policy|phone|telephone|mobile|tax|id|identity|identification|member(?:ship)?|reference|customer|patient|employee|staff|driver['’]?s|ssn|iban|visa|health|social|bank|serial|plate|registration)[ \t]{1,3}$/iu;
+  /(?<!\p{L})(?:security|sec\.?|passport|card|account|acct|sort|licen[cs]e|insurance|policy|phone|telephone|mobile|tax|id|identity|identification|member(?:ship)?|reference|customer|patient|employee|staff|driver['’]?s|ssn|iban|visa|health|social|bank|serial|plate|registration)[ \t]{1,3}$/iu;
 /** "n° de compte", "SIN", "NI number": abbreviations lost without their form. */
 function shorthand(raw: string, at: number, word: string) {
   const rest = raw.slice(at + word.length, at + word.length + 24);
   // English before the sign: "passport n°", but "n° de passeport".
   if (/^n$/i.test(word) && /^°/.test(rest) && numbered.test(raw.slice(0, at)))
     return "number";
+  if (/^soc$/i.test(word) && /^\.?\s?sec(?!\p{L}{2})/iu.test(rest))
+    return "social";
+  if (/^sec$/i.test(word) && /soc\.?\s?$/i.test(raw.slice(at - 6, at)))
+    return "security";
+  if (/^cptes?$/i.test(word)) return "compte";
   if (/^SS$/.test(word) && /^\s?#/.test(rest)) return "ssn";
   if (/^n[oº]?$/i.test(word) && /^\s?[°º]/.test(rest)) return "numero";
   if (/^nº$/i.test(word)) return "numero";
   if (/^(?:n|no|num|nr)$/i.test(word))
-    return /^\.?\s(?:de |d['’])(?:votre |vos |la |l['’])?(?:compte|carte|client|s[ée]cu|t[ée]l|passeport|permis)/i.test(
+    return /^\.?\s(?:de |d['’])(?:votre |vos |la |l['’])?(?:compte|cpte|carte|client|s[ée]cu|t[ée]l|passeport|permis)/i.test(
       rest,
     )
       ? "numero"
