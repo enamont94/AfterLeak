@@ -76,6 +76,9 @@ const luck = /no such luck|n['’]a pas eu cette chance/i;
 /** Quoted, asked, or taken back: the denial may not be the last word. */
 const retracts =
   /\?(?:\s|$)|(?:cannot|can['’]t|could not|unable to)(?: \w+)? (?:say|claim|be said|be (?:sure|certain)|confirm|rule out)|(?:ne pouvons|impossible|sans pouvoir|aurions (?:aimé|voulu)).{0,40}(?:affirmer|soutenir|écrire|dire|exclure|garantir|confirmer|certifier)|correction (?:to|of|à|de)|erratum|contrary to what we|contrairement à ce que nous|nous vous avions (?:dit|indiqué|écrit|assuré)|we (?:had )?(?:told|assured) you|\bdisait\b|se trompait|s['’]est trompé|was (?:wrong|mistaken)|by mistake we said/i;
+/** "It may have been read" beside a denial: nothing is cleared. */
+const perhaps =
+  /(?<!n['’])(?<!\p{L})(?:a|ont) (?:peut-être été|pu (?:être|avoir))(?!\p{L})|(?<!\p{L})(?:may|might) (?:\p{L}+ly )?have(?!\p{L})/iu;
 /**
  * Why an item read as "excluded" must not even be proposed as such. The
  * question is then asked without suggesting an answer.
@@ -87,6 +90,7 @@ export function doubtful(evidence: string, rules?: Status, sure = 1) {
     rules === conflict ||
     !denies.test(evidence.replace(bare, " ")) ||
     luck.test(evidence) ||
+    perhaps.test(evidence) ||
     retracts.test(evidence)
   );
 }

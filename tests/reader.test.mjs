@@ -360,6 +360,10 @@ test("denying the protection of data does not clear the data", () => {
       "password",
     ],
     ["Your SSN was not redacted in the published document.", "ssn"],
+    [
+      "Le scan de votre passeport a pu être publié ; l’examen n’est pas achevé.",
+      "passport",
+    ],
   ]) {
     const p = judgeByRules(body).find((x) => x.id === id);
     assert.ok(p && !p.cited && p.status !== "EXPLICITLY_EXCLUDED", body);
