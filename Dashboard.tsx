@@ -15,6 +15,8 @@ import { levels, type Action, type Risk } from "./risk";
 import { taxonomy } from "./taxonomy";
 import { category, groupNames, labels, provenance, translate } from "./ui";
 
+const count = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+
 type Shared = { en: boolean; risks: Risk[]; actions: Action[] };
 /** Order of appearance, for the staggered entrance. */
 const nth = (i: number) => ({ "--i": Math.min(i, 10) }) as CSSProperties;
@@ -382,11 +384,10 @@ export function RiskMap({
       </p>
       <small role="status">
         {(only ? category(only, en) : t("Toutes les données", "All data")) +
-          " : " +
-          t(
-            `${view.risks.length} menace(s), ${view.actions.length} action(s)`,
-            `${view.risks.length} threat(s), ${view.actions.length} action(s)`,
-          )}
+          t(" : ", ": ") +
+          count(view.risks.length, t("menace", "threat")) +
+          ", " +
+          count(view.actions.length, "action")}
       </small>
       <div className="map-grid" ref={grid}>
         <svg aria-hidden="true" className="wires" key={only}>

@@ -1,20 +1,22 @@
 # Road to version 1.0
 
-22 December 2026. **Not ready.** Version 0.6.0-beta.1 is a public beta.
+23 December 2026. **Not ready.** Version 0.7.0-beta.1 is a public beta.
 
-| Condition                                               | State                                                                                            | Blocks 1.0 |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | :--------: |
-| Micro-F1 of at least 95% on an unseen corpus            | **No.** 94.99% fictional, 85.99% misleading, 78.34% real ([benchmark](history/BENCHMARK_V4.md))          |    Yes     |
-| No exposed data shown as excluded without agreement     | Yes, by design. Wrong proposals remain: 18 in 979 exposures on fictional texts, 0 in 172 on real |     No     |
-| People understand and answer the questions              | **Unknown.** No user test                                                                        |    Yes     |
-| Advice and letters reviewed by professionals            | **No**                                                                                           |    Yes     |
-| Real French notices tested                              | **No.** The public letters used are American                                                     |    Yes     |
-| Labels checked by people                                | **No.** All were made by AI agents                                                               |    Yes     |
-| Chromium, Firefox and WebKit engines                    | Yes, on every push                                                                               |     No     |
-| Real iPhone, Mac, Android, screen readers               | **No.** [Protocol ready](OPERATIONS.md#after-deployment)                                         |    Yes     |
-| No known critical security defect                       | Yes, by internal [audit](SECURITY_AUDIT.md)                                                      |     No     |
-| Independent security review                             | **No**                                                                                           |    Yes     |
-| Origin of the model's training data checked by a lawyer | **No** ([caution](ENGINE_V4_ARCHITECTURE.md#licence-caution))                                    |    Yes     |
+| Condition                                               | State                                                                        | Blocks 1.0 |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------- | :--------: |
+| F1 of at least 95% on an unseen corpus                  | **No.** 91.8% fictional, 84.4% misleading ([benchmark](BENCHMARK_REPORT.md)) |    Yes     |
+| No exposed data shown as excluded without agreement     | Yes, by design. Wrong proposals remain: 8 in 1,196 exposures                 |     No     |
+| 95% of exposed sign-in secrets shown                    | **No.** 92.3%                                                                |    Yes     |
+| 95% of scams warned                                     | **No.** 91%, or 99% counting doubts                                          |    Yes     |
+| People understand and answer the questions              | **Unknown.** No user test                                                    |    Yes     |
+| Advice and letters reviewed by professionals            | **No**                                                                       |    Yes     |
+| Real French notices tested                              | **No.** The public letters used are American                                 |    Yes     |
+| Labels checked by people                                | **No.** All were made by AI agents                                           |    Yes     |
+| Chromium, Firefox and WebKit engines                    | Yes, on every push                                                           |     No     |
+| Real iPhone, Mac, Android, screen readers               | **No.** [Protocol ready](OPERATIONS.md#after-deployment)                     |    Yes     |
+| No known critical security defect                       | Yes, by internal [audit](SECURITY_AUDIT.md)                                  |     No     |
+| Independent security review                             | **No**                                                                       |    Yes     |
+| Origin of the model's training data checked by a lawyer | **No** ([caution](ENGINE_V4_ARCHITECTURE.md#licence-caution))                |    Yes     |
 
 ## Shortest path
 

@@ -8,7 +8,7 @@
 
 Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulent ? AfterLeak vous aide à comprendre ce qui s’est passé, ce que vous risquez et quoi faire en premier. C’est gratuit, sans compte, et tout se passe dans votre navigateur, en français ou en anglais.
 
-> **Bêta publique, version 0.6.0-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
+> **Bêta publique, version 0.7.0-beta.1.** La lecture n’est pas toujours exacte : AfterLeak vous demande donc de confirmer ce dont il doute. Aucun test utilisateur ni avis de professionnel n’a encore eu lieu.
 
 ## Ce que vous pouvez faire
 
@@ -18,7 +18,7 @@ Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulen
 | **Mes données ont-elles fuité ?** | Il renvoie vers les recherches officielles par e-mail. Il cherche un organisme dans la liste publique de Have I Been Pwned. Il vérifie un mot de passe sans l’envoyer.                         |
 | **Je souhaite me protéger**       | Il prépare un plan selon les données que vous cochez.                                                                                                                                          |
 
-Vous obtenez ensuite des actions prioritaires avec leurs sources, des risques expliqués, des modèles de courriers, des notes et, si vous le voulez, un dossier chiffré.
+Vous obtenez ensuite un tableau de bord : quoi faire en premier, pourquoi, et où vous en êtes. Il relie chaque donnée à ses risques et aux actions qui les limitent. S’y ajoutent un PDF, des modèles de courriers, des notes et, si vous le voulez, un dossier chiffré.
 
 Un organisme présent dans la liste ne signifie pas que vos données ont été prises. Les recherches par e-mail ouvrent d’autres sites : AfterLeak ne reçoit jamais votre adresse.
 
@@ -26,32 +26,38 @@ Un organisme présent dans la liste ne signifie pas que vos données ont été p
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
 | ![Accueil avec trois points de départ](docs/media/home-1280.png) | ![Page de vérification avec un point à confirmer](docs/media/review-375.png) | ![Plan d’action sur téléphone](docs/media/plan-375.png) |
 
+![Tableau de bord sur ordinateur, en anglais : première action, chiffres clés, niveau de priorité](docs/media/plan-1280.png)
+
+![Carte qui relie un mot de passe aux menaces, aux conséquences et aux actions](docs/media/map-1280.png)
+
 **Expérimental :** le lecteur précis et l’alerte sur les arnaques.
 
 ## La lecture est-elle fiable ?
 
 Sur des textes que le moteur n’avait jamais vus, scellés avant le test et ouverts une seule fois :
 
-| Test                                      | Avec le lecteur précis | Sans lui | Version 0.5 |
-| ----------------------------------------- | ---------------------: | -------: | ----------: |
-| 200 notifications fictives                |            **94,99 %** |  75,99 % |     76,48 % |
-| 120 notifications conçues pour tromper    |            **85,99 %** |  70,20 % |     70,04 % |
-| 35 lettres réelles, en anglais uniquement |            **78,34 %** |  68,39 % |     37,79 % |
+| Test                                             | Avec le lecteur précis | Sans lui |
+| ------------------------------------------------ | ---------------------: | -------: |
+| 200 notifications fictives                       |             **91,8 %** |   76,6 % |
+| 180 notifications conçues pour tromper           |             **84,4 %** |   68,9 % |
+| 120 notifications sur les mots de passe et codes |             **90,2 %** |   78,2 % |
 
-Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint.**
+Ce chiffre est le micro-F1 : le type de donnée et son statut doivent tous deux être justes. Notre objectif est de 95 %. **Il n’est pas atteint.** La version 0.6 affichait 94,99 % sur d’autres textes, avec deux fois moins de types de données ; sur les textes ci-dessus, elle fait un peu moins bien que celle-ci.
 
-- **Les vraies lettres sont plus difficiles.** Un résultat sur quatre retenu sans question y était faux. Aucune vraie lettre en français n’a été testée.
-- **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait donc jamais seul : il montre la phrase et vous interroge. Il l’a tout de même proposé à tort pour 18 expositions sur 1 151.
-- **Sans réponse de votre part, une donnée n’est jamais dite « épargnée ».** Elle reste possible ou inconnue.
+- **Les vraies lettres sont plus difficiles :** 77,6 % sur 35 lettres américaines déjà utilisées pour la version précédente. Un résultat sur quatre retenu sans question y était faux. Aucune vraie lettre en français n’a été testée.
+- **La pire erreur est de dire « écartée » pour une donnée exposée.** AfterLeak ne le fait donc jamais seul : il montre la phrase et vous interroge. Il l’a proposé à tort pour 8 expositions sur 1 196.
+- **Il peut aussi ne pas voir une donnée exposée :** 66 sur 1 196. Vous pouvez toujours en ajouter une.
+- **Alerte sur les arnaques :** 91 arnaques fictives sur 100 signalées, mais aussi 4 vrais messages sur 100.
 - **Le lecteur précis est facultatif :** 40 Mo, téléchargés une fois si vous cliquez, puis utilisables hors ligne. Sans lui, des règles plus simples lisent le texte et posent plus de questions.
-- **Les réponses attendues ont été établies par des agents d’IA**, pas par des personnes.
+- **Les textes et les réponses attendues viennent d’agents d’IA**, pas de personnes.
 
-[Résultats et erreurs en détail](docs/history/BENCHMARK_V4.md) · [Comparaison des méthodes](docs/history/ENGINE_COMPARISON.md) (en anglais)
+[Résultats, erreurs et méthode](docs/BENCHMARK_REPORT.md) (en anglais)
 
 ## Ce qu’il ne peut pas faire
 
-- Confirmer une fuite ou prouver qu’un message est authentique. Son alerte a laissé passer 63 arnaques sur 100 dans notre test.
+- Confirmer une fuite ou prouver qu’un message est authentique.
 - Prouver que vos données sont en sécurité. « Aucun résultat » ne veut jamais dire « aucune fuite ».
+- Garantir qu’un risque a disparu parce qu’une action est cochée.
 - Remplacer votre banque, la police, un avocat ou l’organisme concerné.
 
 Les démarches concernent surtout la France. En cas de fraude, contactez votre banque et [17Cyber](https://17cyber.gouv.fr/). Voir les [limites connues](docs/KNOWN_LIMITATIONS.md) et les [défauts restants](docs/REMAINING_DEFECTS.md) (en anglais).

@@ -35,7 +35,7 @@ node research/predict.mjs public/reader data.json predictions.json
 node research/evaluate.mjs data.json predictions.json   # or: rules
 ```
 
-Move the generated `reader-files.ts` to the root. A model is only as good as its last [independent benchmark](docs/history/BENCHMARK_V4.md).
+Move the generated `reader-files.ts` to the root. A model is only as good as its last [independent benchmark](docs/BENCHMARK_REPORT.md).
 
 ## Useful contributions
 

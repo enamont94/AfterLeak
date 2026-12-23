@@ -8,7 +8,7 @@
 
 You received a breach notice, or you wonder if your data leaked? AfterLeak helps you understand what happened, what you risk and what to do first. It is free, needs no account and works in your browser, in English and French.
 
-> **Public beta, version 0.6.0-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
+> **Public beta, version 0.7.0-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
 
 ## What you can do
 
@@ -18,7 +18,7 @@ You received a breach notice, or you wonder if your data leaked? AfterLeak helps
 | **Has my data leaked?**      | Links to official email searches. Finds a company in the public Have I Been Pwned list. Checks a password without sending it.                                                      |
 | **I want to protect myself** | Builds a plan from the data you select.                                                                                                                                            |
 
-You then get priority actions with sources, explained risks, letter templates, notes and an optional encrypted case file.
+You then get a dashboard: what to do first, why, and how far you are. It links each piece of data to its risks and to the actions that limit them. A PDF, letter templates, notes and an optional encrypted case file come with it.
 
 A company in the list does not mean your data was taken. The email searches open other sites: AfterLeak never receives your address.
 
@@ -26,32 +26,38 @@ A company in the list does not mean your data was taken. The email searches open
 | -------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
 | ![Home page with three entry points](docs/media/home-1280.png) | ![Review page asking to confirm one item](docs/media/review-375.png) | ![Action plan on a phone](docs/media/plan-375.png) |
 
+![Dashboard on a computer: first action, key figures, priority level](docs/media/plan-1280.png)
+
+![Map linking a password to threats, consequences and actions](docs/media/map-1280.png)
+
 **Experimental:** the precise reader and the scam warning.
 
 ## How reliable is the reading?
 
 On texts the engine had never seen, sealed before the test and opened once:
 
-| Test                          | With the precise reader | Without it | Version 0.5 |
-| ----------------------------- | ----------------------: | ---------: | ----------: |
-| 200 fictional notices         |              **94.99%** |     75.99% |      76.48% |
-| 120 notices meant to mislead  |              **85.99%** |     70.20% |      70.04% |
-| 35 real letters, English only |              **78.34%** |     68.39% |      37.79% |
+| Test                                  | With the precise reader | Without it |
+| ------------------------------------- | ----------------------: | ---------: |
+| 200 fictional notices                 |               **91.8%** |      76.6% |
+| 180 notices meant to mislead          |               **84.4%** |      68.9% |
+| 120 notices about passwords and codes |               **90.2%** |      78.2% |
 
-The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met.**
+The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met.** Version 0.6 showed 94.99% on other texts, with half as many types of data; on the texts above it does slightly worse than this version.
 
-- **Real letters are harder.** There, one item in four accepted without a question was wrong. Real French letters have not been tested.
-- **The worst error is calling exposed data "excluded".** So AfterLeak never does it alone: it shows the sentence and asks. It still proposed this wrongly for 18 of 1,151 exposures.
-- **No answer never means "safe".** The item then stays possible or unknown.
+- **Real letters are harder:** 77.6% on 35 American letters already used for the previous version. One item in four accepted without a question was wrong. Real French letters have not been tested.
+- **The worst error is calling exposed data "excluded".** So AfterLeak never does it alone: it shows the sentence and asks. It proposed this wrongly for 8 of 1,196 exposures.
+- **It can also miss exposed data:** 66 of 1,196. You can always add an item.
+- **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages.
 - **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, simpler rules read the text and ask more questions.
-- **The labels were made by AI agents**, not by people.
+- **The texts and labels were made by AI agents**, not by people.
 
-[Full results and errors](docs/history/BENCHMARK_V4.md) · [Comparison of methods](docs/history/ENGINE_COMPARISON.md)
+[Results, errors and method](docs/BENCHMARK_REPORT.md)
 
 ## What it cannot do
 
-- Confirm a breach or prove that a message is genuine. Its scam warning missed 63 of 100 scams in our test.
+- Confirm a breach or prove that a message is genuine.
 - Prove that your data is safe. "No result" never means "no leak".
+- Guarantee that a risk is gone because an action is checked.
 - Replace your bank, the police, a lawyer or the organization concerned.
 
 Procedures mainly cover France, with some EU and US guidance. More in [known limitations](docs/KNOWN_LIMITATIONS.md) and [remaining defects](docs/REMAINING_DEFECTS.md).

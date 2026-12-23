@@ -151,6 +151,27 @@ async function inspect(page, step) {
         return path.join(" < ");
       }),
   );
+  if (wide > 1)
+    // Text can stick out of a box that does not: hide parts until it stops.
+    culprits.push(
+      await page.evaluate(() => {
+        const over = () =>
+          document.documentElement.scrollWidth > innerWidth + 1;
+        const path = [];
+        for (let at = document.body; at;) {
+          const next = [...at.children].find((e) => {
+            const { display } = e.style;
+            e.style.display = "none";
+            const fixed = !over();
+            e.style.display = display;
+            return fixed;
+          });
+          if (next) path.push(`${next.tagName}#${next.id}.${next.className}`);
+          at = next;
+        }
+        return "hiding stops it: " + path.join(" > ");
+      }),
+    );
   assert.ok(wide <= 1, step + " overflows by " + wide + " " + culprits);
   await page.evaluate(axe + ";0");
   const issues = await page.evaluate(async () =>
@@ -500,6 +521,46 @@ checks.reader = async () => {
   );
 };
 // Without the reader, or when it breaks, the rules still give a plan.
+// A damaged copy is refused, thrown away, then downloaded again.
+checks["reader-repair"] = async () => {
+  const own = await serve();
+  await visit(
+    async ({ page }) => {
+      await page.waitForFunction(() => navigator.serviceWorker.controller);
+      await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await page.locator("#reader button").click();
+      const ready = page.getByText("Lecture précise activée");
+      await ready.waitFor({ timeout: 40000 });
+      const damaged = await page.evaluate(async () => {
+        for (const name of await caches.keys()) {
+          if (!name.includes("-reader-")) continue;
+          const cache = await caches.open(name);
+          for (const key of await cache.keys())
+            if (key.url.includes("encoder.onnx")) {
+              await cache.put(key, new Response("altered"));
+              return true;
+            }
+        }
+        return false;
+      });
+      assert.ok(damaged);
+      await reload(page);
+      await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await next(page);
+      await page.locator(".review").waitFor({ timeout: 40000 });
+      await page.waitForFunction(
+        async () =>
+          !(await caches.keys()).some((name) => name.includes("-reader-")),
+      );
+      await reload(page);
+      await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await page.locator("#reader button").getByText("Télécharger").click();
+      await ready.waitFor({ timeout: 40000 });
+    },
+    { base: own.url },
+  );
+  own.stop();
+};
 checks.readerless = () =>
   visit(
     async ({ page, context }) => {
@@ -809,7 +870,12 @@ for (const width of [375, 1280])
         await page.keyboard.press("Shift");
         await opening.waitFor({ state: "detached" });
         assert.equal(await page.locator("header .glyph").count(), 5);
-        const share = await lit(page);
+        // The first drawing may come a moment after the opening.
+        let share = 0;
+        for (let i = 0; i < 20 && share <= 0.003; i++) {
+          share = await lit(page);
+          await page.waitForTimeout(100);
+        }
         assert.ok(share > 0.003 && share < 0.4, "waves " + share);
         const frame = () =>
           page.evaluate(() => document.querySelector(".current").toDataURL());

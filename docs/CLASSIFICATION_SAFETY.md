@@ -33,4 +33,4 @@ The scores of the model are not probabilities that a claim is true. They only de
 - People may click "Yes" without reading. Only a [test with people](USER_VALIDATION.md) can tell how often.
 - A mistaken "reported" or "possible" is accepted without a question when the engine is confident.
 
-Measured rates: [BENCHMARK_V4.md](history/BENCHMARK_V4.md).
+Measured rates: [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md).

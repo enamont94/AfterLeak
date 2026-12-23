@@ -1,21 +1,21 @@
 # Maturity score
 
-**69 out of 100**, on 22 December 2026, for 0.6.0-beta.1 (67 for 0.5.0-beta.1, same grid). Each score is an internal judgment based on the evidence listed. It is not a certification. Margin of judgment: about five points either way.
+**70 out of 100**, on 23 December 2026, for 0.7.0-beta.1. The target was 95. This is an internal judgment, about five points either way, not a certification.
 
-| Area                        |     Max |  Score | Change | Evidence                                                                                            | Missing                                      |
-| --------------------------- | ------: | -----: | -----: | --------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Public usefulness           |      10 |      7 |        | Growing need, official figures, three entry points                                                  | Proof that people use it                     |
-| Differentiation             |      10 |      6 |        | [Dated comparison](COMPETITIVE_ANALYSIS.md)                                                         | Users preferring it to a leaflet or 17Cyber  |
-| Engine reliability          |      15 |      9 |     +1 | [94.99% fictional, 85.99% misleading, 78.34% real](history/BENCHMARK_V4.md); no exclusion without agreement | 95% on real notices, French and English      |
-| Remediation quality         |      15 |     10 |        | 24 sourced actions, country, conditions, limits, letters                                            | Professional review; count of wrong plans    |
-| Security                    |      15 |     12 |        | [Audit](SECURITY_AUDIT.md), tests, no inline styles, every reader file checked                      | Independent expert                           |
-| Privacy                     |      10 |      9 |        | No server; every request tested; reading stays local                                                | Host's logs; provider sees IP address        |
-| UX and accessibility        |      10 |      8 |     +1 | [Three browser engines](BROWSER_COMPATIBILITY.md), axe, keyboard, two languages                     | Screen readers, phones, people               |
-| Software quality            |       5 |      4 |        | 83 unit tests, 24 browser checks                                                                    | Two reading engines to keep                  |
-| Open source maintenance     |       5 |      4 |        | Guides, CI, SBOM, pinned tools, training scripts published                                          | One maintainer, no outside contribution seen |
-| Independent user validation |       5 |      0 |        | None                                                                                                | Pilot                                        |
-| **Total**                   | **100** | **69** | **+2** |                                                                                                     |                                              |
+The grid changed for this version: **the 69 given to 0.6.0 used other weights and cannot be compared.** On this grid, 0.6.0 would get 62.
 
-Engine reliability gains only one point despite a large jump on tests: real letters revealed that earlier scores were flattering.
+| Area               |     Max |  0.6.0 |  0.7.0 | Evidence                                                                                  | Missing points                                                |
+| ------------------ | ------: | -----: | -----: | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Engine reliability |      25 |     13 |     15 | [Benchmark](BENCHMARK_REPORT.md): 91.8% fictional, 84.4% misleading; scams 32 → 91 of 100 | 95% goal missed; real letters at 77.6%; no real French notice |
+| Remediation        |      15 |      8 |     10 | Sourced actions by country, conditions, limits; letters by chosen law                     | No professional or lawyer has read them                       |
+| Security           |      15 |     12 |     12 | [Audit](SECURITY_AUDIT.md), strict policy, no known vulnerable dependency                 | Independent expert                                            |
+| Privacy            |      10 |      9 |      9 | No server; every request tested; reading stays local                                      | Host's logs                                                   |
+| Tests              |      10 |      7 |      8 | 111 unit tests, 46 browser checks on three engines, sealed corpora                        | Human labels; real devices                                    |
+| UX and design      |       8 |      4 |      5 | Dashboard checked at eight widths; identity protected by tests                            | No user test                                                  |
+| Performance        |       5 |      3 |      4 | First display in 1.5 s on a simulated slow connection and processor; no layout shift      | Real phones                                                   |
+| Accessibility      |       5 |      3 |      3 | axe without violation, keyboard, reduced motion                                           | Screen readers, people                                        |
+| Documentation      |       4 |      2 |      3 | Both languages, model and dataset cards, regression report                                | Read by no outsider                                           |
+| Maintainability    |       3 |      1 |      1 | Modules, CI, bill of materials                                                            | One maintainer; two reading engines and a model to retrain    |
+| **Total**          | **100** | **62** | **70** |                                                                                           |                                                               |
 
-Rule: work not done earns nothing, and an open P1 defect blocks version 1.0 whatever the total. The 85 points planned for 0.6.0 are not reached, so this version is a beta. [Next steps](V1_READINESS.md).
+Open P1 defects block version 1.0 whatever the total. About 15 of the 30 missing points need people, real notices or devices, not code.

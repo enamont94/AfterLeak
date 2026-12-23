@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.7.0-beta.1 — 23 December 2026
+
+### Added
+
+- A dashboard for your plan: overview, priority level with its reasons, progress, data and their sentences, a map from data to threats to actions, and a report section.
+- Sort and filter actions, mark them done, reopen them. A finished action never lowers a risk by itself.
+- 93 types of data instead of 46. One-time codes, authenticator secrets, recovery codes, tokens, keys and sessions now get their own advice.
+- Letters by applicable law: France, European Union, United Kingdom, United States, Canada, Switzerland, or none if you are not sure.
+- A plan straight from the password check.
+
+### Changed
+
+- The scam warning weighs the wording: 91 of 100 unseen scams warned, against 32. It warns of 4 genuine messages in 100.
+- "I want to protect myself" never speaks of a breach, on screen, in the PDF or in letters.
+- Credit and reporting advice follows your country, not your language.
+- The printed plan is shorter.
+
+### Fixed
+
+- Links inside the plan sent you back to the home page.
+- Sentences such as "your IBAN, but not your password", "neither… nor…, but…" and "all except…" are read the right way round.
+- A damaged reader download can repair itself.
+
+### Known problems
+
+- On unseen notices the reading reaches 91.8%, 84.4% on misleading ones. The 95% goal is missed. See the [benchmark](docs/BENCHMARK_REPORT.md) and [defects](docs/REMAINING_DEFECTS.md).
+
 ## 0.6.0-beta.1 — 22 December 2026
 
 ### Added

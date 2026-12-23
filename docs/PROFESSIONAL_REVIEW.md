@@ -41,6 +41,6 @@ Use five fictional notices of your own.
 
 ## Review pack
 
-Send the reviewer this page, the [safety policy](CLASSIFICATION_SAFETY.md), the [benchmark](history/BENCHMARK_V4.md) and its critical errors, the [sample plan](media/plan-en.pdf), and the questionnaire for their field. Expect about two hours per person.
+Send the reviewer this page, the [safety policy](CLASSIFICATION_SAFETY.md), the [benchmark](BENCHMARK_REPORT.md) and its critical errors, the [sample plan](media/plan-en.pdf), and the questionnaire for their field. Expect about two hours per person.
 
 One blocking answer stops version 1.0 until it is resolved and rechecked.

@@ -1,6 +1,6 @@
 # Exposure engine 4
 
-Engine 4 finds data names with rules, then reads what the letter says about them with a small language model that runs on the device. The person settles what remains doubtful. The model is optional: without it, the rules of version 3.5 do the reading and ask more questions.
+Engine 4 finds data names with rules, then reads what the letter says about them with a small language model that runs on the device. The person settles what remains doubtful. The model is optional: without it, rules do the reading and ask more questions.
 
 ```mermaid
 flowchart LR
@@ -16,15 +16,15 @@ flowchart LR
   P --> S[7 Statuses, risks, plan]
 ```
 
-| Step             | File                                                    | What it does                                                                                                                    |
-| ---------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Normalize        | `lib/spans.ts`                                          | Rejoins lines cut by PDFs, accents, scanning errors. Keeps the position of every word                                           |
-| Split            | `lib/document.ts`                                       | Separates what the letter reports from its advice pages, by section titles and typical sentences                                |
-| Find             | `taxonomy.ts`                                           | 46 categories. Deliberately broad: the model can answer "not a data item"                                                       |
-| Read             | `lib/tokenizer.ts`, `lib/reader.ts`, `reader.worker.ts` | One pass over the text, then one answer per category: reported, possible, excluded, no claim, contradictory, or not a data item |
-| Read, without it | `engine.ts`                                             | Rules 3.5: clauses, negation, time, several incidents                                                                           |
-| Judge            | `lib/judge.ts`                                          | [Safety policy](CLASSIFICATION_SAFETY.md). Attaches the sentences and the limits                                                |
-| Confirm          | `Review.tsx`                                            | Questions first, then accepted items, then mentions found in the advice                                                         |
+| Step             | File                                                    | What it does                                                                                                                           |
+| ---------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Normalize        | `lib/spans.ts`                                          | Rejoins lines cut by PDFs, accents, scanning errors. Keeps the position of every word                                                  |
+| Split            | `lib/document.ts`                                       | Separates what the letter reports from its advice pages, by section titles and typical sentences                                       |
+| Find             | `taxonomy.ts`                                           | 93 categories in 13 families ([list](TAXONOMY.md)), with everyday synonyms. Deliberately broad: the model can answer "not a data item" |
+| Read             | `lib/tokenizer.ts`, `lib/reader.ts`, `reader.worker.ts` | One pass over the text, then one answer per category: reported, possible, excluded, no claim, contradictory, or not a data item        |
+| Read, without it | `engine.ts`                                             | Rules: clauses, reach of negations (`lib/scope.ts`), time, several incidents                                                           |
+| Judge            | `lib/judge.ts`                                          | [Safety policy](CLASSIFICATION_SAFETY.md). Attaches the sentences and the limits                                                       |
+| Confirm          | `Review.tsx`                                            | Questions first, then accepted items, then mentions found in the advice                                                                |
 
 The model never writes text and never chooses an action. Instructions hidden in a notice cannot do more than shift one of six scores.
 
@@ -48,7 +48,7 @@ WebAssembly needs `'wasm-unsafe-eval'` in the site's policy. The page itself kee
 | ONNX Runtime Web, WebAssembly    | MIT        | **Chosen.** Runs in Chromium, Firefox and WebKit; works offline                                                    |
 | Transformers.js 4.3.2            | Apache-2.0 | Not needed: a wrapper around the same runtime. A 100-line tokenizer replaced it, identical on 1,962 of 1,963 texts |
 | WebGPU                           | —          | Not needed at this size. Not available everywhere                                                                  |
-| Zero-shot NLI models             | MIT        | Tested, rejected: see [comparison](history/ENGINE_COMPARISON.md)                                                           |
+| Zero-shot NLI models             | MIT        | Tested, rejected: see [comparison](history/ENGINE_COMPARISON.md)                                                   |
 | Multilingual E5 small, 12 layers | MIT        | Tested: no better than 6 layers, 41 MB larger before compression                                                   |
 | Embedding similarity             | —          | Not tested: a vector for a sentence does not tell which item is denied                                             |
 | Syntactic parsers                | varies     | Not tested: needs one model per language and still leaves the meaning to rules                                     |
