@@ -1,28 +1,24 @@
 # Regression report
 
-23 December 2026, version 0.7.0-beta.1 against 0.6.0-beta.1.
+23 December 2026, version 0.8.0-beta.1 against 0.7.0-beta.1. [Report of 0.7 against 0.6](history/REGRESSION_0.7.md).
 
-## Older texts, rules alone
+## Older texts, with the precise reader
 
-Every notice whose answer changed was compared with its label, after the negation fixes and against the commit before them.
+These texts were used to find and fix the misses: they show what changed, not how good the engine is.
 
-| Texts                                                      | Answers corrected | Answers broken |
-| ---------------------------------------------------------- | ----------------: | -------------: |
-| `development-9`, `final-6`, `validation-1`                 |                 7 |              0 |
-| `adversarial-1`, `development-7`, `development-8`          |                12 |              0 |
-| First and second real letters, `development-10`, `final-5` |                 1 |              3 |
-
-The three broken answers come from one sentence ("If that was not the case, its author may know…"): "possible" became "unknown". The person is asked in both cases.
+| Texts           | Micro-F1 before → now | Hidden exposures | Wrong "excluded" proposals |
+| --------------- | --------------------- | ---------------- | -------------------------- |
+| `final-7`       | 91.8 → 93.0           | 43 → 2           | 1 → 0                      |
+| `adversarial-2` | 84.4 → 80.0           | 11 → 2           | 7 → 0                      |
+| `mfa-1`         | 90.2 → 90.5           | 12 → 0           | 0 → 0                      |
 
 ## Behaviour changed on purpose
 
-| Before                                               | Now                       | Why                                |
-| ---------------------------------------------------- | ------------------------- | ---------------------------------- |
-| Two-factor advice added to "set it up again"         | One action                | Duplicate                          |
-| US credit freeze only after an incident              | Also in a prevention plan | The FTC offers it to anyone        |
-| Card and code in a suspicious message: "are exposed" | "Ask your bank whether…"  | A scam must not get a card blocked |
-| Sign out unknown devices                             | Sign out every device     | Copied access looks like your own  |
-| Scam reporting address follows the language          | Follows the country       | French speakers live elsewhere too |
+| Before                                       | Now                                               | Why                                    |
+| -------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
+| A doubtful denial was proposed as "excluded" | A question without a suggestion                   | A hurried "yes" would hide an exposure |
+| Unknown words were dropped                   | Listed on the review screen                       | Silence looks like safety              |
+| The next screen opened at once               | It opens when the reading ends, usually unnoticed | Reading happens in the background      |
 
 ## What must not come back
 
@@ -36,4 +32,5 @@ The three broken answers come from one sentence ("If that was not the case, its 
 | Checked box lowers a level            | `dashboard.test.mjs`, `board-*`                                                 |
 | Swapped negations, 30 sentences       | `audit.test.mjs`                                                                |
 | Prevention speaks of exposure         | `audit.test.mjs`, `risk.test.mjs`, `board-prevention`                           |
-| Text that freezes the page            | `audit.test.mjs`, `engine.test.mjs`                                             |
+| Text that freezes the page            | `analysis-away`, `audit.test.mjs`, `engine.test.mjs`                            |
+| Suggested exclusion against the text  | `reader.test.mjs`, `open-question`                                              |

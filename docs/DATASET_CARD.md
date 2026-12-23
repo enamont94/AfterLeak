@@ -6,16 +6,18 @@ Texts used to build and measure AfterLeak, in [evaluation/](../evaluation). Form
 | ---------------------------------------------------------------------------------------------------------------------- | ----: | --------------------------------------------------------- | --------------------------------------------------------- |
 | Notices up to version 0.6: `development` 1 to 9, `held-out`, `blind2`, `final` 1 to 6, `validation-1`, `adversarial-1` | 2,493 | Fictional, written by AI agents                           | Training and validation                                   |
 | `development-10`                                                                                                       |   300 | Fictional, on the 47 new categories                       | Training and validation                                   |
-| **`final-7`**                                                                                                          |   200 | Fictional, sealed                                         | Independent test of 0.7                                   |
-| **`adversarial-2`**                                                                                                    |   180 | Fictional, written to mislead, sealed                     | Independent test of 0.7                                   |
-| **`mfa-1`**                                                                                                            |   120 | Fictional, sign-in secrets, sealed                        | Independent test of 0.7                                   |
+| **`final-7`**                                                                                                          |   200 | Fictional, sealed                                         | Test of 0.7, now development                              |
+| **`adversarial-2`**                                                                                                    |   180 | Fictional, written to mislead, sealed                     | Test of 0.7, now development                              |
+| **`mfa-1`**                                                                                                            |   120 | Fictional, sign-in secrets, sealed                        | Test of 0.7, now development                              |
+| **`final-8`**                                                                                                          |   200 | Fictional, sealed                                         | Independent test of 0.8                                   |
+| **`adversarial-3`**                                                                                                    |   120 | Fictional, written to mislead, sealed                     | Independent test of 0.8                                   |
 | `scam-1`, `scam-dev-2` to `4`                                                                                          | 1,278 | Fictional messages, half scams                            | Training of the scam reader                               |
 | **`scam-2`**                                                                                                           |   200 | Fictional messages, half scams, sealed                    | Independent test of 0.7                                   |
 | Real breach letters                                                                                                    |   114 | Public letters filed with the California Attorney General | 63 for training, 16 for validation, 35 to follow progress |
 
 - **Fictional names only.** No real person's data. Links use reserved domains.
 - **The real letters are not redistributed.** Their [addresses](../evaluation/REAL_SOURCES.tsv) and the [labels](../evaluation/real-labels.tsv) of the last 35 are.
-- **Fingerprints:** [SEALED](../evaluation/SEALED) was committed before each test, [SHA256SUMS](../evaluation/SHA256SUMS) is checked by CI. [Protocol](../evaluation/PROTOCOL-5.md).
+- **Fingerprints:** [SEALED](../evaluation/SEALED) was committed before each test, [SHA256SUMS](../evaluation/SHA256SUMS) is checked by CI. [Protocol](../evaluation/PROTOCOL-6.md).
 - **Licence:** MIT for the fictional texts and labels.
 
 ## Limits

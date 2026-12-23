@@ -12,9 +12,11 @@ const past = old
       ...(await import(old + "/lib/document.ts")),
     }
   : null;
-const known = process.env.IDS
+const scope = process.env.IDS
   ? new Set(JSON.parse(readFileSync(process.env.IDS, "utf8")))
   : null;
+const known = { has: (id) => !scope || scope.has(id) };
+const [was, now] = (process.env.VERSIONS ?? "before after").split(" ");
 const [out, ...sets] = process.argv.slice(2);
 const load = (f) => JSON.parse(readFileSync(f, "utf8"));
 const lines = [];
@@ -152,21 +154,25 @@ for (const spec of sets) {
       ),
     }));
     const pairs = {
-      "Version 0.6, rules": before.map((r) => past.judgeByRules(r.text)),
-      "Version 0.7, rules": engines["Rules, person confirms"],
-      "Version 0.6, precise reader": decide(before, load(oldPredictions), past),
-      "Version 0.7, precise reader": model,
+      [`Version ${was}, rules`]: before.map((r) => past.judgeByRules(r.text)),
+      [`Version ${now}, rules`]: engines["Rules, person confirms"],
+      [`Version ${was}, precise reader`]: decide(
+        before,
+        load(oldPredictions),
+        past,
+      ),
+      [`Version ${now}, precise reader`]: model,
     };
     lines.push(
-      "Compared with version 0.6, on the 46 categories it knew:",
+      `Compared with version ${was}${scope ? `, on the ${scope.size} categories it knew` : ""}:`,
       "",
-      "| Version | Micro-F1 | 95% interval | Decision F1 | Exposures proposed as excluded | Exposures not shown |",
-      "|---|---:|---:|---:|---:|---:|",
+      "| Version | Micro-F1 | 95% interval | Decision F1 | Exposures proposed as excluded | Exposures not shown | Critical recall |",
+      "|---|---:|---:|---:|---:|---:|---:|",
       ...Object.entries(pairs).map(([k, v]) => {
         const b = cut(v),
           m = measure(gold, b),
           c = interval(gold, b);
-        return `| ${k} | ${p(m.microF1)} | ${p(c[0])}–${p(c[1])} | ${p(m.decisionF1)} | ${m.proposedFalseExclusions} | ${m.lostExposures} |`;
+        return `| ${k} | ${p(m.microF1)} | ${p(c[0])}–${p(c[1])} | ${p(m.decisionF1)} | ${m.proposedFalseExclusions} | ${m.lostExposures} | ${p(m.criticalRecall)} |`;
       }),
       "",
     );

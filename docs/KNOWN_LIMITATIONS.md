@@ -15,4 +15,5 @@
 - The scam check missed 9 invented scams in 100, and warned about 4 genuine messages in 100. Real ones may be harder. Your own judgment comes first.
 - Letters are drafts, not legal advice. The bank letter only covers payments you did not authorize, not those you made after being deceived.
 - UK data law is changing in stages in 2026: check the current text before relying on it.
+- A type of data worded in an unusual way can be missed: about 1 exposure in 20 on invented notices.
 - Offline, the plan works. The company search and password check do not. The PDF reader and the precise reader work offline after one online use.

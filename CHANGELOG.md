@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0-beta.1 — 23 December 2026
+
+A reliability release: no new category, no new screen.
+
+### Changed
+
+- When a sentence gives a reason to doubt, AfterLeak no longer suggests "excluded". It asks what the sentence says, without leaning either way.
+- The notice is read in the background. A text built to be slow no longer freezes the page.
+
+### Added
+
+- Words that look like data but are not recognized are listed on the review screen.
+- Hundreds of wordings for the existing types of data, such as "the make-up of your household" or "your authenticator setup key".
+
+### Measured
+
+On 320 unseen notices, with the precise reader and against 0.7: exposed data never shown, 39 instead of 53 of 869; proposed as excluded by mistake, 1 instead of 5.
+
+### Known problems
+
+- The overall score is slightly lower than 0.7 on the same texts (87.2% against 89.1%), because of the new questions. The goals are still missed. See the [benchmark](docs/BENCHMARK_REPORT.md) and [defects](docs/REMAINING_DEFECTS.md).
+
 ## 0.7.0-beta.1 — 23 December 2026
 
 ### Added

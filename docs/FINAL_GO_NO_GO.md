@@ -1,19 +1,19 @@
 # Decision: conditional go
 
-23 December 2026, version 0.7.0-beta.1. It replaces the decision made for 0.6.0-beta.1.
+23 December 2026, version 0.8.0-beta.1. It replaces the decision made for 0.7.0-beta.1.
 
 | Question                                | Decision               |
 | --------------------------------------- | ---------------------- |
-| Put version 0.7 in the public beta?     | **Go**                 |
+| Put version 0.8 in the public beta?     | **Go**                 |
 | Pilot with people?                      | **Go**, the priority   |
 | Stable version 1.0, wide promotion?     | **No go**              |
 | Let the engine decide without a person? | **No go**, permanently |
 
-**Why go.** It fixes a defect that sent people out of their plan, warns of 91 scams in 100 instead of 32, tells 93 types of data apart instead of 46, and explains the plan in one dashboard. No sealed corpus shows a loss against 0.6.0.
+**Why go.** It makes fewer of the errors that hurt people: 39 hidden exposures instead of 53 of 869, 1 wrong "excluded" proposal instead of 5, and a page that no longer freezes.
 
-**Why conditional.** The 95% goal is missed on every corpus ([benchmark](BENCHMARK_REPORT.md)), and one automatic answer in four is wrong on real letters. No person has tested the product, and no professional has read its advice.
+**Why conditional.** The goals are missed ([benchmark](BENCHMARK_REPORT.md)), and one automatic answer in four is wrong on real letters. No person has tested the product, and no professional has read its advice.
 
-**Did the engine improve?** Slightly on reading (0.6 to 5 points, inside the margins). A retrained model brought nothing and was rejected. More synthetic texts will not close the gap: real notices might.
+**Did the engine improve?** On safety, yes. On overall accuracy, no: 87.2% against 89.1% on the same unseen texts, because it asks more open questions. New word lists cut the misses on known texts from 66 to 5, but only by a quarter on unseen ones. This approach is reaching its limit: real notices, then learned detection of data names, are the next lever.
 
 **Pivot already made in part.** The engine no longer decides that data is safe; it asks. Go the whole way, to a checklist without automatic reading, if the pilot shows one of these:
 

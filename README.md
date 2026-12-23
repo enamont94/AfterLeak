@@ -8,7 +8,7 @@
 
 You received a breach notice, or you wonder if your data leaked? AfterLeak helps you understand what happened, what you risk and what to do first. It is free, needs no account and works in your browser, in English and French.
 
-> **Public beta, version 0.7.0-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
+> **Public beta, version 0.8.0-beta.1.** The reading is not always right, so AfterLeak asks you to confirm what it is unsure of. No user study or professional review has been done yet.
 
 ## What you can do
 
@@ -36,18 +36,17 @@ A company in the list does not mean your data was taken. The email searches open
 
 On texts the engine had never seen, sealed before the test and opened once:
 
-| Test                                  | With the precise reader | Without it |
-| ------------------------------------- | ----------------------: | ---------: |
-| 200 fictional notices                 |               **91.8%** |      76.6% |
-| 180 notices meant to mislead          |               **84.4%** |      68.9% |
-| 120 notices about passwords and codes |               **90.2%** |      78.2% |
+| Test                         | With the precise reader | Without it |
+| ---------------------------- | ----------------------: | ---------: |
+| 200 fictional notices        |               **91.1%** |      76.0% |
+| 120 notices meant to mislead |               **77.0%** |      67.0% |
 
-The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met.** Version 0.6 showed 94.99% on other texts, with half as many types of data; on the texts above it does slightly worse than this version.
+The figure is the micro-F1: the type of data and its status must both be right. Our goal is 95%. **It is not met.** On the same texts, version 0.7 scored a little higher (91.9% and 81.7%) but made more of the dangerous errors below. We chose safety.
 
-- **Real letters are harder:** 77.6% on 35 American letters already used for the previous version. One item in four accepted without a question was wrong. Real French letters have not been tested.
-- **The worst error is calling exposed data "excluded".** So AfterLeak never does it alone: it shows the sentence and asks. It proposed this wrongly for 8 of 1,196 exposures.
-- **It can also miss exposed data:** 66 of 1,196. You can always add an item.
-- **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages.
+- **Real letters are harder:** 76.8% on 35 American letters already used for earlier versions, on the 46 types of data they are labelled for. One item in four accepted without a question was wrong. Real French letters have not been tested.
+- **The worst error is calling exposed data "excluded".** So AfterLeak never does it alone: it shows the sentence and asks. It proposed this wrongly for 1 of 869 exposures, against 5 with version 0.7.
+- **It can also miss exposed data:** 39 of 869, against 53 with version 0.7. Words it does not recognize are listed, and you can always add an item.
+- **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages (measured for version 0.7, unchanged since).
 - **The precise reader is optional:** 40 MB, downloaded once if you click, then it works offline. Without it, simpler rules read the text and ask more questions.
 - **The texts and labels were made by AI agents**, not by people.
 
