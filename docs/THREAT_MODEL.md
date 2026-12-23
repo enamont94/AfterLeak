@@ -1,6 +1,6 @@
 # Threat model
 
-Scope: the static site, its build, local processing, two optional provider calls and the saved case. Assumption: the browser and operating system are not compromised. Reviewed on 23 December 2026 for version 0.8.0-beta.1.
+Scope: the static site, its build, local processing, two optional provider calls and the saved case. Assumption: the browser and operating system are not compromised. Reviewed on 23 December 2026 for version 0.8.1-beta.1.
 
 ## Assets
 

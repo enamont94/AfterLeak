@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.8.1-beta.1 — 23 December 2026
+
+Evidence and trust: no new category, feature or animation.
+
+### Changed
+
+- The engine first looks at the role of each sentence. General advice about passwords no longer blurs "no password was taken".
+- A double denial, such as "there is no customer whose email was not included", never leads to a suggested exclusion.
+- About a hundred wordings added to existing types of data.
+- Each action says how far its source backs it: page read, guide partly read, content not checked, or common practice. Dates are no longer shown for pages nobody could read.
+
+### Fixed
+
+- Advice and letters compared with the official pages: fine deadlines, card refund and blocking in France, US card deadlines, complaints to the French and Swiss authorities, scope of the Canadian law. [Full list](docs/SOURCE_VALIDATION.md).
+- A link about cloned number plates led to the wrong page.
+
+### Measured
+
+On 189 unseen texts, 69 of them real, with the precise reader and against 0.8.0: exposed data never shown, 63 instead of 66 of 808; proposed as excluded by mistake, 0 as before. On 61 real letters, 67.1% instead of 66.4%.
+
+### Known problems
+
+- A small gain: the accuracy goals are still missed. New word lists help little on unseen texts.
+- A stricter test shows real letters read less well than we had published. See the [benchmark](docs/BENCHMARK_REPORT.md) and [defects](docs/REMAINING_DEFECTS.md).
+
 ## 0.8.0-beta.1 — 23 December 2026
 
 A reliability release: no new category, no new screen.

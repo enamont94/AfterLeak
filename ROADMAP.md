@@ -2,23 +2,24 @@
 
 Evidence decides, not dates. Current state: [road to 1.0](docs/V1_READINESS.md), [score](docs/QUALITY_SCORE.md).
 
-| Version          | Purpose                 | Main condition                                                                                                            |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **0.8.0-beta.1** | Reliability. Current    | Fewer hidden exposures, no hasty "excluded", a page that never freezes                                                    |
-| 0.9.0            | Public beta with people | 20 to 50 testers, real phones, screen reader, one [professional review](docs/PROFESSIONAL_REVIEW.md), real French notices |
-| 1.0.0            | Stable                  | The 12 conditions of the [road to 1.0](docs/V1_READINESS.md)                                                              |
-| 1.1.0            | Reuse                   | The remediation framework below, once reviewed                                                                            |
+| Version          | Purpose                     | Main condition                                                                                                            |
+| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 0.8.0-beta.1     | Reliability. Done           | Fewer hidden exposures, no hasty "excluded", a page that never freezes                                                    |
+| **0.8.1-beta.1** | Evidence and trust. Current | Causes of every error, sources compared with their pages, a fairer test on real letters                                   |
+| 0.9.0            | Public beta with people     | 20 to 50 testers, real phones, screen reader, one [professional review](docs/PROFESSIONAL_REVIEW.md), real French notices |
+| 1.0.0            | Stable                      | The 12 conditions of the [road to 1.0](docs/V1_READINESS.md)                                                              |
+| 1.1.0            | Reuse                       | The remediation framework below, once reviewed                                                                            |
 
 **No new category, animation or feature before 0.9.** The 93 categories must first be read reliably.
 
 ## Considered next, not started
 
-| Idea                                                   | Condition                                                                                                                  |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Reading screenshots and scans on the device            | Testers ask for it; size and accuracy measured first                                                                       |
-| Several incidents in one case                          | Testers have more than one                                                                                                 |
-| Learned detection of data names, instead of word lists | Real notices to train and test it                                                                                          |
-| Email search inside the app                            | A free service whose terms allow it, without a server that sees the address. None today ([registry](docs/API_REGISTRY.md)) |
+| Idea                                                   | Condition                                                                                                                                          |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reading screenshots and scans on the device            | Testers ask for it; size and accuracy measured first                                                                                               |
+| Several incidents in one case                          | Testers have more than one                                                                                                                         |
+| Learned detection of data names, instead of word lists | Real notices labelled by people, to train and test it. Word lists have reached their limit ([benchmark](docs/BENCHMARK_REPORT.md#what-we-learned)) |
+| Email search inside the app                            | A free service whose terms allow it, without a server that sees the address. None today ([registry](docs/API_REGISTRY.md))                         |
 
 ## Remediation framework (planned for 1.1)
 

@@ -1,0 +1,49 @@
+point	jurisdiction	url_read	access	verdict	quote	needed_change
+FR.applies	FR	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre1	full	confirmed	à l'offre de biens ou de services à ces personnes concernées dans l'Union	
+FR.access.basis	FR	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3	full	confirmed	Le responsable du traitement fournit une copie des données à caractère personnel faisant l'objet d'un traitement.	
+FR.access.deadline / FR.erasure.deadline	FR	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3	full	confirmed	dans un délai d'un mois à compter de la réception de la demande. Au besoin, ce délai peut être prolongé de deux mois	
+FR.erasure.basis	FR	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3	full	confirmed	l'effacement, dans les meilleurs délais, de données à caractère personnel la concernant [...] lorsque l'un des motifs suivants s'applique	
+FR.authority.before	FR	https://www.cnil.fr/fr/adresser-une-plainte	full	imprecise	Contestez d’abord cette réponse auprès de l’organisme [...] Si cela ne suffit pas, vous pourrez vous adresser à la CNIL.	Say that an unsatisfactory reply must first be contested with the organization
+FR.authority.url	FR	https://www.cnil.fr/fr/plaintes	full	confirmed	Plaintes en ligne	
+FR.payment.L133-18	FR	https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046194314	refused	not verified		
+FR.payment.L133-24 (13 months, 70 days)	FR	https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000035430562	refused	not verified		
+EU.applies	EU	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre1	full	confirmed	personnes concernées qui se trouvent sur le territoire de l'Union	
+EU.access	EU	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3	full	confirmed	La personne concernée a le droit d'obtenir [...] l'accès auxdites données à caractère personnel	
+EU.erasure	EU	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3	full	confirmed	l'effacement, dans les meilleurs délais, de données à caractère personnel la concernant	
+EU.authority.before (Article 77)	EU	https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre8	full	confirmed	l'État membre dans lequel se trouve sa résidence habituelle, son lieu de travail ou le lieu où la violation aurait été commise	
+EU.authority.before (many expect prior contact)	EU	https://www.edpb.europa.eu/about-edpb/our-members_en	full	not verified		No source cited supports 'many'; only the CNIL page was read
+EU.authority.url	EU	https://www.edpb.europa.eu/about-edpb/our-members_en	full	confirmed	The EDPB is composed of representatives of the EU national data protection authorities	Old address redirects; optionally use the new one
+EU.payment.article71	EU	https://www.legislation.gov.uk/eudr/2015/2366/article/71	full	confirmed	without undue delay on becoming aware of any such transaction [...] and no later than 13 months after the debit date	
+EU.payment.article73	EU	https://www.legislation.gov.uk/eudr/2015/2366/article/73	full	confirmed	immediately, and in any event no later than by the end of the following business day	
+EU.payment.current EU text (EUR-Lex)	EU	https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A32015L2366	refused	not verified		
+UK.applies	UK	https://www.legislation.gov.uk/eur/2016/679/article/3	full	confirmed	in the context of the activities of an establishment of a controller or a processor in [the United Kingdom]	
+UK.access.basis	UK	https://www.legislation.gov.uk/eur/2016/679/article/15	full	confirmed	The controller shall provide a copy of the personal data undergoing processing	
+UK.access.deadline / UK.erasure.deadline	UK	https://www.legislation.gov.uk/ukpga/2025/18/section/76	full	confirmed	the period of one month beginning with the relevant time [...] extend the applicable time period by two further months	
+UK.erasure.basis	UK	https://www.legislation.gov.uk/eur/2016/679/article/17	full	confirmed	the erasure of personal data concerning him or her without undue delay	
+UK.erasure ICO page	UK	https://ico.org.uk/for-the-public/your-right-to-get-your-data-deleted/	refused	not verified		
+UK.authority.name (Information Commission)	UK	https://www.legislation.gov.uk/ukpga/2025/18/section/118	full	confirmed	The office of Information Commissioner is abolished. [in force 30.9.2026]	
+UK.authority.before (30 days)	UK	https://www.legislation.gov.uk/ukpga/2018/12/section/164A	full	confirmed	the controller must acknowledge receipt of the complaint within the period of 30 days beginning when the complaint is received	Add this section (in force 19.6.2026) to the references
+UK.authority.before (complain first)	UK	https://ico.org.uk/make-a-complaint/	refused	not verified		Sections 164A and 165 as read set no such precondition; the ICO page could not be read
+UK.payment.regulation74	UK	https://www.legislation.gov.uk/uksi/2017/752/regulation/74	full	confirmed	without undue delay, and in any event no later than 13 months after the debit date	
+UK.payment.regulation76	UK	https://www.legislation.gov.uk/uksi/2017/752/regulation/76	full	confirmed	no later than the end of the business day following the day on which it becomes aware of the unauthorised transaction	
+UK.payment.credit cards	UK	https://www.legislation.gov.uk/uksi/2017/752/regulation/64	full	confirmed	Regulations 76(1) to (4) and 77(1) to (5) [...] and regulation 74 [...] do not apply	
+US.applies (no general federal law)	US	https://oag.ca.gov/privacy/ccpa	full	not verified		The cited page covers California only
+US.applies (CCPA)	US	https://oag.ca.gov/privacy/ccpa	full	confirmed	Only California residents have rights under the CCPA.	
+US.authority (FTC)	US	https://reportfraud.ftc.gov/	refused	not verified		
+US.paymentNote.RegE	US	https://www.consumerfinance.gov/rules-policy/regulations/1005/6/	full	imprecise	within two business days after learning of the loss or theft of the access device	Add the two business day limit for a lost or stolen card; cited eCFR page refused, CFPB pages 1005.6 and 1005.11 read
+US.paymentNote.RegZ	US	https://www.consumerfinance.gov/rules-policy/regulations/1026/13/	full	imprecise	Is received by a creditor at the address disclosed [...] no later than 60 days after the creditor transmitted the first periodic statement	The notice must be received, not just written, within 60 days
+CA.applies	CA	https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/	full	imprecise	Federally regulated organizations that conduct business in Canada are always subject to PIPEDA.	Keep the reference for federally regulated or cross-border cases
+CA.access.principle 4.9	CA	https://www.priv.gc.ca/en/privacy-topics/accessing-personal-information/api_bus/	full	confirmed	Under section 4.9 of Schedule 1 of Canada’s federal privacy legislation	
+CA.access.section 8	CA	https://laws-lois.justice.gc.ca/eng/acts/P-8.6/section-8.html	refused	not verified		
+CA.access.deadline	CA	https://www.priv.gc.ca/en/privacy-topics/accessing-personal-information/api_bus/	full	confirmed	The organization is supposed to give you access to your personal information within 30 calendar days.	
+CA.authority.before (contact first)	CA	https://www.priv.gc.ca/en/report-a-concern/	full	confirmed	Before filing a privacy complaint with the OPC, raise your privacy concern with the organization involved.	
+CA.authority.url	CA	https://www.priv.gc.ca/en/report-a-concern/	full	imprecise	4. File a formal privacy complaint	Coded address redirects to this general page; replace it
+CA.authority.before (Quebec, shorter deadlines)	CA	https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda_brief/	full	not verified		No cited page names the Commission or its deadlines
+CA.paymentNote	CA	https://www.canada.ca/en/financial-consumer-agency/services/rights-responsibilities/protection-unauthorized-transactions.html	refused	not verified		
+CH.applies	CH	https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2022/491/20250707/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2022-491-20250707-fr-pdf-a.pdf	full	confirmed	aux états de fait qui déploient des effets en Suisse, même s’ils se sont produits à l’étranger	
+CH.access	CH	https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2022/491/20250707/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2022-491-20250707-fr-pdf-a.pdf	full	confirmed	En règle générale, les renseignements sont fournis dans un délai de 30 jours.	
+CH.erasure	CH	https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/2022/491/20250707/fr/pdf-a/fedlex-data-admin-ch-eli-cc-2022-491-20250707-fr-pdf-a.pdf	full	imprecise	Le demandeur peut requérir en particulier: [...] c. l’effacement ou la destruction de données personnelles.	Cite Article 32(2)(c); it lists court claims, not an unconditional right
+CH.authority.before (form)	CH	https://www.edoeb.admin.ch/en/report-form-data-subjects	full	imprecise	you have already raised this issue with the data controller but your concerns have not been resolved	Contesting must already have been raised with the organization
+CH.authority.before (individual disputes)	CH	https://www.edoeb.admin.ch/en/submitting-a-complaint	full	confirmed	To settle individual disputes, you can take the matter to the civil courts	
+CH.paymentNote	CH		none	not verified		No source cited in the code
+XX.applies	XX		none	not verified		No law cited; nothing to check

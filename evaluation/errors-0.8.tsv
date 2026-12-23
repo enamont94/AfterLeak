@@ -1,0 +1,315 @@
+text	category	expected	proposed	cause
+final-8:1	purchases	-	C	context
+final-8:5	identity	-	U	context
+final-8:6	family	P	C	hypothesis or possibility
+final-8:6	name	C	-	vocabulary
+final-8:6	appointments	-	U	context
+final-8:8	income	-	C	context
+final-8:10	travel	-	C	context
+final-8:11	licence	X	U	negation
+final-8:12	benefits	C	-	vocabulary
+final-8:12	evaluation	-	U	context
+final-8:14	contract	-	U	context
+final-8:16	travel	C	-	vocabulary
+final-8:16	location	-	C	context
+final-8:17	photo	-	U	neighbour category
+final-8:17	bank	-	U	recommendation or request
+final-8:19	location	C	P	hypothesis or possibility
+final-8:19	device	C	P	neighbour category
+final-8:19	email	C	P	hypothesis or possibility
+final-8:19	messages	X	-	vocabulary
+final-8:23	health	C	U	recommendation or request
+final-8:23	identity	-	C	neighbour category
+final-8:24	jobtitle	-	C	context
+final-8:27	mutual	-	U	context
+final-8:27	family	-	C	context
+final-8:28	email	-	U	context
+final-8:28	appointments	-	X	context
+final-8:29	phone	C	-	vocabulary
+final-8:30	transactions	C	-	vocabulary
+final-8:32	password	X	U	negation
+final-8:35	family	-	C	neighbour category
+final-8:35	prescription	-	C	neighbour category
+final-8:36	invoice	C	-	vocabulary
+final-8:36	proof	-	C	neighbour category
+final-8:41	card	X	-	vocabulary
+final-8:42	idcard	C	-	vocabulary
+final-8:42	identity	-	C	context
+final-8:45	password	C	P	hypothesis or possibility
+final-8:47	password	X	U	negation
+final-8:47	bank	X	U	negation
+final-8:48	history	P	-	vocabulary
+final-8:50	support	C	-	vocabulary
+final-8:54	contacts	C	U	time or correction
+final-8:54	family	-	U	context
+final-8:55	password	X	U	negation
+final-8:63	health	-	P	context
+final-8:69	passkey	X	U	negation
+final-8:70	location	C	-	vocabulary
+final-8:71	phone	C	-	vocabulary
+final-8:73	email	X	U	negation
+final-8:73	password	X	U	negation
+final-8:86	emergency	C	-	vocabulary
+final-8:88	password	C	D	time or correction
+final-8:89	birthdate	X	C	negation
+final-8:90	travel	C	-	vocabulary
+final-8:90	appointments	-	C	context
+final-8:94	invoice	C	U	no claim read
+final-8:95	ssn	U	P	hypothesis or possibility
+final-8:96	phone	C	U	negation
+final-8:97	support	-	U	context
+final-8:99	travel	-	U	context
+final-8:102	phone	-	C	context
+final-8:103	username	-	U	context
+final-8:106	bank	C	-	vocabulary
+final-8:106	income	-	C	context
+final-8:107	loyalty	C	-	vocabulary
+final-8:109	username	-	U	context
+final-8:111	vehicle	C	-	vocabulary
+final-8:112	password	X	U	time or correction
+final-8:114	health	P	-	vocabulary
+final-8:114	location	-	U	context
+final-8:116	calls	C	-	vocabulary
+final-8:116	phone	C	-	vocabulary
+final-8:116	messages	X	-	vocabulary
+final-8:118	intimate	C	-	vocabulary
+final-8:121	card	X	-	vocabulary
+final-8:124	purchases	C	-	vocabulary
+final-8:125	name	C	-	vocabulary
+final-8:125	username	-	C	context
+final-8:125	password	-	C	context
+final-8:131	recovery	C	-	vocabulary
+final-8:132	health	C	-	vocabulary
+final-8:132	customerid	-	C	neighbour category
+final-8:133	name	-	C	context
+final-8:134	savings	C	U	no claim read
+final-8:140	family	-	U	context
+final-8:140	contract	-	U	context
+final-8:142	messages	-	C	neighbour category
+final-8:147	invoice	-	U	recommendation or request
+final-8:152	passkey	C	U	no claim read
+final-8:152	session	C	U	time or correction
+final-8:152	email	C	U	no claim read
+final-8:152	software	-	U	context
+final-8:157	bank	-	C	neighbour category
+final-8:157	username	-	U	context
+final-8:158	token	-	C	neighbour category
+final-8:158	support	-	P	context
+final-8:160	email	C	U	no claim read
+final-8:161	mutual	C	U	no claim read
+final-8:162	address	U	P	hypothesis or possibility
+final-8:163	travel	C	-	vocabulary
+final-8:164	password	-	C	neighbour category
+final-8:169	social	C	U	hypothesis or possibility
+final-8:169	token	C	U	hypothesis or possibility
+final-8:169	username	-	C	context
+final-8:172	birthdate	D	C	time or correction
+final-8:179	appointments	C	-	vocabulary
+final-8:179	logs	-	C	context
+final-8:184	appointments	-	U	hypothesis or possibility
+final-8:187	photo	-	U	neighbour category
+final-8:188	contract	C	-	vocabulary
+final-8:188	transactions	-	U	context
+final-8:196	tax	P	-	vocabulary
+final-8:199	birthdate	X	U	time or correction
+adversarial-3:1	iban	X	U	negation
+adversarial-3:3	password	X	C	negation
+adversarial-3:4	evaluation	X	U	context
+adversarial-3:5	customerid	-	C	neighbour category
+adversarial-3:6	contract	-	X	neighbour category
+adversarial-3:8	health	X	-	vocabulary
+adversarial-3:12	ssn	P	U	negation
+adversarial-3:16	expiry	X	U	negation
+adversarial-3:21	password	X	U	time or correction
+adversarial-3:22	passport	C	D	time or correction
+adversarial-3:23	idcard	X	C	time or correction
+adversarial-3:24	location	X	D	time or correction
+adversarial-3:24	ip	C	P	time or correction
+adversarial-3:25	phone	X	D	other group or incident
+adversarial-3:26	cv	X	C	other group or incident
+adversarial-3:26	employer	X	C	other group or incident
+adversarial-3:26	income	-	X	other group or incident
+adversarial-3:28	loan	X	U	other group or incident
+adversarial-3:28	savings	C	P	other group or incident
+adversarial-3:31	licence	X	C	other group or incident
+adversarial-3:32	address	X	C	other group or incident
+adversarial-3:33	password	X	P	layout
+adversarial-3:34	passport	X	C	layout
+adversarial-3:34	card	X	C	layout
+adversarial-3:35	messages	C	U	layout
+adversarial-3:35	contacts	C	U	layout
+adversarial-3:37	biometric	X	U	layout
+adversarial-3:40	contract	C	U	neighbour category
+adversarial-3:43	address	-	U	context
+adversarial-3:45	address	X	-	damaged text
+adversarial-3:46	name	C	-	damaged text
+adversarial-3:47	bank	X	U	negation
+adversarial-3:51	genetic	U	C	hypothesis or possibility
+adversarial-3:51	health	C	-	vocabulary
+adversarial-3:51	grades	-	U	context
+adversarial-3:53	iban	U	X	hypothesis or possibility
+adversarial-3:54	location	X	U	negation
+adversarial-3:55	intimate	X	C	negation
+adversarial-3:57	password	X	C	negation
+adversarial-3:59	health	C	-	vocabulary
+adversarial-3:63	health	X	-	vocabulary
+adversarial-3:66	email	C	X	negation
+adversarial-3:69	phone	C	-	vocabulary
+adversarial-3:70	savings	C	D	negation
+adversarial-3:72	ssn	X	D	other group or incident
+adversarial-3:72	bank	X	D	other group or incident
+adversarial-3:74	birthdate	D	C	negation
+adversarial-3:76	password	X	C	time or correction
+adversarial-3:77	customerid	-	C	neighbour category
+adversarial-3:78	card	X	P	time or correction
+adversarial-3:78	expiry	X	P	time or correction
+adversarial-3:79	session	X	U	time or correction
+adversarial-3:80	ssn	X	D	other group or incident
+adversarial-3:81	card	X	U	other group or incident
+adversarial-3:82	address	C	U	time or correction
+adversarial-3:83	email	X	U	other group or incident
+adversarial-3:83	name	X	U	other group or incident
+adversarial-3:86	bank	X	C	other group or incident
+adversarial-3:87	payslip	X	C	other group or incident
+adversarial-3:88	phone	P	C	layout
+adversarial-3:88	email	C	P	layout
+adversarial-3:89	privatekey	X	U	layout
+adversarial-3:91	messages	C	-	vocabulary
+adversarial-3:92	email	X	U	layout
+adversarial-3:94	benefits	C	-	vocabulary
+adversarial-3:95	judicial	X	C	time or correction
+adversarial-3:100	name	C	-	damaged text
+adversarial-3:100	address	-	C	context
+adversarial-3:101	address	C	-	damaged text
+adversarial-3:101	birthdate	C	-	damaged text
+adversarial-3:101	ssn	X	U	damaged text
+adversarial-3:103	email	X	U	layout
+adversarial-3:103	phone	X	U	layout
+adversarial-3:105	recovery	C	-	vocabulary
+adversarial-3:107	support	C	-	vocabulary
+adversarial-3:107	grades	-	C	context
+adversarial-3:107	messages	-	C	context
+adversarial-3:112	password	X	U	time or correction
+adversarial-3:114	bank	X	U	layout
+adversarial-3:115	address	X	P	layout
+adversarial-3:117	card	X	D	other group or incident
+adversarial-3:118	email	-	U	context
+real-fr-1:1	phone	P	-	vocabulary
+real-fr-1:1	email	P	-	vocabulary
+real-fr-1:1	absences	-	U	context
+real-fr-1:2	device	C	-	vocabulary
+real-fr-1:2	evaluation	-	U	context
+real-fr-1:2	claim	-	U	context
+real-fr-1:3	address	-	C	context
+real-fr-1:3	cv	-	C	context
+real-fr-1:4	jobtitle	-	U	context
+real-fr-1:4	identity	-	C	context
+real-fr-1:5	income	P	C	hypothesis or possibility
+real-fr-1:5	tax	X	-	vocabulary
+real-fr-1:5	jobtitle	-	U	context
+real-fr-1:6	income	P	-	vocabulary
+real-fr-1:6	loyalty	X	-	vocabulary
+real-fr-1:7	customerid	C	-	vocabulary
+real-fr-1:7	password	X	U	recommendation or request
+real-fr-1:7	bank	X	U	recommendation or request
+real-fr-1:7	username	-	C	context
+real-fr-1:8	name	C	P	hypothesis or possibility
+real-fr-1:8	firstname	C	P	hypothesis or possibility
+real-fr-1:8	birthdate	C	P	hypothesis or possibility
+real-fr-1:8	ssn	C	P	hypothesis or possibility
+real-fr-1:8	customerid	C	-	vocabulary
+real-fr-1:8	email	C	P	hypothesis or possibility
+real-fr-1:8	address	C	P	hypothesis or possibility
+real-fr-1:8	phone	C	P	hypothesis or possibility
+real-fr-1:8	password	X	U	recommendation or request
+real-fr-1:8	appointments	-	U	context
+real-fr-1:8	jobtitle	-	U	context
+real-fr-1:8	username	-	P	context
+real-fr-1:8	evaluation	-	U	context
+real-1:2	name	C	P	hypothesis or possibility
+real-1:2	ssn	C	P	hypothesis or possibility
+real-1:3	expiry	X	P	negation
+real-1:3	cvv	X	U	negation
+real-1:4	health	C	U	no claim read
+real-1:4	email	-	U	context
+real-1:5	messages	C	-	vocabulary
+real-1:5	address	-	C	context
+real-1:7	bank	X	U	negation
+real-1:7	password	X	U	negation
+real-1:8	prescription	P	-	vocabulary
+real-1:10	hash	P	U	hypothesis or possibility
+real-1:10	cardpartial	P	C	hypothesis or possibility
+real-1:10	expiry	P	C	hypothesis or possibility
+real-1:10	employer	P	C	hypothesis or possibility
+real-1:10	ip	P	C	hypothesis or possibility
+real-1:10	card	X	U	negation
+real-1:10	token	C	-	vocabulary
+real-1:11	bank	X	U	negation
+real-1:14	identity	-	P	context
+real-1:15	health	X	U	recommendation or request
+real-2+real-4:1	address	P	-	vocabulary
+real-2+real-4:1	name	X	P	negation
+real-2+real-4:1	firstname	X	P	negation
+real-2+real-4:1	identity	X	-	vocabulary
+real-2+real-4:1	ssn	X	P	negation
+real-2+real-4:2	identity	P	-	vocabulary
+real-2+real-4:2	idcard	-	P	neighbour category
+real-2+real-4:2	email	-	U	context
+real-2+real-4:3	name	P	C	hypothesis or possibility
+real-2+real-4:4	prescription	C	-	vocabulary
+real-2+real-4:5	identity	P	-	vocabulary
+real-2+real-4:6	idcard	P	-	vocabulary
+real-2+real-4:6	identity	P	-	vocabulary
+real-2+real-4:7	username	-	U	context
+real-2+real-4:8	card	C	U	other group or incident
+real-2+real-4:8	password	C	U	other group or incident
+real-2+real-4:8	name	X	C	other group or incident
+real-2+real-4:8	address	X	C	other group or incident
+real-2+real-4:8	email	X	C	other group or incident
+real-2+real-4:9	card	X	U	negation
+real-2+real-4:10	health	C	U	no claim read
+real-2+real-4:10	email	-	U	context
+real-2+real-4:11	identity	P	-	vocabulary
+real-2+real-4:11	idcard	-	P	neighbour category
+real-2+real-4:12	health	-	U	context
+real-2+real-4:12	address	-	U	neighbour category
+real-2+real-4:12	email	-	U	neighbour category
+real-2+real-4:13	address	-	C	neighbour category
+real-2+real-4:13	email	-	C	neighbour category
+real-2+real-4:15	password	X	U	negation
+real-2+real-4:15	cardpartial	-	P	neighbour category
+real-2+real-4:15	email	-	P	neighbour category
+real-2+real-4:16	insurance	C	-	vocabulary
+real-2+real-4:19	email	P	C	hypothesis or possibility
+real-2+real-4:19	messages	X	U	negation
+real-2+real-4:19	licence	X	U	negation
+real-2+real-4:19	identity	X	-	vocabulary
+real-2+real-4:19	idcard	-	U	context
+real-2+real-4:19	birthdate	-	P	neighbour category
+real-2+real-4:19	bank	-	X	neighbour category
+real-2+real-4:23	prescription	P	-	vocabulary
+real-2+real-4:23	card	X	-	vocabulary
+real-2+real-4:24	address	-	C	context
+real-2+real-4:24	identity	-	U	context
+real-2+real-4:25	identity	C	-	vocabulary
+real-2+real-4:27	card	C	U	no claim read
+real-2+real-4:29	identity	C	-	vocabulary
+real-2+real-4:30	health	C	P	hypothesis or possibility
+real-2+real-4:30	bank	C	D	hypothesis or possibility
+real-2+real-4:31	card	X	-	vocabulary
+real-2+real-4:31	bank	X	-	vocabulary
+real-2+real-4:31	contract	-	P	context
+real-2+real-4:32	name	C	P	hypothesis or possibility
+real-2+real-4:32	insurance	C	P	hypothesis or possibility
+real-2+real-4:32	prescription	C	P	hypothesis or possibility
+real-2+real-4:32	card	X	-	vocabulary
+real-2+real-4:32	bank	X	-	vocabulary
+real-2+real-4:32	family	-	U	context
+real-2+real-4:32	contract	-	P	context
+real-2+real-4:34	health	P	U	hypothesis or possibility
+real-2+real-4:34	insurance	P	-	vocabulary
+real-2+real-4:35	username	P	U	context
+real-2+real-4:35	nationality	P	-	vocabulary
+real-2+real-4:35	health	P	-	vocabulary
+real-2+real-4:35	contract	-	U	context
+real-2+real-4:35	family	-	U	context

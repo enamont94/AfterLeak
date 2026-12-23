@@ -1,19 +1,19 @@
 # Decision: conditional go
 
-23 December 2026, version 0.8.0-beta.1. It replaces the decision made for 0.7.0-beta.1.
+23 December 2026, version 0.8.1-beta.1. It replaces the decision made for 0.8.0-beta.1.
 
 | Question                                | Decision               |
 | --------------------------------------- | ---------------------- |
-| Put version 0.8 in the public beta?     | **Go**                 |
+| Put version 0.8.1 in the public beta?   | **Go**                 |
 | Pilot with people?                      | **Go**, the priority   |
 | Stable version 1.0, wide promotion?     | **No go**              |
 | Let the engine decide without a person? | **No go**, permanently |
 
-**Why go.** It makes fewer of the errors that hurt people: 39 hidden exposures instead of 53 of 869, 1 wrong "excluded" proposal instead of 5, and a page that no longer freezes.
+**Why go.** On 189 unseen texts it hides slightly fewer exposures than 0.8.0 (63 instead of 66 of 808) and never suggests a wrong exclusion. Its advice was compared with the official pages that could be read.
 
-**Why conditional.** The goals are missed ([benchmark](BENCHMARK_REPORT.md)), and one automatic answer in four is wrong on real letters. The first eight real French texts reach 51%. No person has tested the product, and no professional has read its advice.
+**Why conditional.** The goals are missed ([benchmark](BENCHMARK_REPORT.md)): 67.1% on real letters, 93.8% of critical exposures shown. No person has tested the product, and no professional has read its advice.
 
-**Did the engine improve?** On safety, yes. On overall accuracy, no: 87.2% against 89.1% on the same unseen texts, because it asks more open questions. New word lists cut the misses on known texts from 66 to 5, but only by a quarter on unseen ones. This approach is reaching its limit: real notices, then learned detection of data names, are the next lever.
+**Did the engine become more reliable?** Barely: +0.7 points on real letters. What improved most is our knowledge of it. Two other approaches were tried and rejected ([comparison](MODEL_COMPARISON.md)). Word lists raise the scores on known texts and almost nothing else. Real notices labelled by people are the next lever.
 
 **Pivot already made in part.** The engine no longer decides that data is safe; it asks. Go the whole way, to a checklist without automatic reading, if the pilot shows one of these:
 

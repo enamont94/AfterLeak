@@ -1,24 +1,23 @@
 # Regression report
 
-23 December 2026, version 0.8.0-beta.1 against 0.7.0-beta.1. [Report of 0.7 against 0.6](history/REGRESSION_0.7.md).
+23 December 2026, version 0.8.1-beta.1 against 0.8.0-beta.1. [Report of 0.8.0 against 0.7](history/REGRESSION_0.8.md).
 
 ## Older texts, with the precise reader
 
-These texts were used to find and fix the misses: they show what changed, not how good the engine is.
+Some of these texts were used to find and fix the misses: they show what changed, not how good the engine is.
 
-| Texts           | Micro-F1 before → now | Hidden exposures | Wrong "excluded" proposals |
-| --------------- | --------------------- | ---------------- | -------------------------- |
-| `final-7`       | 91.8 → 93.0           | 43 → 2           | 1 → 0                      |
-| `adversarial-2` | 84.4 → 80.0           | 11 → 2           | 7 → 0                      |
-| `mfa-1`         | 90.2 → 90.5           | 12 → 0           | 0 → 0                      |
+| Texts           | Micro-F1 before → now |
+| --------------- | --------------------- |
+| `final-7`       | 93.0 → 93.5           |
+| `final-8`       | 91.1 → 93.0           |
+| `adversarial-2` | 80.0 → 80.2           |
+| `adversarial-3` | 77.0 → 78.2           |
 
-## Behaviour changed on purpose
+On `adversarial-3`, one wrong "excluded" proposal has gone.
 
-| Before                                       | Now                                               | Why                                    |
-| -------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
-| A doubtful denial was proposed as "excluded" | A question without a suggestion                   | A hurried "yes" would hide an exposure |
-| Unknown words were dropped                   | Listed on the review screen                       | Silence looks like safety              |
-| The next screen opened at once               | It opens when the reading ends, usually unnoticed | Reading happens in the background      |
+## Unseen texts
+
+No loss with the precise reader. Without it, the 120 fictional notices lose half a point (67.9 → 67.3), without one more exposure hidden or excluded. [Benchmark](BENCHMARK_REPORT.md).
 
 ## What must not come back
 
@@ -34,3 +33,5 @@ These texts were used to find and fix the misses: they show what changed, not ho
 | Prevention speaks of exposure         | `audit.test.mjs`, `risk.test.mjs`, `board-prevention`                           |
 | Text that freezes the page            | `analysis-away`, `audit.test.mjs`, `engine.test.mjs`                            |
 | Suggested exclusion against the text  | `reader.test.mjs`, `open-question`                                              |
+| Advice that blurs a denial            | `understand.test.mjs`                                                           |
+| Date shown for a page nobody read     | `risk.test.mjs`                                                                 |

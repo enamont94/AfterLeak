@@ -16,16 +16,16 @@ flowchart LR
   P --> S[7 Statuses, risks, plan]
 ```
 
-| Step             | File                                                    | What it does                                                                                                                           |
-| ---------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Normalize        | `lib/spans.ts`                                          | Rejoins lines cut by PDFs, accents, scanning errors. Keeps the position of every word                                                  |
-| Split            | `lib/document.ts`                                       | Separates what the letter reports from its advice pages, by section titles and typical sentences                                       |
-| Find             | `taxonomy.ts`                                           | 93 categories in 13 families ([list](TAXONOMY.md)), with everyday synonyms. Deliberately broad: the model can answer "not a data item" |
-| Read             | `lib/tokenizer.ts`, `lib/reader.ts`, `reader.worker.ts` | One pass over the text, then one answer per category: reported, possible, excluded, no claim, contradictory, or not a data item        |
-| Read, without it | `engine.ts`                                             | Rules: clauses, reach of negations (`lib/scope.ts`), time, several incidents                                                           |
-| Judge            | `lib/judge.ts`                                          | [Safety policy](CLASSIFICATION_SAFETY.md). Attaches the sentences and the limits                                                       |
-| Not understood   | `lib/unread.ts`                                         | Lists members of a data list that no category recognizes                                                                               |
-| Confirm          | `Review.tsx`                                            | Questions first, then accepted items, then mentions found in the advice                                                                |
+| Step             | File                                                    | What it does                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normalize        | `lib/spans.ts`                                          | Rejoins lines cut by PDFs, accents, scanning errors. Keeps the position of every word                                                                                         |
+| Split            | `lib/document.ts`                                       | Separates what the letter reports from its advice pages, by section titles and typical sentences. `lib/understand.ts` gives each sentence a [role](DOCUMENT_UNDERSTANDING.md) |
+| Find             | `taxonomy.ts`                                           | 93 categories in 13 families ([list](TAXONOMY.md)), with everyday synonyms. Deliberately broad: the model can answer "not a data item"                                        |
+| Read             | `lib/tokenizer.ts`, `lib/reader.ts`, `reader.worker.ts` | One pass over the text, then one answer per category: reported, possible, excluded, no claim, contradictory, or not a data item                                               |
+| Read, without it | `engine.ts`                                             | Rules: clauses, reach of negations (`lib/scope.ts`), time, several incidents                                                                                                  |
+| Judge            | `lib/judge.ts`                                          | [Safety policy](CLASSIFICATION_SAFETY.md). Attaches the sentences and the limits                                                                                              |
+| Not understood   | `lib/unread.ts`                                         | Lists members of a data list that no category recognizes                                                                                                                      |
+| Confirm          | `Review.tsx`                                            | Questions first, then accepted items, then mentions found in the advice                                                                                                       |
 
 The model never writes text and never chooses an action. Instructions hidden in a notice cannot do more than shift one of six scores.
 

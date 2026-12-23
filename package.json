@@ -1,6 +1,6 @@
 {
   "name": "afterleak",
-  "version": "0.8.0-beta.1",
+  "version": "0.8.1-beta.1",
   "description": "From data breach detection to personal incident response.",
   "license": "MIT",
   "private": true,

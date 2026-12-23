@@ -1,6 +1,6 @@
 # Security audit
 
-23 December 2026, version 0.8.0-beta.1. Internal review plus an adversarial review by a separate AI agent. **No human expert or external firm took part.**
+23 December 2026, version 0.8.0-beta.1. Version 0.8.1 adds no network call, storage, dependency or permission; the automatic checks were run again, not the full review. Internal review plus an adversarial review by a separate AI agent. **No human expert or external firm took part.**
 
 | ID  | Priority | Finding and evidence                                                                         | Impact and root cause                                                                     | Fix                                                                                        | Regression test                       | State     |
 | --- | -------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- | --------- |
