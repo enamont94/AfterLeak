@@ -5,7 +5,7 @@
 const your = "(?:votre|vos|your|child s|leur|their) ";
 export const synonyms: Record<string, string> = {
   bank: "compte courant|checking account|current account|sort codes?",
-  card: `${your}(?:carte|card|cartes|cards)(?! (?:vitale|d |de |grise|fidelite|loyalty))|pan complet|numero complet de (?:la )?carte`,
+  card: `${your}(?:carte|card|cartes|cards)(?! (?:pins?|vitale|d |de |grise|fidelite|loyalty))|pan complet|numero complet de (?:la )?carte`,
   cvv: "codes? de securite au (?:dos|verso)|(?:trois|3) (?:derniers )?chiffres (?:au (?:dos|verso)|du dos)|(?:three|3) digit (?:security )?codes?|codes? on the back|card verification (?:codes?|values?|numbers?)|security codes? (?:of|on) (?:the|your) card",
   hash: "hashed (?:form|versions?)|versions? hachees?|forme hachee|hashes",
   question:
@@ -92,7 +92,7 @@ export const synonyms: Record<string, string> = {
     "(?:sick|parental|annual|maternity|medical) leave(?: (?:dates?|records?))?|(?:arrets?|conges?) (?:de travail|maladie|maternite|paternite|parental|payes)|conges|absences?|leave (?:records?|dates?|balances?)|holiday records?",
   student:
     "(?:student|pupil) (?:numbers?|ids?|records?|files?)|(?:numeros? |cartes? )?(?:d )?(?:etudiant|eleve)s?(?: numbers?)|(?:numeros?|dossiers?|cartes?) (?:d )?(?:etudiants?|eleves?)|dossiers? (?:scolaires?|universitaires?|pedagogiques?)|ine|enrol?ment (?:records?|numbers?)|education(?:al)? records?|parcours scolaire",
-  grades: `${your}(?:notes|marks|grades|results|resultats)|transcripts?|(?:exam|test|academic) (?:results|marks|grades|scores)|bulletins? (?:de notes|scolaires?|trimestriels?)|(?:releves?|moyennes?) (?:de )?notes?|notes (?:de (?:votre|l) (?:enfant|eleve)|obtenues|scolaires|d examen)|marks|grades|resultats (?:scolaires?|aux? examens?|d examens?)|report cards?|moyennes`,
+  grades: `${your}(?:notes|marks|grades|results|resultats)(?! (?:d |de )(?:analyse|laboratoire|biologie|sang|sante|therapie|consultation|seance))|transcripts?|(?:exam|test|academic) (?:results|marks|grades|scores)|bulletins? (?:de notes|scolaires?|trimestriels?)|(?:releves?|moyennes?) (?:de )?notes?|notes (?:de (?:votre|l) (?:enfant|eleve)|obtenues|scolaires|d examen)|marks|grades|resultats (?:scolaires?|aux? examens?|d examens?)|report cards?|moyennes`,
   software:
     "(?:browser|operating system|os)(?: (?:types?|versions?|you use|and (?:operating system|os)))*|(?:versions?|types?|modeles?|nom) (?:de |du |de votre |de l )?(?:navigateur|systeme(?: d exploitation)?|logiciels?)|navigateur(?: (?:utilise|internet))?|systeme d exploitation|user agents?",
   logs: "horodatages?(?: (?:de |des )(?:vos )?(?:connexions?|acces))?|(?:dates?|heures?|historique|journaux|journal|traces?) (?:et heures? )?(?:de |des )(?:vos |votre )?(?:derniere )?connexions?|(?:login|sign ?in|log ?in|access|connection|session) (?:logs?|times?|records?|histor(?:y|ies)|timestamps?|dates?)|(?:dates?|times?) (?:and times? )?of (?:each |your )?(?:last )?(?:sign ins?|log ?ins?|connections?)|last login",
@@ -169,7 +169,7 @@ const late: Record<string, string> = {
   preferences: `(?:themes?|sujets?|rubriques?|topics?|authors?|teams?) (?:que )?(?:you |vous )(?:follow|suivez|aimez|like|chose|avez choisis?)|(?:product|style|size|travel|seat|meal|content|privacy|contact) preferences?|preferences? (?:de |d |en )?(?:produits?|voyage|repas|style|contact|achat)`,
   customerid:
     "numeros? de (?:licence|carte) (?:d |de )?(?:adherents?|membres?|abonnes?|federale?|lecteurs?)|(?:library|membership|licen[cs]e|club) (?:card )?numbers?|numeros? (?:de )?(?:contrat|abonnement|compte client|dossier client)|(?:contract|policy|account holder|case) (?:numbers?|references?)",
-  ssn: "niss|(?:numeros? )?(?:avs|nas|n a s|inami)|(?:numeros? de |du )?registre national|(?:national|ni) (?:insurance )?(?:id|identification) numbers?(?= and| or|,|$)|(?:n|no) (?:de )?secu(?:rite)?(?: sociale)?|pps numbers?|ppsn",
+  ssn: "numeros? d assuree? sociale?|niss|(?:numeros? )?(?:avs|nas|n a s|inami)|(?:numeros? de |du )?registre national|(?:national|ni) (?:insurance )?(?:id|identification) numbers?(?= and| or|,|$)|(?:n|no) (?:de )?secu(?:rite)?(?: sociale)?|pps numbers?|ppsn",
   idcard:
     "(?:copies? (?:de |d )?)?(?:votre |vos |la |une )?(?:cartes?|cards?)(?: nationales?)? (?:d )?identite|cartes? nationales?|(?:numeros? )?(?:de |du |de la )?(?:votre |vos )?cartes? (?:nationales? )?d identite|national id(?: (?:cards?|numbers?))?|id cards?|pieces? d identite (?:carte|cni)",
   identity: `(?:scans?|copies?|photos?|images?) of (?:your |the |an? )?(?:ids?|identity documents?|identification)|(?:the |your )ids?(?= (?:you|documents?|scans?|that|,|$))|(?:id|identity|identification) (?:documents?|papers?|scans?|checks? (?:results|images))|pieces? d identite|(?:papiers|titres?) d identite`,
@@ -198,6 +198,7 @@ for (const [id, more] of Object.entries(late))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
 /** Wordings found missing while reading the errors of 0.8, in opened texts. */
 const evidence: Record<string, string> = {
+  pin: "(?<=(?:card|carte) )pins?",
   identity:
     "(?:other )?(?:government|state|federally)(?: or (?:state|government))?(?: |-)?(?:issued)? (?:identification|identifiers?|ids?)(?: (?:numbers?|documents?|cards?|information))?|(?:other )?(?:forms? of )?government identifiers?|military (?:id|identification)(?: (?:numbers?|cards?))?|(?<!(?:account|badge|card|client|contract|customer|device|employee|employer|equipment|file|insurance|invoice|licen[cs]e|member|membership|order|patient|payment|personnel|plan|policy|product|staff|student|subscriber|tax|taxpayer|user|vehicle|worker) )(?:personal )?identification numbers?|numeros? d identification(?= (?:national|personnel|officiel)|,| et | ou |$)",
   idcard:
@@ -207,7 +208,7 @@ const evidence: Record<string, string> = {
   prescription:
     "(?:medications?|prescriptions?|pharmacy) (?:information|details|data|names?|history)|medications?(?= |,)(?=,| and| or)",
   health:
-    "(?:immuni[sz]ation|nurse s office|vaccination) records?|medical charts?|letters? from (?:your )?(?:gps?|doctors?)|resultats? d analyses? medicales?|projets? d accueil (?:individualise|medicalise|personnalise)",
+    "dossiers? (?:de )?(?:patients?|hospitaliers?|medicaux|medical)|(?:hospital|patient|clinical) (?:files?|charts?|notes?|records?)|(?:therapy|therapist s|counsell?ing|psychotherapy|doctor s) notes?|notes de (?:therapie|consultation|seance)|(?:resultats?|comptes? rendus?) d analyses?|diagnos(?:is|es|tics?)|(?:immuni[sz]ation|nurse s office|vaccination) records?|medical charts?|letters? from (?:your )?(?:gps?|doctors?)|resultats? d analyses? medicales?|projets? d accueil (?:individualise|medicalise|personnalise)",
   name: "(?:noms?|names?) (?:de|of) (?:votre|your) (?:enfant|child)|display names?",
   phone:
     "(?:cell|mobile) (?:numbers?|nos?)|(?:numeros?) (?:de votre ligne|depuis lequel vous appel\\w+)|votre numero de ligne",

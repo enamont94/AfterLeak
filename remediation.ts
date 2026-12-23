@@ -348,7 +348,7 @@ export const catalogue: readonly Entry[] = [
     letter: "bank",
   },
   {
-    id: "card",
+    id: "card-block",
     when: 0,
     source: "card",
     jurisdiction: "ANY",
@@ -381,7 +381,7 @@ export const catalogue: readonly Entry[] = [
   // A separate action: ticking "ask" must not count as "blocked" if the
   // security code turns out to be exposed too.
   {
-    id: "card-check",
+    id: "card",
     when: 0,
     source: "card",
     jurisdiction: "ANY",

@@ -172,9 +172,9 @@ test("aggravating factors stay conditional until confirmed", () => {
   );
 });
 test("a suspicious message does not get a card blocked on its word", () => {
-  assert.match(steps(plan(["card", "cvv"]), "card"), /are exposed/);
+  assert.match(steps(plan(["card", "cvv"]), "card-block"), /are exposed/);
   assert.doesNotMatch(
-    steps(plan(["card", "cvv"], {}, { suspect: true }), "card"),
+    steps(plan(["card", "cvv"], {}, { suspect: true }), "card-block"),
     /are exposed/,
   );
 });

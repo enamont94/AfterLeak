@@ -211,7 +211,7 @@ test("the first action fits the situation", () => {
     ...o,
   });
   // Confirmed technical exposure comes before checking the notice.
-  assert.equal(keys(run(["card", "cvv"]))[0], "card");
+  assert.equal(keys(run(["card", "cvv"]))[0], "card-block");
   assert.equal(keys(run(["password"]))[0], "password");
   // Nothing to check at the source when there is no message.
   assert.ok(
@@ -315,7 +315,7 @@ test("each sign-in secret gets its own action", () => {
 });
 test("steps already taken are not asked again", () => {
   assert.ok(
-    !keys(run(["card", "cvv"], [], { blocked: true })).includes("card"),
+    !keys(run(["card", "cvv"], [], { blocked: true })).includes("card-block"),
   );
   assert.ok(
     risks(run(["card", "cvv"], [], { blocked: true }))["card-fraud"] <= 1,
@@ -373,10 +373,10 @@ test("a direct debit can be disputed in writing, within the French deadlines", (
   assert.match(limits, /70 days/);
 });
 test("asking about a card and blocking it are two actions", () => {
-  assert.ok(keys(run(["card"])).includes("card-check"));
-  assert.ok(!keys(run(["card"])).includes("card"));
-  assert.ok(keys(run(["card", "cvv"])).includes("card"));
-  assert.ok(!keys(run(["card", "cvv"])).includes("card-check"));
+  assert.ok(keys(run(["card"])).includes("card"));
+  assert.ok(!keys(run(["card"])).includes("card-block"));
+  assert.ok(keys(run(["card", "cvv"])).includes("card-block"));
+  assert.ok(!keys(run(["card", "cvv"])).includes("card"));
 });
 test("blackmail always finds the advice not to pay", () => {
   for (const id of ["photo", "history", "evaluation", "intimate", "health"])

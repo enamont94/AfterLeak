@@ -1,9 +1,9 @@
 import { analyze, explanations, type Finding, type Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
-import { report, aside, sort } from "./document.ts";
+import { report, aside, blocks, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
 import { spans, unwrap } from "./spans.ts";
-import { rolesOf, twice, understand, type Role } from "./understand.ts";
+import { rolesOf, twice, understand, type Role, tells } from "./understand.ts";
 /**
  * A proposal, and whether the person must answer before it counts. Until then
  * the item is never treated as cleared: see `untilAnswered`.
@@ -66,9 +66,12 @@ export function passages(text: string, at: { start: number; end: number }[]) {
 /** Words that can carry a denial. Without one, nothing says "spared". */
 const denies =
   /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn(?!es?(?![\p{L}]))\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
-/** "Without encryption" denies the protection, not the theft. */
+/**
+ * "It was not encrypted", "without a password": these deny the protection, not
+ * the theft. The whole verb goes, so that nothing is left to look like a denial.
+ */
 const bare =
-  /(?:\b(?:sans|without|non|pas|not|no|ni|nor)\b|\p{L}+n['’]t)(?: \p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|prot[ée]|protect|crypt|sécuris|secured?\b|redact|sal(?:age|t))\p{L}*/giu;
+  /(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|mots? de passe|passwords?|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*/giu;
 const luck = /no such luck|n['’]a pas eu cette chance/i;
 /** Quoted, asked, or taken back: the denial may not be the last word. */
 const retracts =
@@ -127,32 +130,53 @@ function others(text: string, known: Set<string>): Proposal[] {
   );
 }
 
-/** "Your login details" usually include the password: ask about it. */
-const logins =
-  /identifiants? (?:de (?:connexion|compte)|d['’]acc[èe]s)|codes? d['’]acc[èe]s|(?:log-?in|sign-?in|logon|access|account) (?:credentials?|details|information|codes?)|(?<!\p{L})credentials/iu;
-function withPassword(list: Proposal[]): Proposal[] {
-  const login = list.find(
-    (p) =>
-      p.id === "username" &&
-      !p.cited &&
-      p.status !== excluded &&
-      logins.test(p.evidence),
-  );
-  if (!login || list.some((p) => p.id === "password" && !p.cited)) return list;
-  return [
-    ...list.filter((p) => p.id !== "password"),
-    {
-      ...login,
-      id: "password",
-      status: unknown as Status,
-      check: true,
-      source: "unread",
-      confidence: "low",
-      reason: explanations.UNKNOWN[0],
-      reasonEn: explanations.UNKNOWN[1],
-      ruleId: "AL4-logins-password",
-    },
-  ];
+/**
+ * Wordings that usually hold another item than the one they name: "your login
+ * details" include the password. Said to be exposed, they lead to a question.
+ */
+const implied: [RegExp, string][] = [
+  [
+    /(?<!\p{L})(?:identifiants?(?! (?:fiscal|unique|publicit|d['’]appareil|de l['’]appareil))|codes? d['’]acc[èe]s|gestionnaires? de mots de passe|coffres?[- ]forts? (?:de mots de passe|numériques?)|(?:log-?in|sign-?in|log-?on|access|account) (?:credentials?|details|information|info|codes?)|credentials|logins?|password (?:managers?|vaults?))(?!\p{L})/giu,
+    "password",
+  ],
+  [
+    /(?<!\p{L})(?:(?:identifiants?|codes?|acc[èe]s) (?:bancaires?|de (?:votre )?banque)|(?:online )?bank(?:ing)? (?:log-?ins?|credentials|access|codes?))(?!\p{L})/giu,
+    "bank",
+  ],
+];
+function withImplied(text: string, list: Proposal[]): Proposal[] {
+  const advice = blocks(text).filter((b) => b.advice);
+  const statements = understand(text);
+  for (const [words, id] of implied) {
+    if (list.some((p) => p.id === id && !p.cited)) continue;
+    const at = [...text.matchAll(words)]
+      .map((m) => ({ id, start: m.index, end: m.index + m[0].length }))
+      .filter((s) => !advice.some((z) => s.start < z.end && s.end > z.start))
+      .filter((s) =>
+        statements.some(
+          (x) => x.start < s.end && x.end > s.start && tells(text, x),
+        ),
+      );
+    if (!at.length) continue;
+    list = [
+      ...list.filter((p) => p.id !== id),
+      {
+        id,
+        group: taxonomy.find((x) => x.id === id)!.group,
+        status: unknown as Status,
+        check: true,
+        cited: false,
+        source: "unread",
+        at: at.map(({ start, end }) => ({ start, end })),
+        evidence: passages(text, at),
+        confidence: "low",
+        reason: explanations.UNKNOWN[0],
+        reasonEn: explanations.UNKNOWN[1],
+        ruleId: "AL4-implied-" + id,
+      },
+    ];
+  }
+  return list;
 }
 
 /** Rules that settle an item from the grammar of one plain sentence. */
@@ -244,7 +268,7 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
       } satisfies Proposal,
     ];
   });
-  return withPassword([
+  return withImplied(text, [
     ...claims,
     ...others(text, new Set(readings.map((r) => r.id))),
   ]);
@@ -293,7 +317,7 @@ export function judgeByRules(raw: string): Proposal[] {
         f.status === unknown,
     };
   });
-  return withPassword([
+  return withImplied(text, [
     ...claims,
     ...others(text, new Set(claims.map((c) => c.id))),
   ]);

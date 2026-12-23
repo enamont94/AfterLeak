@@ -57,6 +57,14 @@ const stripped = new RegExp(
 const leftover = word(
   `(?:${exposure})\\p{L}{0,3}|contained|included|mais|but|however|only|sauf|except|seul\\p{L}*|although|bien que|even though`,
 );
+/** Other ways to say that something happened, which the roles do not settle. */
+const mishap = word(
+  "(?:pirat|hack|breach|vid[ée]|empti|emptied|sold|selling|vend|vente|captur|harvest|r[ée]colt|intercept|scrap|aspir|perdu|lost|missing|disparu|retrouv|found|circul|posted|en ligne|online|dark web|ouvert|opened|vu|seen|lus?|read|lisible|readable|visible|transmis|envoy|sent|r[ée]cup[ée]r|obtenu|pris|hame[çc]onn|phish|fuite|leak|mis(?:e|es)? en ligne)\\p{L}{0,4}",
+);
+/** Does this sentence tell of something that happened to data? */
+export const tells = (text: string, { start, end, role }: Statement) =>
+  ["reported", "possible", "mixed"].includes(role) ||
+  (role === "context" && mishap.test(text.slice(start, end)));
 /** Two denials in one sentence assert: nobody can clear an item on that. */
 export const twice =
   /(?:\bno|\bnone|\bnobody|\bneither|aucun\p{L}*|\bnul(?:le)?|personne|pas (?:de|un)) .{0,40}?(?:whose|who|which|that|dont|qui|que) .{0,80}?(?:\bnot\b|n['’]t\b|\bpas\b)|not (?:true|correct|the case)|(?:pas|in)exact|pas vrai|\bfaux\b|\bfalse\b/iu;

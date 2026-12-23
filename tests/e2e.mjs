@@ -1385,17 +1385,27 @@ checks["board-prevention"] = () =>
       .first()
       .click();
     assert.equal(await page.locator("#protect input:checked").count(), 3);
-    // "I think my data has leaked" keeps them, as still to be settled.
+    // "I think my data has leaked": possible, never declared, with its advice.
     page.once("dialog", (d) => d.accept());
     await page
       .getByRole("button", { name: /Je pense que mes données/ })
       .click();
     await page.locator(".review .primary").click();
-    assert.equal(await page.locator("#data [data-status=UNKNOWN]").count(), 3);
+    assert.equal(
+      await page.locator("#data [data-status=POSSIBLE_EXPOSURE]").count(),
+      3,
+    );
     assert.equal(
       await page.locator("#data [data-status=CONFIRMED_EXPOSURE]").count(),
       0,
     );
+    for (const id of ["password", "bank"])
+      assert.equal(await page.locator(`[data-action="${id}"]`).count(), 1, id);
+    // "Clear all" leaves nothing ticked on the first page.
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Tout effacer" }).click();
+    await page.locator("[data-door=protect]").click();
+    assert.equal(await page.locator("#protect input:checked").count(), 0);
   });
 for (const motion of ["no-preference", "reduce"])
   checks["board-motion-" + motion] = () =>

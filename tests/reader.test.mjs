@@ -1,3 +1,4 @@
+import { analyse } from "../lib/analysis.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -344,4 +345,56 @@ test("the reader’s certainty never exceeds the text", () => {
     )?.status === "EXPLICITLY_EXCLUDED",
     false,
   );
+});
+
+test("denying the protection of data does not clear the data", () => {
+  for (const [body, id] of [
+    ["Votre mot de passe a pu être lu car il n’était pas chiffré.", "password"],
+    [
+      "Vos mots de passe n’étaient ni hachés ni salés et ont été publiés.",
+      "password",
+    ],
+    ["Votre IBAN n’était pas masqué dans le fichier volé.", "iban"],
+    [
+      "Votre espace était ouvert sans mot de passe, et votre mot de passe y figurait en clair.",
+      "password",
+    ],
+    ["Your SSN was not redacted in the published document.", "ssn"],
+  ]) {
+    const p = judgeByRules(body).find((x) => x.id === id);
+    assert.ok(p && !p.cited && p.status !== "EXPLICITLY_EXCLUDED", body);
+  }
+  const from = Date.now();
+  judgeByRules("a".repeat(20000) + " votre IBAN a été volé");
+  assert.ok(Date.now() - from < 1500);
+});
+test("wordings that hold another item lead to a question about it", () => {
+  for (const [body, id] of [
+    ["Vos identifiants ont été volés.", "password"],
+    ["Vos codes d’accès ont été volés.", "password"],
+    ["Your sign-in details were sold online.", "password"],
+    ["Votre gestionnaire de mots de passe a été piraté.", "password"],
+    ["Vos identifiants bancaires ont été volés.", "bank"],
+  ])
+    assert.equal(shown(body)[id], "asked", body);
+  assert.equal(
+    shown("Vos identifiants ne sont pas concernés.").password,
+    undefined,
+  );
+  for (const [body, id] of [
+    ["Votre dossier patient était consultable sans mot de passe.", "health"],
+    ["Your therapy notes were stolen.", "health"],
+    ["Vos résultats d’analyses ont été mis en ligne.", "health"],
+    ["Your card PIN was captured.", "pin"],
+  ])
+    assert.ok(["CONFIRMED_EXPOSURE", "asked"].includes(shown(body)[id]), body);
+});
+test("an event on something unknown is quoted, never silent", () => {
+  for (const body of [
+    "Votre coffre a été vidé.",
+    "Your vault was emptied by the attacker.",
+    "Votre journal intime a été volé.",
+  ])
+    assert.equal(analyse({ text: body }).unread.length, 1, body);
+  assert.deepEqual(analyse({ text: "Votre colis a été envoyé." }).unread, []);
 });

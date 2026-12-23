@@ -1,5 +1,6 @@
 import { blocks } from "./document.ts";
 import { spans } from "./spans.ts";
+import { tells, understand } from "./understand.ts";
 /**
  * Words the vocabulary does not know. When a list names data and one of its
  * members means nothing to the reader, silence would hide it: "your name, your
@@ -24,6 +25,11 @@ const yours = /^(?:vos|votre|your)\s\p{L}/iu;
 // Leftovers of a cut sentence, which name nothing.
 const debris =
   /^(?:dont|which|what|whether|tout|suite|also|aussi|yours|both|based|out|taken|leaked|exposed|scraped|first|heads|donc|so|as|one|cher|chère|chers|hi|compromise?|january|janvier|february|février|march|mars|april|avril|may|mai|june|juin|july|juillet|august|août|september|septembre|october|octobre|november|novembre|december|décembre|never|l['’]une?)(?![\p{L}])|^\p{L}+ed$/iu;
+// What a letter gives or asks for, rather than data that were held.
+const errand =
+  /(?<!\p{L})(?:codes?|membership|enrol?lment|activation|rights?|notices?|identity|consumer|circumstances|monitoring|services|authorities|permission|colis|agence|questions?|signalement|complaint|steps?|avis|réponse|demande)(?!\p{L})/iu;
+const belongings =
+  /(?<![\p{L}'’])(?:vos|votre|your)\s[\p{L}\p{N}'’ -]{3,60}?(?=\s(?:ont|a|sont|est|était|étaient|avaient|avait|figur\p{L}+|were|was|has|have|had|may|might|could|is|are|n['’]|peu\p{L}+|pourr\p{L}+)(?!\p{L})|[.,;:!?()\n]|$)/giu;
 export function unread(text: string): Unread[] {
   const known = spans(text);
   const named = (a: number, b: number) =>
@@ -81,6 +87,29 @@ export function unread(text: string): Unread[] {
         continue;
       const at = text.indexOf(words, m.start);
       if (at < 0) continue;
+      out.push({ start: at, end: at + words.length, words });
+    }
+  }
+  // Whatever is said to be the reader's own and taken, in a sentence where no
+  // data was recognized: "Your vault was emptied" must not pass in silence.
+  for (const statement of understand(text)) {
+    const { start, end } = statement;
+    if (!tells(text, statement)) continue;
+    if (named(start, end) || out.some((u) => u.start < end && u.end > start))
+      continue;
+    for (const m of text.slice(start, end).matchAll(belongings)) {
+      const words = m[0].replace(relative, "").trim();
+      if (words.split(/\s+/).length > 8 || general.test(words)) continue;
+      if (debris.test(words) || errand.test(words)) continue;
+      const at = start + m.index;
+      // Outside a plain report, only the subject of the event counts.
+      if (
+        statement.role === "context" &&
+        !/^\s(?:ont|a|sont|est|avai(?:t|ent)|étai(?:t|ent)|were|was|has|have|had|is|are)(?!\p{L})/iu.test(
+          text.slice(at + words.length, end),
+        )
+      )
+        continue;
       out.push({ start: at, end: at + words.length, words });
     }
   }

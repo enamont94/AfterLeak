@@ -161,9 +161,14 @@ function App() {
           ...newCase(context.country),
           ...from,
           choices: { ...from.choices, ...selection },
-          settled: Object.fromEntries(
-            kept.filter((r) => !r.check).map((r) => [r.id, "analysis"]),
-          ),
+          settled: {
+            ...Object.fromEntries(
+              Object.keys(from.choices ?? {}).map((id) => [id, "added"]),
+            ),
+            ...Object.fromEntries(
+              kept.filter((r) => !r.check).map((r) => [r.id, "analysis"]),
+            ),
+          },
         },
         t("Dossier ouvert", "Case opened"),
       ),
