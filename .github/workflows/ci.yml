@@ -26,6 +26,7 @@ jobs:
       - name: Types, formatting and links
         run: |
           npm exec -- tsc --noEmit --noFallthroughCasesInSwitch --noImplicitReturns
+          npm run lint
           npm exec -- prettier --check "*.{ts,tsx,css,mjs,json,html}" "{lib,providers,tests}/**" "research/*.mjs"
           node .github/workflows/check-links.mjs
       - run: npm test
@@ -35,6 +36,8 @@ jobs:
             node benchmark.mjs --$split > /dev/null
           done
       - run: npm run build
+      - name: Published files, secrets, policy and licences
+        run: npm run artifacts
       - name: Browser, accessibility, offline and PDF checks
         run: |
           npx playwright install --with-deps --only-shell chromium

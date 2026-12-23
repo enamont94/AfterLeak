@@ -1,7 +1,7 @@
 // node research/evaluate.mjs DATA.json PREDICTIONS.json|rules [--json]
 // Scores the proposals exactly as the application makes them.
 import { readFileSync } from "node:fs";
-import { judge, judgeByRules, untilAnswered } from "../lib/judge.ts";
+import { judge, judgeByRules } from "../lib/judge.ts";
 import { sort } from "../lib/document.ts";
 const names = {
   C: "CONFIRMED_EXPOSURE",
@@ -182,14 +182,14 @@ if (process.argv[1].endsWith("evaluate.mjs")) {
       })),
     );
   });
-  for (const set of [...new Set(kept.map((r) => r.set))]) {
+  for (const set of new Set(kept.map((r) => r.set))) {
     const pick = kept.map((r, i) => i).filter((i) => kept[i].set === set);
     const a = pick.map((i) => kept[i]),
       b = pick.map((i) => proposals[i]);
     const result = { set, interval: interval(a, b), ...measure(a, b) };
     if (process.argv.includes("--json")) console.log(JSON.stringify(result));
     else {
-      const { category, table, status, list, ...short } = result;
+      const { category: _category, table, status, list, ...short } = result;
       console.log(short, JSON.stringify(status));
       console.table(table);
       console.log(list.map((x) => x.join(" ")).join("; "));

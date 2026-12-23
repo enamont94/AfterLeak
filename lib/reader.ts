@@ -75,6 +75,8 @@ export async function read(
   return rows.map(({ id, own }, i) => ({
     id,
     spans: own,
-    probabilities: [...out.slice(i * answers.length, (i + 1) * answers.length)],
+    probabilities: Array.from(
+      out.subarray(i * answers.length, (i + 1) * answers.length),
+    ),
   }));
 }

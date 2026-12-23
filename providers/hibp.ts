@@ -1,5 +1,5 @@
 import type { Proposal } from "../lib/judge.ts";
-import type { Finding, Status } from "../engine.ts";
+import type { Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
 import { get, limiter } from "./http.ts";
 import type { Breach, BreachProvider, Result } from "./types.ts";

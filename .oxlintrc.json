@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "jsx-a11y", "oxc", "unicorn"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // Security and privacy: nothing evaluated, injected or logged.
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "react/no-danger": "error",
+    "react/jsx-no-target-blank": "error",
+    "no-console": "error",
+    // role="status" is announced more reliably than <output>.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Rules for the React Compiler, which this project does not use.
+    "react/immutability": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/purity": "off",
+    "react/set-state-in-effect": "off",
+    // Style only.
+    "unicorn/no-new-array": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
+    "react/react-in-jsx-scope": "off"
+  },
+  "overrides": [
+    {
+      "files": ["tests/**", "research/**", "*.mjs", ".github/**"],
+      "rules": { "no-console": "off", "no-unused-expressions": "off" }
+    },
+    {
+      // Matching control characters is the purpose of that line.
+      "files": ["lib/tokenizer.ts"],
+      "rules": { "no-control-regex": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist", "public", "node_modules"]
+}
