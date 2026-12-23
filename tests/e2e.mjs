@@ -368,6 +368,7 @@ checks.catalogue = () =>
         "https://haveibeenpwned.com/api/v3/breaches",
       ]);
       await page.locator(".breach .primary").click();
+      await page.locator(".mention").first().waitFor();
       assert.deepEqual(
         await page
           .locator(".mention select")
