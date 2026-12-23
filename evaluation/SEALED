@@ -21,3 +21,7 @@ cba988733911a2d63f7010380e6d46feba2516f244e2924b02a7d8fb3699460a  real-fr-2.psv 
 fd96816d8ae54bc86b84aa3cd3b567e2a6474992bfa1cd547cc29e7cf188dd45  evaluation/final-10.psv (80 fictional notices, 68 French)
 757066cb4438ba59f1d535e9a38f7a40b7ec0f5b1303864040c4393f8a82efd2  final-10 kinds (ordinary, ambiguous, scam, clean)
 a3d7aade578e70460507746a331411df647243cad6c3834e48676f0e9d05b3a0  real-6.psv (18 public letters, text not redistributed; 26 of 44 drawn were unusable)
+
+# 0.8.3, second engine, after the independent audit. Sealed 2026-12-23 before the engine of commit 4702b38 read them.
+5a6c8b1e005a3b45589e403dc74e6e68a1e641012aa027820e52035d6ca35138  evaluation/final-11.psv (80 fictional notices, 68 French)
+92ac5abf2136819ee198251559a4d0185dcdf47c526aa5cc9863779b0aa85fc9  final-11 kinds (ordinary, ambiguous, scam, clean)
