@@ -27,7 +27,7 @@ export type Statement = { start: number; end: number; role: Role };
 const word = (s: string) =>
   new RegExp(`(?<![\\p{L}])(?:${s})(?![\\p{L}])`, "iu");
 const denial = word(
-  "n['’]?(?:e |en |y )?(?:a|ont|est|sont|[ée]tai(?:t|ent)|ait|aient|soi(?:t|ent)|figur\\p{L}+|conten\\p{L}+|comport\\p{L}+|concern\\p{L}+) (?:\\p{L}+ )?(?:pas|jamais|aucun\\p{L}*|ni|nullement)|(?:aucun\\p{L}*|ni) .{0,160}?n['’](?:a|ont|est|sont|[ée]tai(?:t|ent)) .{0,20}?(?:[ée]t[ée]|concern|touch|expos|compromis|figur)\\p{L}*|(?:not|never|n['’]t)(?: been| \\p{L}+ly)* (?:accessed|affected|involved|impacted|compromised|exposed|stolen|taken|copied|included?|contain(?:ed)?|leaked|disclosed|part of|(?:in|on|among) (?:the|that|those|these|it|there)|obtained|viewed|acquired|breached)|(?:no|neither|none) .{0,160}?(?:was|were|has been|have been) (?:\\p{L}+ly )?(?:accessed|affected|involved|impacted|compromised|exposed|stolen|taken|copied|included|leaked|disclosed|obtained|viewed|acquired|breached|in|on|among|part of)|hors de cause|[àa] l['’]abri|(?:rest[ée]\\p{L}* |demeur\\p{L}* )(?:intact|prot[ée]g|confidentiel|s[ûu]r)\\p{L}*|(?:sont|est) (?:[ée]pargn[ée]|intact)\\p{L}*|(?:was|were|is|are|remains?) (?:unaffected|untouched|spared|safe)|non (?:concern|touch|atteint|expos|compromis|affect)\\p{L}*|not (?:affected|involved|exposed|compromised)",
+  "n['’]?(?:e |en |y )?(?:a|ont|est|sont|[ée]tai(?:t|ent)|ait|aient|soi(?:t|ent)|figur\\p{L}+|conten\\p{L}+|comport\\p{L}+|concern\\p{L}+) (?:\\p{L}+ )?(?:pas|jamais|aucun\\p{L}*|ni|nullement)|(?:aucun\\p{L}*|ni) .{0,160}?n['’](?:a|ont|est|sont|[ée]tai(?:t|ent)) .{0,20}?(?:[ée]t[ée]|concern|touch|expos|compromis|figur)\\p{L}*|(?:not|never|n['’]t)(?: been| \\p{L}+ly)* (?:accessed|affected|involved|impacted|compromised|exposed|stolen|taken|copied|included?|contain(?:ed)?|leaked|disclosed|part of|(?:in|on|among) (?:the|that|those|these|it|there)|obtained|viewed|acquired|breached)|(?:no|neither|none) .{0,160}?(?:was|were|has been|have been) (?:\\p{L}+ly )?(?:accessed|affected|involved|impacted|compromised|exposed|stolen|taken|copied|included|leaked|disclosed|obtained|viewed|acquired|breached|in|on|among|part of)|hors de cause|[àa] l['’]abri|(?:rest[ée]\\p{L}* |demeur\\p{L}* )(?:intact|prot[ée]g|confidentiel|s[ûu]r)\\p{L}*|(?:sont|est|(?:ont|a) [ée]t[ée]) (?:[ée]pargn[ée]|intact)\\p{L}*|(?:was|were|is|are|remains?) (?:unaffected|untouched|spared|safe)|non (?:concern|touch|atteint|expos|compromis|affect)\\p{L}*|not (?:affected|involved|exposed|compromised)",
 );
 const exposure =
   "vol[ée]|d[ée]rob[ée]|copi[ée]|consult[ée]|expos[ée]|divulgu[ée]|compromis|exfiltr[ée]|extrait|fuit[ée]|t[ée]l[ée]charg[ée]|publi[ée]|diffus[ée]|acc[ée]d[ée]|stolen|taken|copied|accessed|exposed|disclosed|compromised|exfiltrated|leaked|downloaded|published|acquired|obtained|viewed|involved|impacted|affected|concern[ée]|touch[ée]";
@@ -71,6 +71,13 @@ export const twice =
 /** "We could not prevent the theft": the denial bears on the defence. */
 export const helpless =
   /(?:\bnot\b|n['’]t\b|\bunable\b|\bfail(?:ed|ure)\b|\bimpossible\b|\bn['’e].{0,24}\bpas\b|incapables?|[ée]chou[ée])[^.!?\n]{0,24}\b(?:prevent|stop|avoid|block|protect|contain|halt|emp[êe]ch|[ée]vit|bloqu|prot[ée]g|arr[êe]t|contenir)/iu;
+
+/** What an earlier letter said, in a text that goes on to correct it. */
+export const outdated = (text: string, evidence: string) =>
+  earlier.test(evidence) &&
+  /(?:inexact|erron[ée]|\berreur|\bfaux\b|\bfausse|rectif|corrig|correction|en r[ée]alit[ée]|finalement|contrairement [àa] ce que|incorrect|inaccurate|\bwrong\b|mistake|in fact|corrected|turned? out|we now know|nous savons (?:maintenant|d[ée]sormais))/iu.test(
+    text,
+  );
 
 /** Sentences and list lines, with their positions. */
 function sentences(text: string) {

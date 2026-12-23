@@ -2,6 +2,7 @@ import { analyze, explanations, type Status } from "../engine.ts";
 import { taxonomy } from "../taxonomy.ts";
 import { clues, weigh, type Weights } from "./arbiter.ts";
 import learned from "./arbiter-data.ts";
+import { contested, sequel } from "./cleared.ts";
 import { critical } from "./critical.ts";
 import { report, aside, blocks, sort } from "./document.ts";
 import { answers, type Reading } from "./reader.ts";
@@ -9,6 +10,7 @@ import type { Proposal } from "./proposal.ts";
 import { unwrap } from "./spans.ts";
 import {
   helpless,
+  outdated,
   rolesOf,
   twice,
   understand,
@@ -59,7 +61,7 @@ const denies =
  * the theft. The whole verb goes, so that nothing is left to look like a denial.
  */
 const bare =
-  /(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|filigran|watermark|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*|(?<!\p{L})(?:sans|without)(?: \p{L}+){0,2} (?:mots? de passe|passwords?)/giu;
+  /(?<!\p{L})(?:sans (?:oublier|compter|parler d|omettre|exception|exclusion|surprise|doute)|(?:not|without) (?:to mention|forgetting|counting|only|exception)|non seulement|pas (?:seulement|uniquement|que)|ainsi que non)(?!\p{L})|(?<!\p{L})(?:(?:n['’]\p{L}+|ne \p{L}+) )?(?:sans|without|non|pas|jamais|ni|not|never|no|neither|nor|\p{L}{2,6}n['’]t)(?: (?!mais|but)\p{L}+){0,3} (?:chiffr|encrypt|hach|hash|masqu|mask|filigran|watermark|prot[ée]|protect|crypt|sécuris|secured?(?!\p{L})|redact|sal(?:és?|ées?|t|ted)(?!\p{L})|authenti|permission|autorisation|authori[sz]ation|accord|consent)\p{L}*(?:,? (?:ni|nor|et|and|or|ou) (?:même )?(?:chiffr|encrypt|hach|hash|masqu|mask|sal[ét])\p{L}*)*|(?<!\p{L})(?:sans|without)(?: \p{L}+){0,2} (?:mots? de passe|passwords?)/giu;
 const luck = /no such luck|n['’]a pas eu cette chance/i;
 /** Quoted, asked, or taken back: the denial may not be the last word. */
 const retracts =
@@ -123,11 +125,11 @@ function others(text: string, known: Set<string>): Proposal[] {
  */
 const implied: [RegExp, string][] = [
   [
-    /(?<!\p{L})(?:identifiants?(?! (?:fiscal|unique|publicit|d['’]appareil|de l['’]appareil))|codes? d['’]acc[èe]s|gestionnaires? de mots de passe|coffres?[- ]forts? (?:de mots de passe|numériques?)|(?:log-?in|sign-?in|log-?on|access|account) (?:credentials?|details|information|info|codes?)|credentials|logins?|password (?:managers?|vaults?))(?!\p{L})/giu,
+    /(?<!\p{L})(?:identifiants?(?! (?:fiscal|unique|publicit|d['’]appareil|de l['’]appareil))|codes? d['’]acc[èe]s|(?:donn[ée]es|informations?|renseignements|[ée]l[ée]ments|param[èe]tres|coordonn[ée]es) (?:de connexion|d['’]authentification|d['’]acc[èe]s|d['’]identification)|(?:vos|votre) acc[èe]s(?! (?:[àa] |au|aux|est|sera))|gestionnaires? de mots de passe|coffres?[- ]forts? (?:de mots de passe|numériques?)|(?:log-?in|sign-?in|log-?on|access|account|authentication) (?:credentials?|details|information|info|data|codes?)|credentials|logins?|password (?:managers?|vaults?))(?!\p{L})/giu,
     "password",
   ],
   [
-    /(?<!\p{L})(?:(?:identifiants?|codes?|acc[èe]s) (?:bancaires?|de (?:votre )?banque)|(?:online )?bank(?:ing)? (?:log-?ins?|credentials|access|codes?))(?!\p{L})/giu,
+    /(?<!\p{L})(?:(?:identifiants?|codes?|acc[èe]s) (?:bancaires?|(?:et )?de (?:votre )?banque(?: en ligne)?|itsme(?: et de banque en ligne)?)|(?:online )?bank(?:ing)? (?:log-?ins?|credentials|access|codes?))(?!\p{L})/giu,
     "bank",
   ],
   // "Your card and your secret code": a PIN, although "code secret" alone may
@@ -211,7 +213,11 @@ export function settle(
         top = 3; // Perhaps nothing: ask rather than drop it silently.
       }
       const other = second.get(id);
-      const evidence = passages(text, spans);
+      // What answers an earlier statement is part of the evidence.
+      const next = sequel(text, spans);
+      const named = passages(text, spans);
+      const evidence =
+        named && next && !named.includes(next) ? `${named} ${next}` : named;
       // Every sentence that names it denies the exposure, and nothing more.
       const spared =
         p[2] >= thresholds.excluded &&
@@ -220,7 +226,10 @@ export function settle(
       // No quote, no conclusion.
       if (
         !evidence ||
-        (top === 2 && helpless.test(evidence)) ||
+        (top === 2 &&
+          (helpless.test(evidence) ||
+            outdated(text, evidence) ||
+            contested(text, spans))) ||
         (top === 2 &&
           !spared &&
           (twice.test(evidence) || doubtful(evidence, other?.status, p[2])))
@@ -238,7 +247,14 @@ export function settle(
       // Perhaps about something else: ask, without suggesting an answer.
       const elsewhere = top < 2 && aside(text, spans);
       if (elsewhere) top = 3;
-      const abstains = top === 3 && p[3] < thresholds.exposed;
+      // A critical item named in a sentence that reports a loss is never left
+      // aside in silence because an advice names it too.
+      const told =
+        critical.has(id) &&
+        roles.some((r) =>
+          ["reported", "possible", "mixed", "open", "context"].includes(r),
+        );
+      const abstains = top === 3 && (told || p[3] < thresholds.exposed);
       const status = answers[top] as Status;
       const sure = p[top];
       const denied =

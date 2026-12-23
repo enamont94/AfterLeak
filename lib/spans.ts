@@ -72,6 +72,21 @@ export function unwrap(text: string) {
     );
 }
 
+/** "n° de compte", "SIN", "NI number": abbreviations lost without their form. */
+function shorthand(raw: string, at: number, word: string) {
+  const rest = raw.slice(at + word.length, at + word.length + 24);
+  if (/^n[oº]?$/i.test(word) && /^\s?[°º]/.test(rest)) return "numero";
+  if (/^nº$/i.test(word)) return "numero";
+  if (/^(?:n|no|num|nr)$/i.test(word))
+    return /^\.?\s(?:de |d['’])(?:votre |vos |la |l['’])?(?:compte|carte|client|s[ée]cu|t[ée]l|passeport|permis)/i.test(
+      rest,
+    )
+      ? "numero"
+      : word;
+  if (/^SINs?$/.test(word)) return "ssn";
+  if (word === "NI" && /^\s(?:number|no)/i.test(rest)) return "ssn";
+  return word;
+}
 /** Words in plain a-z form, joined by single spaces, with their source offsets. */
 function flatten(raw: string) {
   let text = "";
@@ -79,7 +94,7 @@ function flatten(raw: string) {
     ends: number[] = [];
   let last = 0;
   for (const hit of raw.matchAll(/[\p{L}\p{N}\p{M}]+/gu)) {
-    const words = hit[0]
+    const words = shorthand(raw, hit.index, hit[0])
       .normalize("NFKD")
       .toLowerCase()
       .replace(/\p{M}/gu, "")
@@ -131,6 +146,17 @@ export function spans(raw: string): Span[] {
     /\bdate et (?:de |votre |le |de votre )?lieu de naissance\b|\bdate and place of birth\b/g,
   ))
     for (const id of ["birthdate", "birthplace"])
+      if (!found.some((s) => s.id === id && s.start === starts[m.index]))
+        found.push({
+          id,
+          start: starts[m.index],
+          end: ends[m.index + m[0].length - 1],
+        });
+  // School or hospital? Both, so that a medical result is never missed.
+  for (const m of text.matchAll(
+    /\b(?:resultats? (?:de |d |a (?:vos |l )?|aux )?(?:vos )?examens?|(?:exam|test) results)\b(?! (?:scolaires?|universitaires?|du (?:bac|brevet)|for (?:the |your )?(?:class|course|semester)))/g,
+  ))
+    for (const id of ["health", "grades"])
       if (!found.some((s) => s.id === id && s.start === starts[m.index]))
         found.push({
           id,

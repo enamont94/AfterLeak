@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "4.5.0";
+export const policyVersion = "4.6.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -475,8 +475,8 @@ export const catalogue: readonly Entry[] = [
     title: ["Bloquer et remplacer votre carte", "Block and replace your card"],
     steps: () => [
       [
-        "Le numéro et le cryptogramme sont exposés : demandez à votre banque l’opposition et le remplacement de la carte.",
-        "The number and security code are exposed: ask your bank to block and replace the card.",
+        "Le numéro et un code de la carte sont exposés : demandez à votre banque l’opposition et le remplacement de la carte.",
+        "The number and a code of the card are exposed: ask your bank to block and replace the card.",
       ],
       [
         "Vérifiez les derniers paiements et contestez ceux que vous ne reconnaissez pas.",
@@ -508,8 +508,8 @@ export const catalogue: readonly Entry[] = [
     title: ["Sécuriser votre carte", "Secure your card"],
     steps: () => [
       [
-        "Demandez à votre banque si la carte doit être remplacée. Un numéro tronqué ne l’exige généralement pas.",
-        "Ask your bank whether the card needs replacing. A truncated number usually does not require it.",
+        "Numéro complet exposé ou doute : demandez à votre banque de remplacer la carte. Si seuls quelques chiffres ont fuité, ce n’est généralement pas nécessaire.",
+        "Full number exposed, or in doubt: ask your bank to replace the card. If only a few digits leaked, this is usually not needed.",
       ],
       [
         "En cas de paiement inconnu, faites opposition sans attendre.",
@@ -1969,7 +1969,14 @@ export function recommend(
     (where === "EU" && situation.country === "FR");
   // A message that looks like a scam must be checked before anything it claims.
   const first = (id: string) =>
-    situation.suspect && id === "scope" ? 0 : id === "phished" ? -1 : 1;
+    id === "phished"
+      ? -1
+      : // Money may be leaving right now: before any checking of the message.
+        id === "respond"
+        ? 0
+        : situation.suspect && id === "scope"
+          ? 1
+          : 2;
   return catalogue
     .filter(
       (entry) =>

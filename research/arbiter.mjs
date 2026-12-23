@@ -1,5 +1,5 @@
 // Learns the weights of lib/arbiter.ts from labelled notices.
-//   node research/arbiter.mjs out.ts notices.psv… [--leave name,name]
+//   node research/arbiter.mjs out.ts notices.psv…
 // Several copies may read the notices at once: PART=0/3 writes clues to a file.
 import { readFileSync, writeFileSync } from "node:fs";
 import { analyze } from "../engine.ts";
@@ -36,7 +36,15 @@ export const withClues = (row) => ({
 /** Softmax regression, AdaGrad, a fifth of the clues hidden at each step. */
 export function learn(
   rows,
-  { min = 5, keep = 6000, epochs = 8, rate = 0.15, real = 3, hide = 0.2 } = {},
+  {
+    min = 5,
+    keep = 6000,
+    epochs = 8,
+    rate = 0.15,
+    real = 3,
+    hide = 0.2,
+    hideRule = 0.5,
+  } = {},
 ) {
   // A clue must come from several notices: no name of a single organisation.
   const seen = new Map();
@@ -45,6 +53,11 @@ export function learn(
       seen.set(clue, (seen.get(clue) ?? 0) + 1);
   const index = new Map();
   for (const [clue, n] of seen) if (n >= min) index.set(clue, index.size);
+  // The rules were tuned on some of these notices: hiding their answer more
+  // often keeps the weights from trusting them beyond what they are worth.
+  const rule = new Set(
+    [...index].filter(([c]) => /^Rr?s?:/.test(c)).map(([, v]) => v),
+  );
   const classes = order.length;
   const examples = rows.flatMap((row) =>
     row.items.map((item) => ({
@@ -66,7 +79,7 @@ export function learn(
       [examples[i], examples[j]] = [examples[j], examples[i]];
     }
     for (const { on: all, answer, weight } of examples) {
-      const on = all.filter(() => next() > hide);
+      const on = all.filter((v) => next() > (rule.has(v) ? hideRule : hide));
       const scale = 4 / Math.sqrt(on.length + 1);
       const sums = Array.from(bias);
       for (const v of on)

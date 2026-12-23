@@ -685,7 +685,11 @@ export function assess(
   risks.sort((a, b) => b.rank - a.rank);
   // Not knowing about a password or a card is no reason to do nothing.
   const doubt = incident
-    ? (origin.unknown ?? []).filter((k) => critical.has(k) && !all.has(k))
+    ? (origin.unknown ?? []).filter(
+        (k) =>
+          (critical.has(k) || /^(?:licence|tax|question)$/.test(k)) &&
+          !all.has(k),
+      )
     : [];
   const rank = Math.max(doubt.length ? 1 : 0, ...risks.map((r) => r.rank));
   const actions = recommend(
@@ -703,7 +707,9 @@ export function assess(
       // The full card, with its code, justifies replacement without waiting.
       // Not on the word of a message that looks like a scam.
       cardComplete:
-        certain.has("card") && certain.has("cvv") && !origin.suspect,
+        certain.has("card") &&
+        (certain.has("cvv") || certain.has("pin")) &&
+        !origin.suspect,
     },
   );
   const ids = new Set(actions.map((a) => a.id));

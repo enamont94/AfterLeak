@@ -259,3 +259,68 @@ const shared: Record<string, string> = {
 };
 for (const [id, more] of Object.entries(shared))
   synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;
+/**
+ * Data described by what it is for, instead of by its name: "the account your
+ * salary is paid into", "the key that links your authenticator app". Written
+ * as families of paraphrases after the first reading of the 0.9 corpora.
+ */
+const described: Record<string, string> = {
+  totp: "(?:cles?|codes? qr|secrets?|qr codes?|keys?|seeds?)(?: \\w+)? (?:qui |that |which |permettant |servant |used )(?:\\w+ ){0,3}(?:relien?t?|lien?t?|associen?t?|synchronisen?t?|configurent?|activen?t?|links?|pairs?|connects?|sets? up|activates?|relier|lier|associer|configurer|link|pair|set up)(?: \\w+){0,3} (?:applications?|appli|authenticators?|generateurs?)(?: (?:d |de )?(?:authentification|codes?|app))?",
+  refresh:
+    "(?<=(?:jetons?|tokens?) (?:d )?acces (?:et|ou) )(?:de |d )?(?:rafraichissement|renouvellement|actualisation)|refresh(?= (?:and|or) access tokens?)|(?<=access (?:and|or) )refresh tokens?",
+  health:
+    "(?:resultats?|comptes? rendus?) (?:de |d |de vos |de votre )(?:examens?|radios?|irm|scanners?|biopsies?|laboratoires?|labo|bilans?(?: sanguins?)?|prises? de sang|consultations?)|bilans? (?:sanguins?|de sante)|(?:traitements?|soins?|pathologies?|maladies?|affections?|allergies?|blessures?)(?= (?:(?:medica\\w+|chroniques?|suivis?|en cours|prescrits?|recus?|qui |que |dont |pour lesque\\w+|declare\\w*)))|(?:injur(?:y|ies)|illness(?:es)?|condition|ailments?|symptoms?)(?= (?:(?:that (?:is |was )?)?being treated|for which you|you (?:are|were) (?:being )?treated|treated|diagnosed))|medical (?:reports?|opinions?|certificates?|assessments?)|(?:rapports?|expertises?|certificats?|avis) medica(?:l|ux|les?)|(?:lab|test|blood|scan|x ray|mri|biopsy) results",
+  bank: "comptes? (?:bancaires? )?(?:sur lequel|ou|qui recoit|sur lesquels)(?: \\w+){0,4} (?:salaires?|pensions?|retraites?|allocations?|paies?|remboursements?|loyers?|virements?|verse\\w*)|accounts? (?:that |which |where |into which |to which )?(?:your |the |we )(?:\\w+ ){0,3}(?:(?:is|are|was|were|gets?) )?(?:pa(?:id|y)|sent|deposited|credited|debited|transfer(?:red)?)(?: \\w+)?(?: (?:into|to|in|from))?|direct deposit accounts?",
+  cvv: "(?<=(?:expir\\w+ dates?|dates? d expiration|card numbers?|numeros? de cartes?|validite)(?:,| )(?:and |et |ou |or |the |le |les |its |their |, ?and )?)(?:the |le |its )?(?:internal |card |security )?(?:verification|validation|security|securite) (?:codes?|numbers?|values?)|(?:internal|card) (?:verification|validation|security) (?:codes?|numbers?|values?)",
+  workaddress:
+    "(?:adresses?|lieux?|site|sites) (?:du |de |des )?(?:site |lieu |bureau |locaux )?(?:ou |dans lesquels )(?:vous |ils |elles )(?:travaill\\w+|exerc\\w+)|(?:office|workplace|place of work) address(?:es)?|address(?:es)? (?:where|at which) you work",
+  jobtitle:
+    "(?<=(?:your|votre) )(?:position|grade|poste|metier)(?=(?:,| (?:and|et|in|dans|au|a|within)|$))",
+  messages:
+    "(?:courriers?|e ?mails?|messages?|lettres?) (?:qu |que |qui |that |which )(?:\\w+ ){0,3}(?:contien\\w+|conten\\w+|contained|held|stored|s y trouv\\w+|avez (?:recus?|envoyes?|echanges?))|(?:content|contents|contenu) (?:of|de) (?:your |votre |vos )?(?:mailbox(?:es)?|inbox(?:es)?|boites?(?: \\w+){0,3})",
+  support:
+    "(?:echanges?|conversations?|discussions?|correspondances?|chats?|tickets?|demandes?)(?: ecrit\\w*| telephoniques?)? (?:avec |aupres de |with )(?:notre |le |our |the )?(?:service|support|assistance|hotline|help ?desk|help ?line|customer|sav|conseiller)(?: \\w+){0,2}",
+  recordings:
+    "(?:videos?|images?|photos?|recordings?|enregistrements?)(?: \\w+)? (?:de |of |d )(?:vous|you)(?: (?:prises?|filmees?|taken|recorded|filmed|made))?|recordings? of (?:the |your )?(?:calls?|conversations?)(?: you made)?",
+  history: "historiques? (?:de |d )?(?:navigation|internet|web|recherches?)",
+  preferences:
+    "centres? d interets?|gouts? \\w+|(?<=(?:vos|votre|your|and|et|,) )(?:loisirs|hobbies|interests|tastes)",
+  absences:
+    "(?:jours? de )?conges?(?= (?:de |pris|payes?|maladie|annuels?|parental\\w*|maternite))|(?:sick|vacation|holiday|annual) (?:leave|days?)|arrets? (?:de travail|maladie)",
+  grades:
+    "(?<=(?:ses|vos|leurs|les|your|their) )(?:notes|grades|marks)(?=(?:,| et| and|$))|bulletins? (?:scolaires?|de notes|trimestriels?)|bulletins? de \\w+ classes?",
+  family:
+    "situations? (?:de famille|maritales?|matrimoniales?)|etats? civils?(?=(?:,| et|$))|marital status|names? of (?:your )?(?:spouse|children|parents)",
+  logs: "(?:times?|dates?|heures?|horaires?|moments?) (?:at which |ou |auxquel\\w+ |when )(?:you |vous )(?:\\w+ ){0,3}(?:logged|signed|connect\\w+|badge\\w*|entered|entr\\w+)(?: (?:in|on))?|journaux de connexion",
+  gender: "(?<=(?:votre|your|leur|their) )(?:civilite|sex|sexe|genre)",
+  income:
+    "(?:montants?|amounts?) (?:de |of )(?:votre |vos |your )?(?:paies?|salaires?|remunerations?|traitements?|wages?|pay|salary|pensions?)|(?<=(?:votre|vos|your|exemple|example) )(?:salaires?|remunerations?|wages?|salary|earnings)",
+  savings:
+    "(?:avoirs?|capital|capitaux|cotisations?) (?:de |du )?(?:vieillesse|prevoyance|retraite|lpp|pilier)|(?:retirement|pension|401 ?k) (?:savings?|balances?|contributions?|funds?)",
+  claim:
+    "reclamations?(?= (?:d |aupres|faites|presentees|soumises))|(?:description|circumstances|details?) (?:of |de |d )(?:the |your |l |votre )?(?:accidents?|sinistres?|claims?)|(?:sinistres?|accidents?) (?:declares?|que vous avez declares?)|file opened for your (?:accident|claim)",
+  contract:
+    "(?:details? (?:de |of )?)?(?:votre |your )(?:forfait|abonnement|plan|subscription)(?=(?:,| et| and|$| souscrit))",
+  customerid:
+    "(?<=(?:votre|your) )(?:\\w+ )?account numbers?(?= (?:with us|chez nous))|numeros? (?:de )?(?:client|dossier|adherent|abonne)s?",
+};
+for (const [id, more] of Object.entries(described))
+  synonyms[id] = synonyms[id] ? `${synonyms[id]}|${more}` : more;
+/** Short and everyday names, from the audit of 0.9: each is a family. */
+const everyday: Record<string, string> = {
+  ssn: "(?:numeros? )?insee|numeros? de secu(?:rite)?|ssn (?:numbers?|no)|(?<=(?:and|,) (?:your )?)social(?= numbers?|,|$)",
+  bank: "numeros? (?:de|du) (?:vos |votre |ton |ma |mon )?comptes?(?: (?:bancaires?|a debiter|a crediter))?(?! (?:client|fidelite|utilisateur))|(?:informations?|renseignements?|donnees|coordonnees|references?) (?:bancaires?|(?:de|du) (?:votre |vos )?(?:comptes?(?: bancaires?)?|banque)(?! (?:client|utilisateur|en ligne)))|specimens? de cheques?|(?:void(?:ed)? |blank |images? of (?:a |your )?)?che(?:ques?|ques? barre|ckbooks?|quebooks?|quiers?)|voided checks?|banking (?:information|details|data)",
+  card: "(?:numeros? a )?(?:16|seize|sixteen) (?:chiffres|digits?(?: (?:card )?numbers?)?)|(?:ma|ta|sa|mes) cartes?(?= (?:bleue?s?|bancaires?|de (?:credit|debit)|a ete|est|et)|$|,)(?: (?:bleue?s?|bancaires?|de (?:credit|debit)))?|cartes? bleus?|(?<=(?:saved|stored|registered|added) )an? cards?|(?<=(?:enregistre|ajoute) )(?:une |de )?cartes?|(?:replacement|new|bank|my|saved|stored) cards?(?! (?:pins?|readers?|games?))|(?<=(?:address|name|email|phone|adresse|nom|telephone)(?: and| et|,)(?: the| la| your| my)? )(?:cards?|cartes?)(?=(?: details)?(?: (?:were|was|ont|a)|,|$))|cartes? (?:ayant servi|utilisees?|qui a servi|servant)(?: (?:de|a|au|pour))? \\w+|(?:page|formulaire) de paiement(?= (?:ont|a) ete)",
+  idcard:
+    "(?:(?:votre |ma |ta |your )?cartes? )?(?:e ?id|eid)(?: cards?)?|cartes? di?dentites?|(?:ma|ta|sa) cartes? (?:d )?identite",
+  health:
+    "(?:psychiatr\\w+|psycholog\\w+|psychother\\w+|counsell?ing|mental health|addictolog\\w+|therap(?:y|ist)) (?:sessions? )?(?:files?|notes?|records?|reports?|history|sessions?|assessments?|dossiers?)|(?:dossiers?|suivis?|comptes? rendus?|notes?|rapports?|bilans?) (?:de |du |d )?(?:votre |vos |l )?(?:psy\\w*|addictolog\\w+|therap\\w+|orthophon\\w+|medecins?(?: du travail)?|infirmi\\w+|kine\\w*|sante mentale|clsc)|dossiers? (?:au|a l|a la) (?:clsc|hopital|clinique|centre medical)|avis du medecin(?: du travail)?|examens? (?:sanguins?|medica\\w+|cliniques?|radiolog\\w+)|(?:notes?|records?) (?:of|from|about) (?:your )?(?:counsell?ing|therapy|psychiatr\\w+)(?: sessions?)?|motifs? de (?:vos |votre )?arrets? (?:de travail|maladie)",
+  password: "(?:my |your |mon |ton )?(?:pw|pwd|pswd|psswd|mdps?)(?: s)?",
+  wallet:
+    "(?:phrases?|suites?|listes?|sequences?|seed phrases?|phrase) (?:de |of )?(?:(?:12|24|twelve|twenty four|douze|vingt quatre) (?:mots?|words?))(?: de (?:votre )?portefeuille)?|(?:12|24|twelve|twenty four) word (?:recovery |seed |secret )?phrases?",
+  pin: "codes? (?:que |qu )(?:vous (?:avez )?|on )?(?:compose|tape|saisi)\\w*(?= au distributeur| sur le| pendant| lors|$)",
+  session: "jetons? d authentification|authentication tokens?",
+  tax: "(?:form )?(?:1040|w 2|w2)s?(?: forms?)?",
+};
+for (const [id, more] of Object.entries(everyday))
+  synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;

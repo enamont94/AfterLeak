@@ -319,3 +319,20 @@ test("hostile text is analyzed in reasonable time", () => {
     assert.ok(performance.now() - start < 4000, JSON.stringify(unit));
   }
 });
+test("money leaving now comes before checking a suspicious message", () => {
+  const p = plan(["email"], { fraud: true }, { suspect: true });
+  assert.equal(p.actions[0].id, "respond");
+  assert.ok(p.actions.some((a) => a.id === "scope"));
+});
+test("a card with its PIN is blocked, a full number alone is replaced", () => {
+  assert.ok(steps(plan(["card", "pin"]), "card-block"));
+  assert.match(steps(plan(["card", "expiry"]), "card"), /replace the card/);
+});
+test("a licence or tax number left unknown keeps its precautions", () => {
+  for (const id of ["licence", "tax", "question"])
+    assert.ok(steps(plan([], {}, { unknown: [id] }), "doubt"), id);
+  assert.match(
+    steps(plan([], { country: "US" }, { unknown: ["licence"] }), "doubt"),
+    /freeze your credit/,
+  );
+});

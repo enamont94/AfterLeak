@@ -12,7 +12,7 @@ const advises =
   /^(?:what (?:can )?you (?:can|should) do|what (?:can|should) you do|what (?:we are|are we) doing|what (?:is|are) .{2,30} doing|steps (?:you|to)\b|additional (?:steps|resources|information|important)|(?:for )?more information|for further|other important|monitor(?:ing)? |place a (?:fraud|security)|(?:security|credit) freeze|fraud alert|credit report|enroll?ment|how to enroll|(?:information|recommended steps) (?:about|to help)|best practices|for (?:residents of|\w+(?: \w+)? residents)|contact information|to enroll|recommend|helpful|que (?:pouvez|devez)|ce que (?:vous|nous) (?:pouvez|devez|faisons|avons)|(?:nos|quelques) (?:conseils|recommandations)|recommandations|conseils|mesures (?:prises|recommand)|les (?:bons )?(?:r[ée]flexes|gestes)|(?:comment )?(?:vous )?prot[ée]ger|en cas de|pour (?:en savoir|toute question)|nous contacter|contact)/i;
 // Sentences that only ever belong to advice, whatever the heading above them.
 const generic =
-  /\b(?:equifax|trans ?union|credit (?:bureau|reporting)|annualcreditreport|federal trade commission|attorney general|security freeze|credit freeze|fraud alert|police report|identitytheft\.gov|activation code|enrol?l(?:ment)? (?:by|code|in)|cybermalveillance|33 ?700|signal[- ]spam|perceval|d[ée]poser plainte)\b/i;
+  /\b(?:equifax|trans ?union|credit (?:bureau|reporting)|annualcreditreport|federal trade commission|attorney general|security freeze|credit freeze|fraud alert|police report|identitytheft\.gov|activation code|enrol?l(?:ment)? (?:by|code|in)|cybermalveillance|33 ?700|signal[- ]spam|perceval|d[ée]poser plainte|(?:will|would|shall|do) never (?:ask|request|call)|(?:ne|n['’]) ?(?:vous )?(?:demand|r[ée]clam)\w* jamais)\b/i;
 // Unless the same sentence reports something about the reader's own data.
 const about =
   /\b(?:may have (?:been|included|contained)|(?:was|were) (?:\w+ )?(?:accessed|acquired|exposed|stolen|copied|taken|involved|affected|impacted|compromised|included)|contained|impacted|ont [ée]t[ée]|a [ée]t[ée]|contenai(?:t|ent)|figurai(?:t|ent)|sont concern|est concern|n.(?:est|ont|a|sont) pas)\b/i;
@@ -71,6 +71,8 @@ const asides = new RegExp(
     "(?<!\\p{L})(?:nos|our)(?: (?:own|propres|internal|staff|employee|administrator|admin|system|corporate))* (?:mots de passe|passwords)(?! (?:client|utilisat|abonn|membre|user|customer|member|de(?:s| (?:vos|nos))? (?:client|utilisat|abonn|membre|compte)))(?![\\p{L}])",
     "(?:mots de passe|passwords) (?:internes|administrateurs?|d['’]administration|des (?:employ[ée]s|agents|salari[ée]s|collaborateurs))",
     "password (?:management|policy|policies)(?: systems?)?",
+    // A change of password that went as planned.
+    "(?:mot de passe|password) (?:a (?:bien )?[ée]t[ée]|(?:was|has been)(?: successfully)?) (?:modifi|chang|r[ée]initialis|mis [àa] jour|reset|updated)\\p{L}*",
     // The name of an insurer.
     "(?<=(?:^|[ (])(?:[Ll]a|[Aa]|[Àà]|[Dd]e) )Mutuelle(?= (?:d['’]|des |du |de la )?\\p{Lu}\\p{Ll})",
   ]
@@ -78,12 +80,16 @@ const asides = new RegExp(
     .join("|"),
   "gmu",
 );
+/** An exercise, an example, a story read in the press: nothing happened here. */
+const drill =
+  /(?<!\p{L})(?:exercice de (?:crise|simulation|s[ée]curit[ée])|(?:sc[ée]nario|incident|cas) fictif|fictitious|fictional (?:scenario|incident)|(?:this|ceci) (?:is|est) (?:only |just |uniquement |seulement )?(?:a |une? )?(?:drill|simulation|exercise|exercice|test)|(?:security|crisis|tabletop) (?:drill|exercise)|selon la presse|according to (?:press|media|news))(?!\p{L})/iu;
 /** Every mention may be about something else: ask, state nothing. */
 export function aside(
   text: string,
   at: readonly { start: number; end: number }[],
 ) {
   if (!at.length) return false;
+  if (drill.test(text)) return true;
   const found = [...text.matchAll(asides)].map((m) => [
     m.index,
     m.index + m[0].length,

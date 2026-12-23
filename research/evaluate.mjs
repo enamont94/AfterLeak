@@ -66,8 +66,9 @@ export function measure(rows, proposals) {
       if (exposed(gold)) n.real++;
       if (exposed(gold) && critical.has(id)) {
         n.critical++;
-        // Neither shown nor asked about, or proposed as spared.
-        if (said === "-" || said === "X") n.criticalMissed++;
+        // Neither read as exposed nor asked about, or proposed as spared.
+        if (said === "-" || said === "X" || (said === "U" && !p.check))
+          n.criticalMissed++;
       }
       if (p?.check) n.asked++;
       if (p && !p.check) {
