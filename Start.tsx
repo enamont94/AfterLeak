@@ -35,6 +35,7 @@ export function Start({
   review: (
     findings: Proposal[],
     from: Partial<Pick<Case, "origin" | "notice" | "suspect" | "choices">>,
+    unread?: string[],
   ) => void;
   /** What the current prevention plan protects. */
   watch: string[];
@@ -101,7 +102,9 @@ export function Start({
       {door === "notice" && (
         <Intake
           {...{ en, input, edit, mail, setMail }}
-          review={(f, suspect) => review(f, { notice: true, suspect })}
+          review={(f, suspect, unread) =>
+            review(f, { notice: true, suspect }, unread)
+          }
         />
       )}
       {door === "search" && (

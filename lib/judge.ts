@@ -17,7 +17,7 @@ export type Proposal = Finding & {
   at: { start: number; end: number }[];
 };
 /** Below these probabilities the reader abstains and asks. */
-export const thresholds = { exposed: 0.8, noise: 0.9 };
+export const thresholds = { exposed: 0.8, excluded: 0.9, noise: 0.9 };
 const [confirmed, possible, excluded, unknown, conflict] = answers;
 
 /** What an unanswered question counts as in the plan. Never as "excluded". */
@@ -61,6 +61,33 @@ export function passages(text: string, at: { start: number; end: number }[]) {
   }
   return quoted.join(" […] ");
 }
+
+/** Words that can carry a denial. Without one, nothing says "spared". */
+const denies =
+  /(?<![\p{L}])(?:ne|n['’]\p{L}+|non|ni|pas|aucun\p{L}*|jamais|sans|sauf|except[ée]\p{L}*|hormis|hors|épargn\p{L}*|intact\p{L}*|indemne\p{L}*|not|no|\p{L}+n['’]t|cannot|never|none|neither|nor|without|except\p{L}*|excluding|unaffected|untouched|safe|secure|unharmed|spared|intact|outside|only|seul\p{L}*|uniquement|excluded?|exclue?s?|ko|x)(?![\p{L}])/iu;
+const luck = /no such luck|n['’]a pas eu cette chance/i;
+/** Quoted, asked, or taken back: the denial may not be the last word. */
+const retracts =
+  /\?(?:\s|$)|(?:cannot|can['’]t|could not|unable to)(?: \w+)? (?:say|claim|be said|be (?:sure|certain)|confirm|rule out)|(?:ne pouvons|impossible|sans pouvoir|aurions (?:aimé|voulu)).{0,40}(?:affirmer|soutenir|écrire|dire|exclure|garantir|confirmer|certifier)|correction (?:to|of|à|de)|erratum|contrary to what we|contrairement à ce que nous|nous vous avions (?:dit|indiqué|écrit|assuré)|we (?:had )?(?:told|assured) you|\bdisait\b|se trompait|s['’]est trompé|was (?:wrong|mistaken)|by mistake we said/i;
+/**
+ * Why an item read as "excluded" must not even be proposed as such. The
+ * question is then asked without suggesting an answer.
+ */
+export function doubtful(evidence: string, rules?: Status, sure = 1) {
+  return (
+    sure < thresholds.excluded ||
+    rules === confirmed ||
+    rules === conflict ||
+    !denies.test(evidence) ||
+    luck.test(evidence) ||
+    retracts.test(evidence)
+  );
+}
+
+/** The same sentence also says that something was taken. */
+const taken =
+  /(?<!\b(?:no|none|neither|nor|aucun\p{L}*|ni)\b[^.;]{0,60})(?:\b(?:ont|a)(?: (?:bel et bien|aussi|également|donc|tous|toutes))? été (?!épargn|protég|sécuris|préserv|avert|inform|prév|modifi|changé|bloqu|corrig|ferm)\p{L}+|\b(?:l['’]a|l['’]ont) été|\bfuité\b|susceptibles? d|comportait|(?:\b(?:was|were|been)|it) (?:\w+ly )?(?:stolen|taken|copied|leaked|exposed|scraped|accessed|exfiltrated|downloaded|read|published|revealed))/iu;
+const wide = /^AL3-(?:superseded-)?(?:denial|exception|reference)-/;
 
 const places = (at: { id: string; start: number; end: number }[], id: string) =>
   at.filter((s) => s.id === id).map(({ start, end }) => ({ start, end }));
@@ -115,9 +142,14 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
       if (noise >= thresholds.noise) return [];
       top = 3; // Perhaps nothing: ask rather than drop it silently.
     }
+    const other = second.get(id);
+    const evidence = passages(text, spans);
+    // No quote, no conclusion.
+    if (!evidence || (top === 2 && doubtful(evidence, other?.status, p[2])))
+      top = 3;
+    const abstains = answers[3] === answers[top] && p[3] < thresholds.exposed;
     const status = answers[top] as Status;
     const sure = p[top];
-    const other = second.get(id);
     const denied =
       other?.status === excluded && plain.test(other.ruleId) && top < 2;
     const check =
@@ -125,9 +157,7 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
       // Clearing an exposed item is the costliest error: always ask.
       status === excluded ||
       status === conflict ||
-      (status === unknown
-        ? sure < thresholds.exposed
-        : p[0] + p[1] < thresholds.exposed);
+      (status === unknown ? abstains : p[0] + p[1] < thresholds.exposed);
     const [reason, reasonEn] = explanations[status];
     return [
       {
@@ -143,7 +173,7 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
               ? "disagreement"
               : "model",
         at: spans.map(({ start, end }) => ({ start, end })),
-        evidence: passages(text, spans),
+        evidence,
         confidence: check
           ? "low"
           : sure >= 0.95 && other?.status === status
@@ -162,14 +192,28 @@ export function judge(text: string, readings: Reading[]): Proposal[] {
 export function judgeByRules(raw: string): Proposal[] {
   const text = unwrap(raw);
   const named = spans(text);
-  const claims = analyze(report(text)).map((f): Proposal => ({
-    ...f,
-    source: "rules",
-    at: places(named, f.id),
-    // Measured: the rules are reliable when they report an exposure, much less
-    // when they clear an item or cannot tell.
-    check:
-      f.confidence === "low" || f.status === excluded || f.status === unknown,
-  }));
+  const claims = analyze(report(text)).map((found): Proposal => {
+    const unsure =
+      found.status === excluded &&
+      (doubtful(found.evidence) ||
+        (wide.test(found.ruleId) && taken.test(found.evidence)));
+    const f = unsure
+      ? {
+          ...found,
+          status: unknown as Status,
+          reason: explanations.UNKNOWN[0],
+          reasonEn: explanations.UNKNOWN[1],
+        }
+      : found;
+    return {
+      ...f,
+      source: "rules",
+      at: places(named, f.id),
+      // Measured: the rules are reliable when they report an exposure, much less
+      // when they clear an item or cannot tell.
+      check:
+        f.confidence === "low" || f.status === excluded || f.status === unknown,
+    };
+  });
   return [...claims, ...others(text, new Set(claims.map((c) => c.id)))];
 }

@@ -8,6 +8,7 @@ import "./review.css";
 export function Review({
   en,
   findings,
+  unread,
   choices,
   settled,
   setChoices,
@@ -21,6 +22,8 @@ export function Review({
 }: {
   en: boolean;
   findings: Proposal[];
+  /** Words that may name data the analysis does not know. */
+  unread: string[];
   choices: Selections;
   settled: Case["settled"];
   setChoices: (v: Selections, settled: Case["settled"]) => void;
@@ -34,6 +37,8 @@ export function Review({
   next: () => void;
 }) {
   const t = translate(en);
+  /** The analysis does not lean either way: neither should the question. */
+  const open = (f: Proposal) => f.status === "UNKNOWN";
   const update = (id: string, v: string) => {
     const updated = { ...choices },
       how = { ...settled };
@@ -43,7 +48,7 @@ export function Review({
     // The plan tells an automatic reading from what the person decided.
     how[id] = !proposal
       ? "added"
-      : proposal.status === v
+      : proposal.status === v || (proposal.check && open(proposal))
         ? "agreed"
         : "corrected";
     if (!v && !proposal) delete how[id];
@@ -105,26 +110,63 @@ export function Review({
                     <h3>{category(f.id, en)}</h3>
                     <small>{definitions[f.id][en ? 1 : 0]}</small>
                     <blockquote>{f.evidence}</blockquote>
-                    <p>
-                      {t("L’analyse comprend : ", "The analysis reads: ")}
-                      <em className="proposal">
-                        {labels[f.status][en ? 1 : 0]}
-                      </em>
-                      .
-                    </p>
-                    <button
-                      onClick={() => update(f.id, f.status)}
-                      aria-label={
-                        t("Oui, c’est exact : ", "Yes, that is right: ") +
-                        category(f.id, en)
-                      }
-                    >
-                      {t("Oui, c’est exact", "Yes, that is right")}
-                    </button>
-                    {control(
-                      f.id,
-                      t("Non, corriger : ", "No, change it: ") +
-                        category(f.id, en),
+                    {open(f) ? (
+                      <div
+                        className="answers"
+                        role="group"
+                        aria-label={category(f.id, en)}
+                      >
+                        <p>
+                          {t(
+                            "L’analyse ne tranche pas. Que dit la phrase ?",
+                            "The analysis does not decide. What does the sentence say?",
+                          )}
+                        </p>
+                        {(
+                          [
+                            [
+                              "CONFIRMED_EXPOSURE",
+                              t("Elle a fuité", "It leaked"),
+                            ],
+                            [
+                              "EXPLICITLY_EXCLUDED",
+                              t("Elle est épargnée", "It was spared"),
+                            ],
+                            ["UNKNOWN", t("Je ne sais pas", "I cannot tell")],
+                          ] as const
+                        ).map(([status, title]) => (
+                          <button
+                            key={status}
+                            onClick={() => update(f.id, status)}
+                          >
+                            {title}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <>
+                        <p>
+                          {t("L’analyse comprend : ", "The analysis reads: ")}
+                          <em className="proposal">
+                            {labels[f.status][en ? 1 : 0]}
+                          </em>
+                          .
+                        </p>
+                        <button
+                          onClick={() => update(f.id, f.status)}
+                          aria-label={
+                            t("Oui, c’est exact : ", "Yes, that is right: ") +
+                            category(f.id, en)
+                          }
+                        >
+                          {t("Oui, c’est exact", "Yes, that is right")}
+                        </button>
+                        {control(
+                          f.id,
+                          t("Non, corriger : ", "No, change it: ") +
+                            category(f.id, en),
+                        )}
+                      </>
                     )}
                   </div>
                 ))}
@@ -175,6 +217,23 @@ export function Review({
           </p>
         )}
         <h2>{t("Autres données", "Other data")}</h2>
+        {unread.length > 0 && (
+          <div className="unread">
+            <p>
+              {t(
+                "Ces mots de votre message n’ont pas été reconnus. S’ils désignent une donnée, ajoutez-la dans les listes ci-dessous :",
+                "These words of your message were not recognized. If they name a type of data, add it from the lists below:",
+              )}
+            </p>
+            <ul>
+              {unread.map((words) => (
+                <li key={words}>
+                  <q>{words}</q>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {cited.length > 0 && (
           <details className="family cited">
             <summary>

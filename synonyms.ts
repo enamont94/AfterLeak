@@ -119,3 +119,80 @@ export const synonyms: Record<string, string> = {
   residence:
     "titres? de sejour|cartes? de (?:sejour|resident)|visas?|residence (?:permits?|cards?)|(?:immigration|visa) (?:status|documents?|records?)|green cards?|work permits?|permis de (?:sejour|travail)",
 };
+/**
+ * Wordings missed on every corpus opened so far. Written as families of
+ * phrases, not as the sentences that revealed them.
+ */
+const late: Record<string, string> = {
+  hash: "(?:salted |unsalted )?(?:bcrypt|argon2(?:id|i|d)?|sha ?(?:1|256|512)|md5|scrypt|pbkdf2) hash(?:es)?|salted (?:bcrypt )?hash(?:es)?|empreintes? (?:bcrypt|argon2|sha ?256|md5|hash|hache)(?: (?:de |du |des )(?:votre |vos )?mots? de passe)?|empreintes? cryptographiques?|empreintes?(?=[ ,]hash)|(?:mdp|mots? de passe|passwords?) (?:hashe?s?|haches?|hashed|hached)|hash of your \\w+ passwords?",
+  address:
+    "postales?(?=[ ,]|$)|(?:home|place|street) (?:where )?you live|lieu de residence|adresses? de residence|residential address(?:es)?",
+  email:
+    "adresses?(?= (?:et )?(?:mail|e mail|courriel) et postale)|professional e ?mails?|emial(?: ad+res+)?",
+  phone:
+    "(?:numeros? de )?gsm|lignes? directes?|(?:numeros?|lignes?) (?:fixes?|directs?|de contact|pour vous joindre)|direct (?:lines?|dials?|numbers?)|contact numbers?|(?:your|office|home|work) (?:extension|landline)|landlines?",
+  firstname:
+    "first(?= and (?:last|family) names?)|first(?= last name)|(?:prenoms?|given names?)",
+  name: "(?<=\\bfirst and )last names?|patronymes?|nom de naissance|nom d usage|maiden names?",
+  gender: `title(?= (?:e ?mail|birthday|date|surname|first|address|place))|(?:mr|mrs|m|mme) (?:or|ou) (?:mr|mrs|m|mme)`,
+  username:
+    "pseudos?(?: de (?:connexion|jeu|forum))?|(?:screen|display|login|gamer|forum|account) names?|nicknames?|handles?|nom de compte|gamertags?",
+  employer: `(?:compan(?:y|ies)|firm|organi[sz]ation|employer) (?:names?|you (?:work|worked) for|that employs you)|names? of (?:your|the) (?:employing |current )?(?:employer|company|firm)|(?:employing) (?:company|organi[sz]ation)|who you work for|where you work(?! address)|(?:entreprise|societe|structure|organisme) (?:ou vous travaillez|pour laquelle vous travaillez|qui vous emploie)|raison sociale de votre employeur|(?:votre|nom de (?:la|votre)) (?:societe|entreprise)|(?<=[a-z],)(?:compan(?:y|ies)|societe|entreprise)(?=,|$)`,
+  jobtitle:
+    "(?<=(?:nom|prenom|name|record|summary|surname),)(?:position|fonction|poste|role)(?=,|$)|qualification professionnelle|niveau hierarchique",
+  income:
+    "(?:montant|niveau) (?:de |des )(?:vos |votre )?(?:ressources|revenus|salaires?)|ressources(?= (?:mensuelles|annuelles|financieres|declarees|transmises))|vos ressources|how much you (?:earn|make)|what you (?:earn|are paid)|(?:household|annual|monthly) (?:income|earnings|resources)|quotient familial",
+  benefits: `(?:montants? (?:de |des ))?(?:vos )?aides? (?:versees?|percues?|recues?|sociales?|attribuees?)|vos allocations|welfare payments?|benefits? (?:you (?:receive|claim|get)|payments?|awards?)|(?:housing|council tax|child|disability) (?:benefit|support|reduction)s?`,
+  family: `composition (?:de (?:votre|la|leur) (?:foyer|famille|menage)|du (?:foyer|menage))|(?:make ?up|composition|members?) of (?:your|the) (?:household|family)|filiations?|noms? de (?:vos|votre) (?:parents?|pere|mere|enfants?)|parents? names?|names? of your (?:parents?|children|partner|spouse)|(?:custody|guardianship) (?:arrangements?|details|orders?)|garde (?:alternee|des enfants|de l enfant)|situation (?:familiale|maritale|matrimoniale)|personnes a charge|regime matrimonial|details? of your household`,
+  health: `(?:comptes? rendus?|resultats?|rapports?|bilans?) (?:d |de |des )?(?:vos |votre )?(?:analyses?|examens?|laboratoire|biologie|imagerie|radiologie|consultations?|operations?|medica(?:l|ux)|sante)|bilans? (?:medica(?:l|ux)|sanguins?|de sante)|(?:rapports?|avis|suivis?|certificats?) medica(?:l|ux)|vos (?:analyses|examens|pathologies|antecedents)|heart rate(?: (?:records?|data))?|frequence cardiaque|(?:clinical|wound care|nursing|treatment|care|progress) (?:observations?|notes?|plans?|findings?)|(?:radiologist|physician|doctor|consultant|therapist|specialist|gp) s? ?(?:findings?|reports?|notes?|opinions?|letters?)|(?:description|nature|details) of (?:your|the) (?:injur(?:y|ies)|illness|condition|symptoms?)|(?:injury|illness|sickness) (?:details|reports?|records?)|symptomes?|symptoms?|(?:medical|allergy|health) alerts?|plans? (?:de soins|d accompagnement)|fiches? d accompagnement|scan (?:results|images)|dates? of your (?:scans?)|poids|weight and height|(?:drug|alcohol) (?:tests?|screenings?)`,
+  disability: "registered disabled|(?:fact|statut) (?:that )?you are disabled",
+  location: `(?:historique (?:de |des )?(?:vos )?)?(?:trajets?|parcours|itineraires?|deplacements?|courses?)(?: (?:geolocalis\\w+|enregistres|effectues|realises))+|historique (?:de |des )(?:vos )?(?:trajets?|deplacements?|parcours|positions?)|(?:your |the )?(?:ride|route|trip|running|parking|vehicle|tracker) (?:locations?|routes?|positions?)|routes? (?:recorded|you (?:recorded|ran|rode|took))|places? where (?:your|you) [a-z ]{2,30}|(?:start|pick ?up|drop ?off) (?:and (?:end|drop ?off) )?(?:points?|locations?)|points? de depart|vos (?:trajets|courses|parcours)|lieux? (?:ou|de) (?:votre|vos|vous) [a-z]+`,
+  device:
+    "identifiants? (?:materiel |technique |unique )?(?:de |du |d )?(?:votre |la |l |ta )?(?:smartphone|ordinateur|tablette|box|terminal|equipement|appareil|telephone|montre|objet connecte)|identifiants? materiels?",
+  totp: "(?:secrets?|cles?|graines?|seeds?) (?:utilisee?s? |employee?s? |servant )?(?:par |de |a |d )?(?:votre |l |vos |le )?(?:application|appli|applications|generateur) (?:d |de )(?:authentification|codes?|validation)|(?:setup|secret|shared|enrol?ment|pairing) (?:keys?|secrets?|codes?|seeds?) (?:behind|for|of|from|in|used by) (?:your |the )?authenticators?(?: apps?)?|authenticators? (?:app )?(?:setup|enrol?ment|pairing|shared) (?:keys?|codes?|secrets?)|seeds? (?:that )?(?:generate|used to generate|behind|for|of) (?:the |your )?(?:codes?|authenticators?|one time)[a-z ]{0,30}|secrets? (?:for|of|behind) (?:your |the )?authenticators?(?: apps?)?",
+  recovery:
+    "(?:single use |one time |unused |printed )?(?:rescue|backup|back up|recovery|emergency|scratch) (?:codes?|keys?)|codes? (?:de )?(?:secours|recuperation|urgence|depannage)(?: a usage unique)?",
+  otp: "(?:incoming |text(?:ed)? |sms )(?:passcodes?|codes?|pins?)|sms (?:passcodes?|codes?)|(?:passcodes?|codes?) (?:sent|received|texted) (?:by|via|to|over|in) (?:sms|text|your phone)[a-z ]{0,9}|codes? (?:a (?:six|6|quatre|4|huit|8) chiffres )?(?:recus?|envoyes?|transmis) (?:par|via|sur) (?:sms|texto|telephone|votre telephone)|(?:six|6|four|4) digit codes?",
+  session:
+    "(?:live |active |open )?session (?:records?|data|identifiers?|ids?)",
+  apikey:
+    "(?:secret |private )?keys? (?:you use |used )?(?:to call|for|to access) (?:our |the |your )?(?:\\w+ )?apis?|cles? (?:secretes? )?(?:pour |d acces a |de |d )(?:notre |l |votre )?api|api (?:secrets?|credentials?)",
+  passkey:
+    "(?:hardware |physical |registered )?security keys?(?! (?:codes?|numbers?))|(?:references? de )?(?:vos |votre |les |des )?cles? de securite(?: (?:physiques?|enregistrees?|materielles?))?|fido2?(?: keys?)?",
+  expiry:
+    "(?:sa |leur |its |their |your card s )?dates? de (?:fin de )?validite|(?:its|card s?) (?:expiry|expiration)(?: dates?)?|valid (?:until|thru)(?: dates?)?",
+  invoice: "(?:vos |votre )?factures? d(?:e |es | )?(?:eau|gaz|telephone)",
+  bank: "numeros? de (?:vos |votre )?comptes?(?! (?:client|fidelite|utilisateur))|comptes? cheques?|remittance (?:forms?|advice|slips?)|account (?:and sort|details)(?: codes?)?|releves? de comptes?|payee details|direct deposit (?:details|information|forms?)",
+  transactions: `(?:vos |des |les |votre )?operations(?: (?:des|du|de (?:la|vos|votre)) [a-z ]{2,30}(?:mois|comptes?|semaines?|jours|annees?))|historique (?:de |des )(?:virements|depenses|operations)|(?:payments?|transfers?) (?:you )?(?:made|received|sent)|spending (?:history|records?)|mouvements`,
+  history:
+    "(?:articles?|pages?|contenus?|videos?|films?|livres?|sites?|programmes?) (?:que )?(?:vous )?(?:avez )?(?:lus?|consultes?|consultees?|visites?|vus?|visionnes?|ecoutes?|regardes?|empruntes?)|(?:articles?|pages?|videos?|films?|books?|shows?|programmes?) (?:that )?(?:you )?(?:have |ve )?(?:read|watched|viewed|visited|borrowed|streamed)|(?:reading|watch|viewing|listening|borrowing) (?:history|records?|lists?)|historique (?:de |d )?(?:lecture|emprunts?|ecoute|navigation|visionnage)",
+  preferences: `(?:themes?|sujets?|rubriques?|topics?|authors?|teams?) (?:que )?(?:you |vous )(?:follow|suivez|aimez|like|chose|avez choisis?)|(?:product|style|size|travel|seat|meal|content|privacy|contact) preferences?|preferences? (?:de |d |en )?(?:produits?|voyage|repas|style|contact|achat)`,
+  customerid:
+    "numeros? de (?:licence|carte) (?:d |de )?(?:adherents?|membres?|abonnes?|federale?|lecteurs?)|(?:library|membership|licen[cs]e|club) (?:card )?numbers?|numeros? (?:de )?(?:contrat|abonnement|compte client|dossier client)|(?:contract|policy|account holder|case) (?:numbers?|references?)",
+  ssn: "niss|(?:numeros? )?(?:avs|nas|n a s|inami)|(?:numeros? de |du )?registre national|(?:national|ni) (?:insurance )?(?:id|identification) numbers?(?= and| or|,|$)|(?:n|no) (?:de )?secu(?:rite)?(?: sociale)?|pps numbers?|ppsn",
+  idcard:
+    "(?:copies? (?:de |d )?)?(?:votre |vos |la |une )?(?:cartes?|cards?)(?: nationales?)? (?:d )?identite|cartes? nationales?|(?:numeros? )?(?:de |du |de la )?(?:votre |vos )?cartes? (?:nationales? )?d identite|national id(?: (?:cards?|numbers?))?|id cards?|pieces? d identite (?:carte|cni)",
+  identity: `(?:scans?|copies?|photos?|images?) of (?:your |the |an? )?(?:ids?|identity documents?|identification)|(?:the |your )ids?(?= (?:you|documents?|scans?|that|,|$))|(?:id|identity|identification) (?:documents?|papers?|scans?|checks? (?:results|images))|pieces? d identite|(?:papiers|titres?) d identite`,
+  proof:
+    "(?:recent )?(?:utility|council tax|energy|water|gas|electricity) bills?|justificatifs? d(?:e | )adresse",
+  birthplace:
+    "lieu(?= (?:et non [a-z ]{2,12} )?de (?:votre |leur )?naissance)|place of (?:your |their )?birth|lieu de votre naissance|where you were born|(?:town|city|country) of birth|pays de naissance",
+  birthdate:
+    "date de (?:votre |leur )naissance|naissance date|(?:date de )?naiss|date of your birth|ages?(?= (?:and|et|,)|,|$)|annee de naissance|year of birth",
+  biometric:
+    "face (?:scan|map|image|template)s?|(?:video|selfie|liveness) (?:selfie|check|scan)s?|empreintes?(?: digitales?)? (?:du|de) (?:doigt|pouce|main)s?|contour de (?:la )?main",
+  intimate: `(?:votre |your )(?:confession|religion|foi|faith|beliefs?|convictions?|ethnicity|origine|origines|race|orientation)|(?:union|party|trade union) (?:membership|affiliation)|(?:fact that )?you (?:belong|belonged) to (?:the|a) (?:union|party|church)|appartenance (?:syndicale|politique|religieuse)|(?:political|religious|philosophical) (?:opinions?|views?|beliefs?|affiliations?)|opinions? (?:politiques?|religieuses?|syndicales?)|sexual (?:orientation|preferences?|life)|orientation sexuelle|vie sexuelle|trade union`,
+  claim: `(?:paperwork|papers|file|documents?) (?:for|about|on) your [a-z ]{0,20}claims?|(?:collision|compensation|workers compensation|home|motor|travel) claims?(?: (?:files?|details|records?))?`,
+  contract: `(?:tenancy|lease|rental|employment|work|loan|service|supplier) (?:agreements?|contracts?)|(?:contrat|bail)s? (?:d assurance|de location|d habitation|de travail|d abonnement)(?: habitation| auto)?|contracts? (?:we|you) signed(?: with you)?|contrats? (?:signes?|que vous avez signe)|donation (?:amounts?|history)|your lease|votre bail`,
+  grades: `notes(?=,? absences)|(?<=dossier scolaire,)notes|(?:exam|class|module|course) (?:marks|scores|results)`,
+  loyalty: `(?:rewards?|bonus|points|miles) balances?|solde(?:s)? de (?:vos )?points(?: fidelite)?|points (?:cumules|acquis)`,
+  logs: `(?:dates?|heures?|times?|records?) (?:and times? |et heures? )?(?:of |de |des )(?:each |every |all |vos |chaque )?(?:sign ins?|log ?ins?|connexions?|visits? to the site)|records? of each (?:sign in|log ?in)`,
+  mutual: `(?:supplemental|voluntary|vision|dental|supplementary) (?:coverage|insurance|cover|plan)(?: elections?| choices?)?|garanties? (?:sante|de (?:votre )?(?:mutuelle|complementaire))`,
+  emergency: `next of kin(?: (?:you )?(?:nominated|named|gave|details))?|personnes? de confiance|(?:contact|person) to (?:call|notify|reach) in (?:an |case of )?(?:emergency|accident)|personnes? autorisees? a (?:venir )?chercher`,
+  messages: `(?:content|contents|contenu) (?:of |de |des )(?:your |vos |the )?(?:messages?|conversations?|exchanges?|discussions?|chats?)|(?:vos |votre )(?:echanges|discussions|conversations)(?! avec)|messages? (?:prives?|exchanged|you (?:sent|wrote))`,
+  travel: `(?:seat|boarding) (?:numbers?|details)|(?:numeros? de )?(?:place|siege)s? (?:de train|d avion)|passenger name records?|pnr|trip itinerar(?:y|ies)|(?:check ?in|check ?out) dates?`,
+  vehicle: `(?:number|licen[cs]e|registration) plates?|(?:make|model|registration) (?:and (?:model|registration) )?of your (?:car|vehicle|van|motorbike)|numero de chassis|numero de serie du vehicule`,
+  tax: `avis d imposition|tax (?:returns?|assessments?)|(?:taxpayer|tax) (?:identification |payer )?(?:numbers?|ids?|references?)|(?:schedule )?k ?1s?(?: forms?)?|1099s?|numeros? (?:de )?(?:tva|tin)|utr(?: numbers?)?`,
+};
+for (const [id, more] of Object.entries(late))
+  synonyms[id] = synonyms[id] ? `${more}|${synonyms[id]}` : more;

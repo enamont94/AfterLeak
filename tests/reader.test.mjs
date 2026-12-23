@@ -12,6 +12,7 @@ import {
 } from "../lib/judge.ts";
 import { answers, read } from "../lib/reader.ts";
 import { spans } from "../lib/spans.ts";
+import { unread } from "../lib/unread.ts";
 import { tokenizer } from "../lib/tokenizer.ts";
 const text = "Votre IBAN a été copié. Votre mot de passe est épargné.";
 const at = spans(text);
@@ -43,7 +44,9 @@ test("published reader files are the ones the application expects", () => {
   assert.equal(size, total);
 });
 test("an exclusion is never accepted without the person, however sure", () => {
-  const p = one([0, 0, 1, 0, 0, 0]);
+  const p = judge(text, [reading("password", [0, 0, 1, 0, 0, 0])]).find(
+    (x) => x.id === "password",
+  );
   assert.equal(p.status, "EXPLICITLY_EXCLUDED");
   assert.equal(p.check, true);
   assert.equal(untilAnswered(p), "UNKNOWN");
@@ -124,4 +127,89 @@ test("long notices are read in windows, one vector per token", async () => {
   assert.deepEqual(out.map((r) => r.id).sort(), ["iban", "password"]);
   // Windows that name no data are skipped.
   assert.ok(encoded <= 2, String(encoded));
+});
+
+const statusOf = (body, id, probabilities) =>
+  judge(body, [
+    { id, probabilities, spans: spans(body).filter((s) => s.id === id) },
+  ]).find((p) => p.id === id);
+const spared = [0, 0, 0.98, 0.02, 0, 0];
+test("an exclusion needs a quoted denial that nothing contradicts", () => {
+  for (const body of [
+    "Votre IBAN a été copié.", // the text says the opposite
+    "Pouvez-vous confirmer que votre IBAN n’a pas été lu ?",
+    "We cannot say that your IBAN was not taken.",
+    "Correction to our letter: we told you your IBAN was not affected.",
+    "Your IBAN had no such luck and is now online.",
+  ]) {
+    const p = statusOf(body, "iban", spared);
+    assert.equal(p.status, "UNKNOWN", body);
+    assert.equal(p.check, true, body);
+  }
+  const clear = "Votre IBAN n’a pas été copié.";
+  assert.equal(statusOf(clear, "iban", spared).status, "EXPLICITLY_EXCLUDED");
+  const unsure = statusOf(clear, "iban", [0.05, 0.05, 0.85, 0.05, 0, 0]);
+  assert.equal(unsure.status, "UNKNOWN");
+});
+test("every conclusion quotes the notice", () => {
+  const body =
+    "Ont été copiés : votre nom, votre IBAN. Vos mots de passe ne sont pas concernés. Your passport may have been read.";
+  const readings = ["name", "iban", "password", "passport"].map((id) => ({
+    id,
+    probabilities: [0.9, 0.05, 0.05, 0, 0, 0],
+    spans: spans(body).filter((s) => s.id === id),
+  }));
+  for (const p of [...judge(body, readings), ...judgeByRules(body)]) {
+    assert.ok(p.at.length, p.id);
+    assert.ok(p.evidence.length, p.id);
+    for (const part of p.evidence.split(" […] "))
+      assert.ok(body.includes(part), part);
+  }
+  // A reading without a place in the text concludes nothing.
+  const lost = judge(body, [
+    { id: "iban", probabilities: [1, 0, 0, 0, 0, 0], spans: [] },
+  ]).find((p) => p.id === "iban");
+  assert.equal(lost.status, "UNKNOWN");
+});
+test("words nobody recognized are reported, sentences are not", () => {
+  const words = (body) => unread(body).map((u) => u.words);
+  assert.deepEqual(
+    words(
+      "Ont été copiés : votre nom, votre e-mail, votre zorblax et votre IBAN.",
+    ),
+    ["votre zorblax"],
+  );
+  assert.deepEqual(
+    words("Your name, your email and your flumph rating were stolen."),
+    ["your flumph rating"],
+  );
+  for (const body of [
+    "Votre nom et votre IBAN ont été copiés. Nous vous présentons nos excuses.",
+    "Your email was stolen. Please contact our team, or call your adviser.",
+    "Votre commande est prête, votre colis et votre livreur arrivent.",
+  ])
+    assert.deepEqual(words(body), [], body);
+});
+test("wordings missed on earlier corpora are recognized", () => {
+  for (const [body, id] of [
+    ["la composition de votre foyer", "family"],
+    ["votre pseudo de connexion", "username"],
+    ["le secret utilisé par votre application d’authentification", "totp"],
+    ["the seeds behind your authenticator app", "totp"],
+    ["vos comptes rendus d’analyses", "health"],
+    ["the radiologist's findings", "health"],
+    ["votre ligne directe", "phone"],
+    ["the company you work for", "employer"],
+    ["le montant des aides versées", "benefits"],
+    ["vos trajets géolocalisés", "location"],
+    ["l’identifiant de votre smartphone", "device"],
+    ["les articles que vous avez consultés", "history"],
+    ["a salted bcrypt hash", "hash"],
+    ["un code à six chiffres reçu par SMS", "otp"],
+    ["your rescue codes", "recovery"],
+  ])
+    assert.ok(
+      spans(body).some((s) => s.id === id),
+      body + ": " + spans(body).map((s) => s.id),
+    );
 });

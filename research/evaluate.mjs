@@ -14,6 +14,12 @@ const codes = Object.fromEntries(Object.entries(names).map(([k, v]) => [v, k]));
 const [data, source] = process.argv.slice(2);
 const pct = (a, b) => (b ? Math.round((10000 * a) / b) / 100 : null);
 const exposed = (c) => c === "C" || c === "P" || c === "D";
+/** Items whose loss exposes money, accounts, identity or health at once. */
+export const critical = new Set(
+  "password hash pin iban bank card cvv ssn idcard passport identity biometric health otp totp recovery passkey session token refresh privatekey apikey wallet".split(
+    " ",
+  ),
+);
 export function measure(rows, proposals) {
   const order = "CPXUD-";
   const m = { notices: rows.length, labels: 0 };
@@ -32,6 +38,8 @@ export function measure(rows, proposals) {
     wrongClear: 0,
     autoWrongClear: 0,
     lost: 0,
+    critical: 0,
+    criticalMissed: 0,
     assumed: 0,
     autoAssumed: 0,
     asked: 0,
@@ -59,6 +67,11 @@ export function measure(rows, proposals) {
         if (gold !== "-") row.fn++;
       }
       if (exposed(gold)) n.real++;
+      if (exposed(gold) && critical.has(id)) {
+        n.critical++;
+        // Neither shown nor asked about, or proposed as spared.
+        if (said === "-" || said === "X") n.criticalMissed++;
+      }
       if (p?.check) n.asked++;
       if (p && !p.check) {
         n.auto++;
@@ -127,6 +140,9 @@ export function measure(rows, proposals) {
     falseExclusionRate: pct(n.autoWrongClear, n.real),
     realExposures: n.real,
     lostExposures: n.lost,
+    criticalExposures: n.critical,
+    criticalErrors: n.criticalMissed,
+    criticalRecall: pct(n.critical - n.criticalMissed, n.critical),
     exposuresAssumedWrongly: n.assumed,
     automaticExposuresAssumedWrongly: n.autoAssumed,
     questionsPerNotice: Math.round((100 * n.asked) / rows.length) / 100,

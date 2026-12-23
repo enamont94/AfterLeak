@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { judge, judgeByRules, type Proposal } from "./lib/judge";
+import type { Analysis } from "./lib/analysis";
+import { analyseAway, closeAnalysis } from "./lib/background";
+import type { Proposal } from "./lib/judge";
 import {
   close,
   remove,
@@ -10,7 +12,7 @@ import {
 } from "./lib/local-model";
 import { total } from "./reader-files";
 import { unwrap } from "./lib/spans";
-import { inspect, type Signal } from "./lib/authenticity";
+import type { Signal } from "./lib/authenticity";
 import { doubt, levels, wording, type Wording } from "./lib/wording";
 import type { Mail } from "./lib/eml";
 import { FileProblem, maxText, readFile, type ImportError } from "./lib/files";
@@ -127,7 +129,7 @@ export function Intake({
   edit: (v: string) => void;
   mail: Mail | undefined;
   setMail: (m: Mail | undefined) => void;
-  review: (ids: Proposal[], suspect: boolean) => void;
+  review: (ids: Proposal[], suspect: boolean, unread: string[]) => void;
 }) {
   const t = translate(en);
   const file = useRef<HTMLInputElement>(null);
@@ -143,8 +145,35 @@ export function Intake({
   const [share, setShare] = useState(0);
   useEffect(() => {
     void installed().then((yes) => yes && setReader("present"));
-    return close;
+    return () => {
+      close();
+      closeAnalysis();
+    };
   }, []);
+  // What the rules read, for the exact text on screen.
+  const [seen, setSeen] = useState<{
+    input: string;
+    mail: Mail | undefined;
+    analysis?: Analysis;
+  }>();
+  useEffect(() => {
+    if (!input.trim()) return setSeen(undefined);
+    const stale = new AbortController();
+    const wait = setTimeout(
+      () =>
+        void analyseAway({ text: input, mail }, stale.signal).then(
+          (analysis) => setSeen({ input, mail, analysis }),
+          () => stale.signal.aborted || setSeen({ input, mail }),
+        ),
+      60,
+    );
+    return () => {
+      clearTimeout(wait);
+      stale.abort();
+    };
+  }, [input, mail]);
+  const current = seen?.input === input && seen.mail === mail;
+  const stuck = current && !seen.analysis;
   // The wording model loads with the first message, not with the page.
   const [words, setWords] = useState<Wording>();
   const typed = Boolean(input.trim());
@@ -177,21 +206,29 @@ export function Intake({
   }
   async function proceed() {
     if (!input.trim()) return document.getElementById("notice")?.focus();
+    let readings;
     if (reader === "present") {
       setReader("reading");
       try {
-        const text = unwrap(input);
-        const readings = await readLocally(text);
-        return review(judge(text, readings), suspect);
+        readings = await readLocally(unwrap(input));
       } catch (problem) {
         setReader(problem as ReaderProblem);
       }
     }
-    review(proposals, suspect);
+    try {
+      const { proposals, unread } =
+        !readings && current && seen.analysis
+          ? seen.analysis
+          : await analyseAway({ text: input, mail, readings });
+      review(proposals, suspect, unread);
+    } catch {
+      if (readings) setReader("present");
+      setSeen({ input, mail });
+    }
   }
-  const proposals = useMemo(() => judgeByRules(input), [input]);
+  const proposals = seen?.analysis?.proposals ?? [];
   const found = proposals.filter((p) => !p.cited);
-  const signals = useMemo(() => inspect(input, mail), [input, mail]);
+  const signals = seen?.analysis?.signals ?? [];
   const samples: [string, string][] = [
     [
       t("Banque", "Banking"),
@@ -340,16 +377,23 @@ export function Intake({
                 : ""}
       </p>
       {input.trim() && (
-        <div className="insight">
+        <div className="insight" aria-busy={!current}>
           <h3 role="status">
-            {found.length
-              ? found.length === 1
-                ? t("1 donnée repérée", "1 data type found")
-                : t(
-                    found.length + " données repérées",
-                    found.length + " data types found",
-                  )
-              : t("Aucune donnée reconnue", "No data recognized")}
+            {stuck
+              ? t(
+                  "Texte trop complexe à analyser",
+                  "Text too complex to analyze",
+                )
+              : !seen
+                ? t("Lecture en cours…", "Reading…")
+                : found.length
+                  ? found.length === 1
+                    ? t("1 donnée repérée", "1 data type found")
+                    : t(
+                        found.length + " données repérées",
+                        found.length + " data types found",
+                      )
+                  : t("Aucune donnée reconnue", "No data recognized")}
           </h3>
           {found.length ? (
             <ul>
@@ -367,7 +411,14 @@ export function Intake({
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : stuck ? (
+            <p className="problem">
+              {t(
+                "L’analyse a été arrêtée : rien n’en est conclu. Collez seulement le passage qui cite les données, ou choisissez-les à la main.",
+                "The analysis was stopped: nothing is concluded from it. Paste only the passage that names the data, or pick the data by hand.",
+              )}
+            </p>
+          ) : !seen ? null : (
             <p>
               {t(
                 "Cela ne signifie pas que rien n’a fuité. Continuez pour choisir les données vous-même.",
@@ -517,7 +568,7 @@ export function Intake({
         </div>
       )}
       <div className="row actions">
-        <button onClick={() => review([], suspect)}>
+        <button onClick={() => review([], suspect, [])}>
           {t("Choisir les données à la main", "Pick the data by hand")}
         </button>
         <button

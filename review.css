@@ -126,3 +126,17 @@ nav span {
   border-radius: 10px;
   padding: 12px 18px;
 }
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.answers p {
+  flex-basis: 100%;
+}
+.unread ul {
+  padding-left: 20px;
+}
+.unread q {
+  overflow-wrap: anywhere;
+}

@@ -66,6 +66,8 @@ function App() {
     [input, edit] = useState(""),
     [mail, setMail] = useState<Mail>(),
     [findings, setFindings] = useState<Proposal[]>([]),
+    // Words of the notice nobody recognized. Never saved.
+    [unread, setUnread] = useState<string[]>([]),
     [file, setFile] = useState<Case>(() => newCase(likelyCountry())),
     [first, setFirst] = useState(""),
     [saved, setSaved] = useState(hasSavedCase),
@@ -142,10 +144,12 @@ function App() {
       >
     >,
     target: number,
+    words: string[] = [],
   ) {
     if (!replaceAllowed()) return;
     setKept(undefined);
     setFindings(next);
+    setUnread(words);
     const kept = next.filter((row) => !row.cited);
     const selection: Selections = Object.fromEntries(
       kept.map((row) => [row.id, untilAnswered(row)]),
@@ -186,6 +190,7 @@ function App() {
     } catch {}
     setSaved(false);
     setFindings([]);
+    setUnread([]);
     setFile(newCase(context.country));
     setKept(undefined);
     setFirst("");
@@ -264,7 +269,7 @@ function App() {
             )}
             <Start
               {...{ en, door, setDoor, input, edit, mail, setMail }}
-              review={(f, from) => begin(f, from, 1)}
+              review={(f, from, words) => begin(f, from, 1, words)}
               watch={file.purpose === "prevention" ? file.watch : []}
               protect={(purpose, watch) => {
                 // Changing the selection updates the plan, notes included.
@@ -286,6 +291,7 @@ function App() {
               resume={(c) => {
                 if (!replaceAllowed()) return;
                 setFindings([]);
+                setUnread([]);
                 setFirst("");
                 const reopened = note(c, t("Dossier rouvert", "Case reopened"));
                 setFile(reopened);
@@ -316,7 +322,7 @@ function App() {
         )}
         {step === 1 && (
           <Review
-            {...{ en, findings, choices, context, first, setFirst }}
+            {...{ en, findings, unread, choices, context, first, setFirst }}
             settled={file.settled}
             answer={(id) =>
               setFindings(

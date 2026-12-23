@@ -188,7 +188,11 @@ async function inspect(page, step) {
   );
   assert.deepEqual(issues, [], step);
 }
-const next = (page) => page.locator("#notice-panel .primary").click();
+// The notice is read in the background: the next screen follows.
+const next = async (page) => {
+  await page.locator("#notice-panel .primary").click();
+  await page.locator(".review").waitFor({ timeout: 40000 });
+};
 /** Reloading with unsaved work asks first; the test confirms. */
 async function reload(page) {
   const leave = (d) => d.accept();
@@ -1138,14 +1142,54 @@ checks.speed = () =>
     assert.ok(Date.now() - start < 1500, "typing " + (Date.now() - start));
   });
 
+// A text built to exhaust the analysis must not freeze the page.
+checks["analysis-away"] = () =>
+  visit(async ({ page }) => {
+    const hostile = "votre nom n’a pas été volé mais si, ".repeat(830);
+    await page.evaluate(() => {
+      let last = performance.now();
+      window.gap = 0;
+      setInterval(() => {
+        const now = performance.now();
+        window.gap = Math.max(window.gap, now - last);
+        last = now;
+      }, 10);
+    });
+    await page.locator("#notice").fill(hostile);
+    await page.locator('.insight[aria-busy="false"]').waitFor();
+    const gap = await page.evaluate(() => window.gap);
+    console.log(`     longest freeze ${Math.round(gap)} ms`);
+    assert.ok(gap < 400, "frozen for " + gap);
+  });
+// No answer is suggested when the text can be read both ways, and words that
+// were not recognized are shown instead of being dropped.
+checks["open-question"] = () =>
+  visit(async ({ page }) => {
+    await page
+      .locator("#notice")
+      .fill(
+        "Ont été volés : votre nom, votre e-mail, votre téléphone et votre zorblax préféré. Pouvez-vous confirmer que votre IBAN n’a pas été lu ?",
+      );
+    await page.locator("#notice-panel .primary").click();
+    await page.locator(".review").waitFor();
+    const asked = page.locator(".waiting .mention", { hasText: "IBAN" });
+    await asked.waitFor();
+    assert.equal(await asked.locator("button").count(), 3);
+    assert.match(await page.locator(".unread").innerText(), /zorblax/);
+    await asked.locator("button", { hasText: "épargnée" }).click();
+    assert.equal(await asked.count(), 0);
+    await inspect(page, "open question");
+  });
+
 // The dashboard. Every figure is compared with the plan on the page.
 const story =
   "Votre nom, votre adresse e-mail, votre numéro de téléphone et votre IBAN ont été volés. Votre mot de passe a pu être consulté. Votre carte bancaire n’est pas concernée.";
 async function toPlan(page, text = story) {
   await page.locator("#notice").fill(text);
   await page.locator("#notice-panel .primary").click();
+  await page.locator(".review").waitFor();
   // Answer every question with its first proposal.
-  for (const q = page.locator(".waiting button"); await q.count();)
+  for (const q = page.locator(".waiting .mention button"); await q.count();)
     await q.first().click();
   await page.locator(".review .primary").click();
   await page.locator("#timeline").waitFor();
