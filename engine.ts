@@ -1,5 +1,5 @@
-import { scope } from "./lib/scope.ts";
-import { mentions, taxonomy } from "./taxonomy.ts";
+import { scope, stance } from "./lib/scope.ts";
+import { forget, mentions, taxonomy } from "./taxonomy.ts";
 export { taxonomy, taxonomyVersion } from "./taxonomy.ts";
 export type Status =
   | "CONFIRMED_EXPOSURE"
@@ -872,7 +872,7 @@ export function analyze(text: string): Finding[] {
     }
     // A contrast settles each side at once: "your IBAN, but not your password".
     if (
-      current.length > 1 &&
+      current.length &&
       !raw.endsWith("?") &&
       (inBreach || affirmative.test(whole) || disclosure.test(whole)) &&
       !solicitation.test(whole) &&
@@ -896,6 +896,32 @@ export function analyze(text: string): Finding[] {
               reasonEn,
             });
       }
+    // Denials and claims that only the whole sentence reveals.
+    const turned = current.length ? stance(raw) : null;
+    if (turned && !solicitation.test(whole) && !raw.endsWith("?")) {
+      const status =
+        turned === "against"
+          ? excluded
+          : turned === "unsure"
+            ? unknown
+            : confirmed;
+      const from = turned === "with" ? excluded : confirmed;
+      const [reason, reasonEn] = explanation(status, whole);
+      for (const c of current)
+        if (
+          c.rule !== "contrast-scope" &&
+          (c.status === from ||
+            (turned === "with" && c.status === unknown) ||
+            (turned === "against" && c.status === possible) ||
+            (turned === "unsure" && c.status === excluded))
+        )
+          Object.assign(c, {
+            status,
+            rule: turned === "against" ? "denial" : "stance-" + turned,
+            reason,
+            reasonEn,
+          });
+    }
     // "…encrypted and not readable, but the file was taken": the theft wins.
     if (current.some((c) => c.rule === "misuse-only")) {
       const rest = withoutMisuse(whole);
@@ -925,6 +951,7 @@ export function analyze(text: string): Finding[] {
     );
     inBreach ||= breachEvent.test(whole) && !denies(whole);
   }
+  forget();
   // Exposure in any one incident matters, whatever another incident excluded.
   return [...new Set(claims.map((c) => c.id))].map((id) => {
     const own = claims.filter((c) => c.id === id);
@@ -967,5 +994,6 @@ export function requestsData(text: string): string {
     )
       return line.trim().slice(0, 120);
   }
+  forget();
   return "";
 }

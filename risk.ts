@@ -19,7 +19,7 @@ export type Context = {
   age: Age;
   country: Country;
 };
-export const riskVersion = "4.0.0";
+export const riskVersion = "4.1.0";
 
 type Pair = readonly [fr: string, en: string];
 export const levels: readonly Pair[] = [
@@ -42,6 +42,8 @@ export type Risk = {
   ids: string[];
   triggers: string[];
   aggravators: string[];
+  /** The aggravators rely on data nobody has confirmed as exposed. */
+  conditional: boolean;
   unknowns: string[];
   /** True when the level relies on data that is only possibly exposed. */
   uncertain: boolean;
@@ -135,7 +137,9 @@ const rules: Rule[] = [
         "Was it a full copy of the document or only its number?",
       ],
     ],
-    actions: set("identity freeze alert-ca ficoba plate watch90 phishing"),
+    actions: set(
+      "identity freeze alert-ca credit-uk credit-ch credit-eu ficoba plate watch90 phishing",
+    ),
   },
   {
     id: "bank-fraud",
@@ -607,6 +611,11 @@ export function assess(
           : "La double authentification, déjà active chez vous, limite ce risque.",
       );
     const unknowns = (rule.unknown ?? []).map((x) => x[lang]);
+    // Nothing leaked: what would make it worse would read as a statement.
+    if (!incident) {
+      aggravators.length = 0;
+      unknowns.length = 0;
+    }
     risks.push({
       id: rule.id,
       rank,
@@ -617,6 +626,7 @@ export function assess(
       ids: exposedIds,
       triggers: exposedIds.map((k) => label.get(k) ?? k),
       aggravators,
+      conditional: origin.suspect || exposedIds.some((k) => !certain.has(k)),
       unknowns:
         rule.id === "credential-stuffing" && (context.reuse || !exposedSecret)
           ? []
@@ -640,6 +650,7 @@ export function assess(
       ids: [],
       triggers: [],
       aggravators: [],
+      conditional: false,
       unknowns: [],
       uncertain: false,
       actions: ["respond"],
@@ -661,6 +672,7 @@ export function assess(
       ids: [],
       triggers: [],
       aggravators: [],
+      conditional: false,
       unknowns: [],
       uncertain: false,
       actions: ["phished"],
@@ -677,7 +689,9 @@ export function assess(
       notice: origin.notice,
       suspect: origin.suspect,
       // The full card, with its code, justifies replacement without waiting.
-      cardComplete: certain.has("card") && certain.has("cvv"),
+      // Not on the word of a message that looks like a scam.
+      cardComplete:
+        certain.has("card") && certain.has("cvv") && !origin.suspect,
     },
   );
   const ids = new Set(actions.map((a) => a.id));

@@ -10,6 +10,7 @@ export function Letters({
   law,
   setLaw,
   situation,
+  facts,
   edited,
   edit,
 }: {
@@ -17,11 +18,12 @@ export function Letters({
   law: Country;
   setLaw: (law: Country) => void;
   situation: SituationId;
+  facts: { bank: boolean; notice: boolean };
   edited: Drafts;
   edit: (d: Drafts) => void;
 }) {
   const t = translate(en);
-  const letters = allLetters(en, law, situation);
+  const letters = allLetters(en, law, situation, facts);
   const rule = laws[law];
   const [id, pick] = useState<LetterId | "">("");
   const [status, setStatus] = useState("");

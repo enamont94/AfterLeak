@@ -8,7 +8,7 @@ import type { Country } from "../remediation.ts";
  * `seen` says how the official text was checked: "page" when the official page
  * was read, "extract" when only an official extract could be read.
  */
-export const lawVersion = "1.0.0";
+export const lawVersion = "1.0.1";
 type Pair = readonly [fr: string, en: string];
 export type Reference = { text: Pair; url: string; seen: "page" | "extract" };
 export type Law = {
@@ -179,7 +179,10 @@ export const laws: Record<Country, Law> = {
     },
     erasure: {
       basis: ["l’article 17 du UK GDPR", "Article 17 of the UK GDPR"],
-      deadline: ["sous un mois", "within one month"],
+      deadline: [
+        "sous un mois, délai que vous pouvez prolonger de deux mois en m’expliquant pourquoi",
+        "within one month, which you may extend by two months if you tell me why",
+      ],
     },
     authority: {
       name: [

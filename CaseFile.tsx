@@ -15,6 +15,7 @@ export function CaseFile({
   setFile,
   ours,
   onSaved,
+  onExported,
   onDeleted,
 }: {
   en: boolean;
@@ -23,6 +24,8 @@ export function CaseFile({
   /** False when the copy already stored belongs to another case. */
   ours: boolean;
   onSaved: () => void;
+  /** The current state is in an encrypted file. */
+  onExported: () => void;
   onDeleted: () => void;
 }) {
   const t = translate(en);
@@ -113,8 +116,10 @@ export function CaseFile({
           disabled={busy}
           onClick={() =>
             encrypt(
-              (sealed) =>
-                download("AfterLeak-case.json", sealed, "application/json"),
+              (sealed) => {
+                download("AfterLeak-case.json", sealed, "application/json");
+                onExported();
+              },
               t("Fichier chiffré exporté.", "Encrypted file exported."),
             )
           }

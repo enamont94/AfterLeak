@@ -1,5 +1,5 @@
 // Versioned remediation knowledge. Each entry links its source; see docs/ENGINES.md.
-export const policyVersion = "4.0.0";
+export const policyVersion = "4.1.0";
 type Pair = readonly [fr: string, en: string];
 export type Action = {
   id: string;
@@ -89,6 +89,15 @@ export const sources = {
     "https://www.cnil.fr/fr/spam-phishing-arnaques-signaler-pour-agir",
     "2026-12-22",
   ],
+  ukcredit: ["https://ico.org.uk/for-the-public/identity-theft/", "2026-12-23"],
+  swisscredit: [
+    "https://www.edoeb.admin.ch/fr/credit-et-encaissement",
+    "2026-12-23",
+  ],
+  eucredit: [
+    "https://www.citizensinformation.ie/en/money-and-tax/personal-finance/loans-and-credit/your-credit-history/",
+    "2026-12-23",
+  ],
   freeze: [
     "https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts",
     "2026-12-22",
@@ -153,6 +162,42 @@ const incident: Pair = ["Incident", "Incident"],
   health: Pair = ["Santé", "Health"],
   privacy: Pair = ["Vie privée", "Privacy"];
 
+// Where to report a scam message. Follows the country, never the language.
+const reports: Record<Country, Pair> = {
+  FR: [
+    ". Signalez un e-mail à Signal Spam et un SMS au 33700.",
+    ". Report an email to Signal Spam and a text message to 33700.",
+  ],
+  UK: [
+    ". Transférez un e-mail à report@phishing.gov.uk et un SMS au 7726.",
+    ". Forward an email to report@phishing.gov.uk and a text message to 7726.",
+  ],
+  US: [
+    ". Signalez-le sur reportfraud.ftc.gov.",
+    ". Report it at reportfraud.ftc.gov.",
+  ],
+  CA: [
+    ". Signalez-le au Centre antifraude du Canada.",
+    ". Report it to the Canadian Anti-Fraud Centre.",
+  ],
+  CH: [
+    ". Signalez-le à l’Office fédéral de la cybersécurité.",
+    ". Report it to the National Cyber Security Centre.",
+  ],
+  EU: [
+    " et montrez-le à la police de votre pays.",
+    " and show it to the police in your country.",
+  ],
+  XX: [
+    " et montrez-le à la police de votre pays.",
+    " and show it to the police in your country.",
+  ],
+};
+const creditFile =
+  "ssn tax licence passport idcard residence identity creditscore loan";
+const credit = (f: Facts) =>
+  f.has(creditFile) || (f.has("birthdate") && f.has("address"));
+
 // Catalogue order is display order within a time window.
 export const catalogue: readonly Entry[] = [
   {
@@ -205,7 +250,7 @@ export const catalogue: readonly Entry[] = [
       "Bloquer ce que vous avez transmis",
       "Lock down what you handed over",
     ],
-    steps: () => [
+    steps: (f) => [
       [
         "Carte ou compte bancaire : appelez votre banque maintenant, au numéro inscrit sur votre carte. Si vous avez donné le numéro de carte, demandez l’opposition.",
         "Card or bank account: call your bank now, using the number on your card. If you gave the card number, ask to block the card.",
@@ -219,8 +264,8 @@ export const catalogue: readonly Entry[] = [
         "File opened or software installed: disconnect the device from the internet and run an antivirus scan.",
       ],
       [
-        "Gardez le message comme preuve. En France, signalez un e-mail à Signal Spam et un SMS au 33700.",
-        "Keep the message as evidence and report it. In the US, use reportfraud.ftc.gov.",
+        "Gardez le message comme preuve" + reports[f.country][0],
+        "Keep the message as evidence" + reports[f.country][1],
       ],
     ],
     why: [
@@ -352,8 +397,8 @@ export const catalogue: readonly Entry[] = [
     title: ["Fermer les accès ouverts", "Close open access"],
     steps: () => [
       [
-        "Dans les réglages du compte, déconnectez les appareils que vous ne reconnaissez pas.",
-        "In the account settings, sign out any device you do not recognize.",
+        "Dans les réglages du compte, déconnectez tous les appareils, y compris celui-ci, puis reconnectez-vous : un accès copié peut ressembler au vôtre.",
+        "In the account settings, sign out of every device, this one included, then sign in again: copied access can look like your own.",
       ],
       [
         "Vérifiez l’adresse et le numéro de récupération, les règles de transfert et les applications autorisées.",
@@ -475,18 +520,23 @@ export const catalogue: readonly Entry[] = [
     preventive: true,
     applies: (f) =>
       !f.mfa &&
-      f.has(
-        `${secret} ${access} question username email social recovery totp otp passkey`,
-      ),
+      // Those two actions already rebuild it.
+      !f.has("totp recovery") &&
+      f.has(`${secret} ${access} question username email social otp passkey`),
     title: [
       "Activer la double authentification",
       "Turn on two-factor authentication",
     ],
-    steps: () => [
-      [
-        "Commencez par votre messagerie, puis le compte concerné.",
-        "Start with your email account, then the affected account.",
-      ],
+    steps: (f) => [
+      !f.purpose || f.purpose === "incident"
+        ? [
+            "Commencez par votre messagerie, puis le compte concerné.",
+            "Start with your email account, then the affected account.",
+          ]
+        : [
+            "Commencez par votre messagerie, puis vos comptes les plus importants.",
+            "Start with your email account, then your most important accounts.",
+          ],
       [
         "Préférez une application ou une clé d’accès au SMS lorsque c’est possible.",
         "Prefer an app or passkey over text messages where possible.",
@@ -613,11 +663,8 @@ export const catalogue: readonly Entry[] = [
     source: "freeze",
     jurisdiction: "US",
     group: identity,
-    applies: (f) =>
-      f.has(
-        "ssn tax licence passport idcard residence identity creditscore loan",
-      ) ||
-      (f.has("birthdate") && f.has("address")),
+    preventive: true,
+    applies: credit,
     title: ["Geler votre dossier de crédit", "Freeze your credit"],
     steps: () => [
       [
@@ -918,13 +965,18 @@ export const catalogue: readonly Entry[] = [
     source: "card",
     jurisdiction: "ANY",
     group: bank,
-    applies: (f) => f.has("pin") && !f.blocked,
+    applies: (f) => f.has("pin"),
     title: ["Changer le code PIN exposé", "Change the exposed PIN"],
-    steps: () => [
-      [
-        "Code de carte : demandez à votre banque un nouveau code, ou une nouvelle carte.",
-        "Card PIN: ask your bank for a new PIN, or a new card.",
-      ],
+    steps: (f) => [
+      f.blocked
+        ? [
+            "Carte déjà bloquée : ne reprenez pas le même code sur la nouvelle.",
+            "Card already blocked: do not reuse the same PIN on the new one.",
+          ]
+        : [
+            "Code de carte : demandez à votre banque un nouveau code, ou une nouvelle carte.",
+            "Card PIN: ask your bank for a new PIN, or a new card.",
+          ],
       [
         "Code de téléphone ou de SIM : changez-le dans les réglages de l’appareil.",
         "Phone or SIM PIN: change it in the device settings.",
@@ -1400,11 +1452,7 @@ export const catalogue: readonly Entry[] = [
     source: "canada",
     jurisdiction: "CA",
     group: identity,
-    applies: (f) =>
-      f.has(
-        "ssn tax licence passport idcard residence identity creditscore loan",
-      ) ||
-      (f.has("birthdate") && f.has("address")),
+    applies: credit,
     title: ["Demander une alerte de fraude", "Ask for a fraud alert"],
     steps: () => [
       [
@@ -1424,6 +1472,97 @@ export const catalogue: readonly Entry[] = [
     limits: [
       "Des frais peuvent s’appliquer. Les règles varient selon la province.",
       "A fee may apply. Rules vary by province.",
+    ],
+  },
+  {
+    id: "credit-uk",
+    when: 1,
+    source: "ukcredit",
+    jurisdiction: "UK",
+    group: identity,
+    applies: credit,
+    title: ["Vérifier votre dossier de crédit", "Check your credit file"],
+    steps: () => [
+      [
+        "Demandez votre rapport gratuit à Experian, Equifax et TransUnion.",
+        "Get your free report from Experian, Equifax and TransUnion.",
+      ],
+      [
+        "Demande de crédit inconnue : prévenez l’agence, qui alerte le prêteur, puis signalez-la.",
+        "Application you do not recognize: tell the agency, which alerts the lender, then report it.",
+      ],
+    ],
+    why: [
+      "Une demande de crédit à votre nom y apparaît.",
+      "An application made in your name shows up there.",
+    ],
+    verify: ["Trois rapports relus.", "Three reports read."],
+    limits: [
+      "Cifas propose aussi une protection payante. Elle ne garantit pas l’absence de fraude.",
+      "Cifas also offers paid protection. It does not guarantee that no fraud occurs.",
+    ],
+  },
+  {
+    id: "credit-ch",
+    when: 2,
+    source: "swisscredit",
+    jurisdiction: "CH",
+    group: identity,
+    applies: credit,
+    title: [
+      "Vérifier les poursuites et crédits à votre nom",
+      "Check for debts and credit in your name",
+    ],
+    steps: () => [
+      [
+        "Demandez un extrait à l’office des poursuites de votre domicile.",
+        "Request an extract from the debt enforcement office where you live.",
+      ],
+      [
+        "Demandez aux sociétés de renseignement de crédit les données qu’elles ont sur vous.",
+        "Ask credit information companies which data they hold about you.",
+      ],
+    ],
+    why: [
+      "Une dette contractée à votre nom peut y apparaître.",
+      "A debt taken out in your name can appear there.",
+    ],
+    verify: ["Extrait relu.", "Extract read."],
+    limits: [
+      "L’extrait est payant et ne couvre qu’un seul office.",
+      "The extract has a fee and covers one office only.",
+    ],
+  },
+  {
+    id: "credit-eu",
+    when: 2,
+    source: "eucredit",
+    jurisdiction: "EU",
+    group: identity,
+    // France keeps no general credit file open to everyone; see "ficoba".
+    applies: (f) => f.country === "EU" && credit(f),
+    title: [
+      "Vérifier les crédits ouverts à votre nom",
+      "Check for credit in your name",
+    ],
+    steps: () => [
+      [
+        "Cherchez le registre des crédits de votre pays : il dépend de la banque centrale ou d’une société privée.",
+        "Find your country’s credit register: it is run by the central bank or by a private company.",
+      ],
+      [
+        "Demandez votre dossier et contestez par écrit tout crédit inconnu.",
+        "Request your file and dispute any unknown credit in writing.",
+      ],
+    ],
+    why: [
+      "Un crédit ouvert à votre nom peut y apparaître.",
+      "Credit opened in your name can appear there.",
+    ],
+    verify: ["Dossier reçu et relu.", "File received and read."],
+    limits: [
+      "Chaque pays a ses règles. La source citée décrit le cas de l’Irlande.",
+      "Each country has its own rules. The source cited describes Ireland.",
     ],
   },
   {

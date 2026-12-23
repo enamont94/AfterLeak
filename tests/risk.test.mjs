@@ -213,7 +213,7 @@ const protect = (watch, ctx = {}, en = true) =>
   });
 test("prevention never treats anyone as the victim of a breach", () => {
   const incidentOnly =
-    /respond|phished|scope|clarify|follow|^password$|reuse|session|^card$|totp|recovery|keys|freeze|statement|records|watch90/;
+    /respond|phished|scope|clarify|follow|^password$|reuse|session|^card$|totp|recovery|keys|statement|records|watch90/;
   for (const { id } of taxonomy)
     for (const country of ["FR", "UK", "US", "CA", "CH", "EU", "XX"]) {
       const plan = protect([id], { country });

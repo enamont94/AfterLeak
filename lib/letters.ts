@@ -19,6 +19,8 @@ export function allLetters(
   en: boolean,
   law: Country = "XX",
   situation: SituationId = "unclear",
+  /** What the plan really holds: bank data confirmed, a notice to enclose. */
+  facts: { bank: boolean; notice: boolean } = { bank: false, notice: false },
 ): Letter[] {
   const L = en ? 1 : 0;
   const t = (fr: string, eng: string) => (en ? eng : fr);
@@ -183,18 +185,25 @@ export function allLetters(
         ),
         rule.payment
           ? t(
-              `En application de ${rule.payment.basis[0]}, je vous demande de me rembourser cette opération au plus tard à la fin du premier jour ouvrable suivant ce signalement, et de bloquer tout nouveau débit de ce créancier.`,
-              `Under ${rule.payment.basis[1]}, please refund this transaction at the latest by the end of the next business day, and block any further debit by this creditor.`,
+              `En application de ${rule.payment.basis[0]}, je vous demande de me rembourser cette opération au plus tard à la fin du premier jour ouvrable suivant ce signalement. Je vous demande aussi de bloquer tout nouveau débit de ce créancier.`,
+              `Under ${rule.payment.basis[1]}, please refund this transaction at the latest by the end of the next business day. Please also block any further debit by this creditor.`,
             )
           : t(
               "Je vous demande de me rembourser cette opération selon les règles applicables à mon compte et de bloquer tout nouveau débit de ce créancier.",
               "Please refund this transaction under the rules that apply to my account and block any further debit by this creditor.",
             ),
-        known(situation) &&
+        situation === "reported" &&
+          facts.bank &&
           t(
-            "Mes coordonnées ont été concernées par une violation de données annoncée le [DATE] par [ORGANISME]. Je joins une copie de cet avis.",
-            "My details were involved in a data breach announced on [DATE] by [ORGANIZATION]. A copy of the notice is enclosed.",
-          ),
+            "[ORGANISME] a annoncé le [DATE] une violation de données qui concerne mes coordonnées bancaires.",
+            "On [DATE], [ORGANIZATION] announced a data breach that involves my bank details.",
+          ) +
+            (facts.notice
+              ? t(
+                  " Je joins une copie de cet avis.",
+                  " A copy of the notice is enclosed.",
+                )
+              : ""),
         t(
           "Merci de me confirmer par écrit la prise en compte de cette contestation.",
           "Please confirm in writing that this dispute has been registered.",

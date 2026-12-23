@@ -70,7 +70,8 @@ function App() {
     [first, setFirst] = useState(""),
     [saved, setSaved] = useState(hasSavedCase),
     // The stored case this session comes from, and its last saved state.
-    [kept, setKept] = useState<Case>();
+    [kept, setKept] = useState<Case>(),
+    [exported, setExported] = useState<Case>();
   const { choices, context } = file;
   const by = (...wanted: Status[]) =>
     Object.keys(choices).filter((k) => wanted.includes(choices[k]));
@@ -88,7 +89,8 @@ function App() {
     ...c,
     history: [...c.history, { at: new Date().toISOString(), what }].slice(-200),
   });
-  const unsaved = kept !== file && Boolean(hasWork || input.trim());
+  const unsaved =
+    kept !== file && exported !== file && Boolean(hasWork || input.trim());
   React.useEffect(() => {
     if (!unsaved) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -134,7 +136,10 @@ function App() {
   function begin(
     next: Proposal[],
     from: Partial<
-      Pick<Case, "origin" | "notice" | "suspect" | "purpose" | "watch">
+      Pick<
+        Case,
+        "origin" | "notice" | "suspect" | "purpose" | "watch" | "choices"
+      >
     >,
     target: number,
   ) {
@@ -150,7 +155,7 @@ function App() {
         {
           ...newCase(context.country),
           ...from,
-          choices: selection,
+          choices: { ...from.choices, ...selection },
           settled: Object.fromEntries(
             kept.filter((r) => !r.check).map((r) => [r.id, "analysis"]),
           ),
@@ -337,6 +342,7 @@ function App() {
               setKept(file);
               setSaved(true);
             }}
+            onExported={() => setExported(file)}
             onDeleted={() => {
               setKept(undefined);
               setSaved(false);
@@ -364,7 +370,12 @@ function App() {
               );
             }}
             findings={findings}
-            back={() => move(file.purpose === "incident" ? 1 : 0)}
+            back={() => {
+              if (file.purpose === "incident") return move(1);
+              // Open the page where those answers were given.
+              setDoor(file.purpose === "password" ? "search" : "protect");
+              move(0);
+            }}
           />
         )}
         <footer>

@@ -37,6 +37,7 @@ type Props = {
   unknown: string[];
   ours: boolean;
   onSaved: () => void;
+  onExported: () => void;
   onDeleted: () => void;
   context: Context;
   file: Case;
@@ -56,6 +57,7 @@ export function Results({
   unknown,
   ours,
   onSaved,
+  onExported,
   onDeleted,
   context,
   file,
@@ -298,7 +300,14 @@ export function Results({
                   )}
                   {risk.aggravators.length > 0 && (
                     <div>
-                      <dt>{t("Aggravé par", "Made worse by")}</dt>
+                      <dt>
+                        {risk.conditional
+                          ? t(
+                              "Aggravé, si c’est confirmé",
+                              "Worse, if confirmed",
+                            )
+                          : t("Aggravé par", "Made worse by")}
+                      </dt>
                       <dd>{risk.aggravators.join(" ")}</dd>
                     </div>
                   )}
@@ -440,10 +449,16 @@ export function Results({
           law={file.law}
           setLaw={(law) => setFile({ ...file, law })}
           situation={situation}
+          facts={{
+            bank: ["iban", "bank", "card"].some((k) => confirmed.includes(k)),
+            notice: file.notice,
+          }}
           edited={file.letters}
           edit={(letters) => setFile({ ...file, letters })}
         />
-        <CaseFile {...{ en, file, setFile, ours, onSaved, onDeleted }} />
+        <CaseFile
+          {...{ en, file, setFile, ours, onSaved, onExported, onDeleted }}
+        />
       </div>
       <div className="pair wide">
         <div className="contacts">

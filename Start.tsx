@@ -34,7 +34,7 @@ export function Start({
   setMail: (m: Mail | undefined) => void;
   review: (
     findings: Proposal[],
-    from: Partial<Pick<Case, "origin" | "notice" | "suspect">>,
+    from: Partial<Pick<Case, "origin" | "notice" | "suspect" | "choices">>,
   ) => void;
   /** What the current prevention plan protects. */
   watch: string[];
@@ -136,7 +136,16 @@ export function Start({
             ))}
           </details>
           <div className="row actions">
-            <button onClick={() => review([], {})}>
+            <button
+              onClick={() =>
+                // Ticked, but nobody said they leaked: still to be settled.
+                review([], {
+                  choices: Object.fromEntries(
+                    picked.map((id) => [id, "UNKNOWN" as const]),
+                  ),
+                })
+              }
+            >
               {t(
                 "Je pense que mes données ont fuité",
                 "I think my data has leaked",

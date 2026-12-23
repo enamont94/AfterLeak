@@ -29,7 +29,7 @@ export const synonyms: Record<string, string> = {
     "(?:pages?|sites?|web ?sites?) (?:that )?(?:you|vous|que vous) (?:avez |have )?(?:browsed|visited|viewed|visites?|consultes?|consultees?)|pages? (?:consultees?|visitees?|viewed|visited)|(?:web|search|viewing|browser) history|historique (?:de (?:recherche|visionnage|consultation)|web)|recherches effectuees",
   location: `whereabouts|${your}(?:position|deplacements|trajets|itineraires|parcours|routes|journeys|movements)(?: gps)?|(?:traces?|trajets?|donnees|positions?|tracks?|traces) gps|gps (?:data|tracks?|positions?|coordinates|history)|(?:real time|live) (?:location|position)|(?:trip|ride|journey) (?:history|records?|data)|lieux (?:frequentes|visites)|itineraires`,
   device:
-    "identifiants? (?:unique )?(?:du |de (?:votre |l )?|publicitaire|d )(?:terminal|appareil|telephone|televiseur|tele|montre|mobile|publicite)|identifiants? publicitaires?|(?:advertising|device|hardware|installation) (?:ids?|identifiers?)|identifiers? of your (?:television|tv|tablet|phone|device|watch|computer)|imei|serial numbers?|numeros? de serie|idfa",
+    "push (?:notifications? )?tokens?|jetons? (?:de |d )?(?:notifications? )?push|jetons? de notifications?|identifiants? (?:unique )?(?:du |de (?:votre |l )?|publicitaire|d )(?:terminal|appareil|telephone|televiseur|tele|montre|mobile|publicite)|identifiants? publicitaires?|(?:advertising|device|hardware|installation) (?:ids?|identifiers?)|identifiers? of your (?:television|tv|tablet|phone|device|watch|computer)|imei|serial numbers?|numeros? de serie|idfa",
   messages:
     "messages? vocaux|messagerie vocale|voicemails?|voice messages?|(?:text|private|direct|chat) messages?|sms (?:echanges|envoyes|content)|contenu (?:de |des )(?:vos )?(?:messages|sms|courriels|e ?mails)|content of your (?:messages|e ?mails)|chats?|conversations? privees?|private conversations?|correspondances?",
   employer:
@@ -44,8 +44,13 @@ export const synonyms: Record<string, string> = {
     "faceprints?|face ?(?:prints?|scans?|templates?)|facial (?:templates?|recognition data|images? templates?|geometry)|(?:gabarits?|empreintes?) (?:facia(?:l|ux|les?)|digita(?:l|ux|les?)|vocales?)|gabarits?|iris(?: (?:templates?|scans?))?|(?:voice|palm|retina) ?(?:prints?|scans?)|fingerprints?(?: templates?)?|reconnaissance faciale",
   family:
     "relatives|next of kin(?! contacts?)|(?:names? of )?(?:your )?(?:brothers and sisters|siblings|spouse|partner|children|dependants?|dependents)|(?:vos |votre |de vos )?(?:proches|ayants droit|conjoint(?:e)?|enfants a charge|freres et soeurs)|marital status|etat matrimonial|composition (?:du foyer|familiale)|household (?:members|composition)",
+  passkey: "cles? d acces(?! (?:api|aws|s3|distant))",
+  password:
+    "(?:password manager|password) vaults?|vaults? of passwords|coffres?(?: forts?)? (?:de |a |des |de vos )mots de passe",
+  token:
+    "magic (?:sign in |login )?links?|(?:sign in|login) links?|liens? (?:magiques?|de connexion)",
   otp: "one time (?:codes?|passwords?|passcodes?)|codes? a usage unique|verification codes?|codes? de verification|login codes?|codes? de connexion(?: temporaires?)?",
-  totp: "(?:cles?|codes?|secrets?|graines?) (?:secrete? |qr )?(?:de |d )?(?:votre |l )?application d authentification|qr codes? (?:secret|de double authentification|d enrolement)|nouveau qr code|authenticator (?:app )?(?:secrets?|keys?|seeds?|qr codes?)|qr (?:secrets?|seeds?)|(?:2fa|mfa|two factor|otp) (?:secrets?|seeds?|keys?)|(?:cles?|secrets?|graines?) (?:de )?(?:2fa|mfa|totp|double authentification)",
+  totp: "(?:qr codes?|codes? qr) (?:de |d |for |used for )?(?:votre |your |la |the )?(?:2fa|mfa|totp|double authentification|authentification|two factor(?: authentication)?|authenticator)|(?:2fa|mfa|totp|two factor|authenticator) (?:qr codes?|enrollment codes?)|(?:cles?|codes?|secrets?|graines?) (?:secrete? |qr )?(?:de |d )?(?:votre |l )?application d authentification|qr codes? (?:secret|de double authentification|d enrolement)|nouveau qr code|authenticator (?:app )?(?:secrets?|keys?|seeds?|qr codes?)|qr (?:secrets?|seeds?)|(?:2fa|mfa|two factor|otp) (?:secrets?|seeds?|keys?)|(?:cles?|secrets?|graines?) (?:de )?(?:2fa|mfa|totp|double authentification)",
   transactions:
     "(?:recent|payment|card|bank|account) transactions?|transactions?(?: (?:bancaires|recentes|history))?|releves? d operations?|operations? (?:bancaires?|recentes?|effectuees?|du compte)|les operations|mouvements? (?:bancaires?|(?:de|du|sur) (?:votre |le )?comptes?)|virements? (?:effectues|recus)|payment history|historique (?:des |de vos )?(?:paiements|operations|transactions)|purchases made with your card",
   balance:

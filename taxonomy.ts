@@ -1,6 +1,6 @@
 import { synonyms } from "./synonyms.ts";
 // Tuple order is stable for presentation only. Persist logic by id, never by index.
-export const taxonomyVersion = "4.0.0";
+export const taxonomyVersion = "4.1.0";
 type Definition = [string, string, string, RegExp];
 const definitions: Definition[] = [
   [
@@ -612,8 +612,26 @@ const sources = definitions.map(([id, , , pattern], index) => ({
   ),
   index,
 }));
-export function mentions(text: string) {
-  const candidates: { index: number; start: number; end: number }[] = [];
+type Mention = { index: number; start: number; end: number };
+// Most lines name nothing, and hostile text is thousands of tiny ones: one
+// question for all categories first, then remember the latest answers.
+const any = new RegExp(sources.map((s) => s.pattern.source).join("|"));
+const recent = new Map<string, Mention[]>();
+/** Nothing of the notice stays in memory once it has been read. */
+export const forget = () => recent.clear();
+export function mentions(text: string): Mention[] {
+  const known = recent.get(text);
+  if (known) return known;
+  const found =
+    /[a-z]{2}/.test(text) && (text.length > 200 || any.test(text))
+      ? search(text)
+      : [];
+  if (recent.size > 400) recent.clear();
+  recent.set(text, found);
+  return found;
+}
+function search(text: string): Mention[] {
+  const candidates: Mention[] = [];
   for (const { pattern, index } of sources) {
     for (const hit of text.matchAll(pattern)) {
       const start = hit.index!;

@@ -44,7 +44,12 @@ async function download(
   ]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
-  if (digest !== expected) throw new Problem("damaged");
+  if (digest !== expected) {
+    // Otherwise the offline copy would serve the same bad file for ever.
+    for (const name of await caches.keys().catch(() => []))
+      if (name.includes("-reader-")) await caches.delete(name);
+    throw new Problem("damaged");
+  }
   return bytes;
 }
 async function open(id: number) {
