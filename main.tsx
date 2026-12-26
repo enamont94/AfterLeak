@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { top } from "./Actions";
 import { Brand, Opening } from "./Brand";
 import { hasSavedCase } from "./CaseFile";
 import { Current, How, Questions } from "./Landing";
@@ -265,8 +266,8 @@ function App() {
               </h1>
               <p>
                 {t(
-                  "Découvrez si vos données sont exposées, comprenez les risques et obtenez vos actions prioritaires.",
-                  "Find out if your data is exposed, understand the risks and get your priority actions.",
+                  "Collez la notification reçue. Voyez ce qu’elle dit vraiment, puis vos trois premières actions.",
+                  "Paste the notice you received. See what it really says, then your first three actions.",
                 )}
               </p>
               <div className="badge">
@@ -463,7 +464,7 @@ function Example({ en }: { en: boolean }) {
         </p>
       </div>
       <ol>
-        {actions.slice(0, 3).map((row) => (
+        {actions.slice(0, top).map((row) => (
           <li key={row.id}>
             <small>{row.priority}</small>
             <h3>{row.title}</h3>

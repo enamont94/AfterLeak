@@ -135,13 +135,69 @@ export function Review({
       )}
     </label>
   );
+  // Asked only when the answer can change the plan. A box already ticked stays
+  // in sight, so that it can be unticked.
+  const touched = (keys: string) =>
+    keys
+      .split(" ")
+      .some((id) => choices[id] && choices[id] !== "EXPLICITLY_EXCLUDED");
+  const login = touched(
+    "password hash token session refresh question username email social otp passkey totp recovery",
+  );
+  const secret = touched("password hash");
+  const questions = (
+    [
+      [
+        "fraud",
+        true,
+        t(
+          "Je constate une opération ou une activité suspecte.",
+          "I noticed a suspicious transaction or activity.",
+        ),
+      ],
+      [
+        "reuse",
+        secret,
+        t(
+          "J’ai réutilisé le mot de passe concerné ailleurs.",
+          "I reused the affected password elsewhere.",
+        ),
+      ],
+      [
+        "secured",
+        secret,
+        t(
+          "J’ai déjà changé le mot de passe du compte concerné.",
+          "I already changed the affected account password.",
+        ),
+      ],
+      [
+        "mfa",
+        login,
+        t(
+          "La double authentification est déjà active sur ce compte.",
+          "Two-factor authentication is already on for this account.",
+        ),
+      ],
+      [
+        "blocked",
+        touched("card cvv pin expiry cardpartial"),
+        t(
+          "Ma carte est déjà bloquée ou remplacée.",
+          "My card is already blocked or replaced.",
+        ),
+      ],
+    ] as const
+  )
+    .filter(([key, useful]) => useful || context[key])
+    .map(([key, , title]) => [key, title] as const);
   return (
     <>
       <h1 tabIndex={-1}>{t("Vérifiez les données", "Review the data")}</h1>
       <p>
         {t(
-          "Ces statuts reprennent ce que dit la source. AfterLeak ne vérifie pas si c’est vrai. Corrigez toute erreur.",
-          "These labels repeat what the source says. AfterLeak does not check whether it is true. Correct any mistake.",
+          "AfterLeak répète ce que dit la source, sans savoir si c’est vrai. Corrigez toute erreur.",
+          "AfterLeak repeats what the source says, without knowing whether it is true. Correct any mistake.",
         )}
       </p>
       <section className="review">
@@ -181,65 +237,75 @@ export function Review({
               <div className="waiting">
                 <p>
                   {t(
-                    "Ici, c’est à vous de trancher : lisez les phrases jusqu’au bout, et la suite de votre message. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
-                    "Here, you decide: read the sentences to the end, and the rest of your message. Without an answer, the item is never treated as unaffected.",
+                    "Lisez chaque phrase jusqu’au bout et dites ce qu’elle affirme. Sans réponse, la donnée n’est jamais considérée comme épargnée.",
+                    "Read each sentence to the end and say what it states. Without an answer, the item is never treated as spared.",
                   )}
                 </p>
-                {waiting.map((f) => (
-                  <div key={f.id} className="mention" data-check="true">
-                    <h3>{category(f.id, en)}</h3>
-                    <small>{definitions[f.id][en ? 1 : 0]}</small>
-                    <blockquote lang={languageOf(f.evidence)}>
-                      {f.evidence}
-                    </blockquote>
-                    <div
-                      className="answers"
-                      role="group"
-                      aria-label={category(f.id, en)}
-                    >
-                      <p>
-                        {f.status === "CONTRADICTORY_INFORMATION"
-                          ? t(
-                              "Le texte se contredit. Que retenez-vous ?",
-                              "The text contradicts itself. What do you make of it?",
-                            )
-                          : !leaning(f)
-                            ? t(
-                                "L’analyse ne tranche pas. Que dit la phrase ?",
-                                "The analysis does not decide. What does the sentence say?",
-                              )
-                            : t(
-                                "L’analyse hésite. Elle penche pour : ",
-                                "The analysis hesitates. It leans towards: ",
-                              )}
-                        {offered(f) && (
-                          <em className="proposal">« {offered(f)} »</em>
-                        )}
-                      </p>
-                      {replies.map(([status, title]) => (
-                        <button
-                          key={status}
-                          data-leaning={offered(f) === title || undefined}
-                          onClick={() => {
-                            update(f.id, status);
-                            heading.current?.focus();
-                          }}
-                        >
-                          {title}
-                        </button>
-                      ))}
+                {/* One sentence often names several items: it is shown once,
+                    but each item keeps its own answer. */}
+                {[...new Set(waiting.map((f) => f.evidence))].map(
+                  (evidence) => (
+                    <div key={evidence} className="asked">
+                      <blockquote lang={languageOf(evidence)}>
+                        {evidence}
+                      </blockquote>
+                      {waiting
+                        .filter((f) => f.evidence === evidence)
+                        .map((f) => (
+                          <div key={f.id} className="mention" data-check="true">
+                            <h3>{category(f.id, en)}</h3>
+                            <small>{definitions[f.id][en ? 1 : 0]}</small>
+                            {(f.status === "CONTRADICTORY_INFORMATION" ||
+                              offered(f)) && (
+                              <p>
+                                {f.status === "CONTRADICTORY_INFORMATION"
+                                  ? t(
+                                      "Le texte se contredit. Que retenez-vous ?",
+                                      "The text contradicts itself. What do you make of it?",
+                                    )
+                                  : t(
+                                      "L’analyse hésite. Elle penche pour : ",
+                                      "The analysis hesitates. It leans towards: ",
+                                    )}
+                                {offered(f) && (
+                                  <em className="proposal">« {offered(f)} »</em>
+                                )}
+                              </p>
+                            )}
+                            <div
+                              className="answers"
+                              role="group"
+                              aria-label={category(f.id, en)}
+                            >
+                              {replies.map(([status, title]) => (
+                                <button
+                                  key={status}
+                                  data-leaning={
+                                    offered(f) === title || undefined
+                                  }
+                                  onClick={() => {
+                                    update(f.id, status);
+                                    heading.current?.focus();
+                                  }}
+                                >
+                                  {title}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
                     </div>
-                  </div>
-                ))}
+                  ),
+                )}
               </div>
             )}
             {read.length > 0 && (
               <>
-                <h2>{t("Mentions retenues", "Items kept")}</h2>
+                <h2>{t("Ce que l’analyse a lu", "What the analysis read")}</h2>
                 <p>
                   {t(
-                    "L’analyse peut se tromper. Relisez les phrases en cas de doute. Elles ne vont dans le PDF que si vous le demandez, et jamais dans la sauvegarde.",
-                    "The analysis can be wrong. Read the sentences if in doubt. They go into the PDF only if you ask, and never into saved files.",
+                    "L’analyse peut se tromper : comparez avec votre message.",
+                    "The analysis can be wrong: compare it with your message.",
                   )}
                 </p>
               </>
@@ -248,9 +314,7 @@ export function Review({
               <div key={f.id} className="mention">
                 {control(f.id)}
                 <details>
-                  <summary>
-                    {t("Pourquoi ce résultat ?", "Why this match?")}
-                  </summary>
+                  <summary>{t("Voir la phrase", "See the sentence")}</summary>
                   <small>
                     {t("Lecture proposée : ", "Proposed reading: ")}
                     {reading(f, en)} · {provenance(f, en)}
@@ -282,9 +346,7 @@ export function Review({
             )}
           </p>
         )}
-        <h2>
-          {t("D’autres données sont-elles citées ?", "Is other data named?")}
-        </h2>
+        <h2>{t("Manque-t-il une donnée ?", "Is anything missing?")}</h2>
         <p>
           {t(
             "Cochez ce que votre message dit touché. Une donnée non cochée n’est pas forcément épargnée.",
@@ -400,53 +462,15 @@ export function Review({
             )}
           </p>
         )}
-        <h2>{t("Votre situation", "Your situation")}</h2>
+        <h2>{t("Et vous ?", "What about you?")}</h2>
         <p>
           {t(
-            "Cochez uniquement ce qui s’applique à vous. Ces réponses sont facultatives.",
-            "Only check what applies. These answers are optional.",
+            "Cochez seulement ce qui est vrai. Chaque case change le plan.",
+            "Only tick what is true. Each box changes the plan.",
           )}
         </p>
         {!suspect && phished}
-        {(
-          [
-            [
-              "fraud",
-              t(
-                "Je constate une opération ou une activité suspecte.",
-                "I noticed a suspicious transaction or activity.",
-              ),
-            ],
-            [
-              "reuse",
-              t(
-                "J’ai réutilisé le mot de passe concerné ailleurs.",
-                "I reused the affected password elsewhere.",
-              ),
-            ],
-            [
-              "secured",
-              t(
-                "J’ai déjà changé le mot de passe du compte concerné.",
-                "I already changed the affected account password.",
-              ),
-            ],
-            [
-              "mfa",
-              t(
-                "La double authentification est déjà active sur ce compte.",
-                "Two-factor authentication is already on for this account.",
-              ),
-            ],
-            [
-              "blocked",
-              t(
-                "Ma carte est déjà bloquée ou remplacée.",
-                "My card is already blocked or replaced.",
-              ),
-            ],
-          ] as const
-        ).map(([key, title]) => (
+        {questions.map(([key, title]) => (
           <label key={key} className="item">
             <input
               type="checkbox"
@@ -458,48 +482,50 @@ export function Review({
             {title}
           </label>
         ))}
-        <label className="scope">
-          {t("L’incident date de", "The incident happened")}
-          <select
-            id="age"
-            value={context.age}
-            onChange={(e) =>
-              setContext({ ...context, age: e.target.value as Age })
-            }
-          >
-            <option value="">{t("Je ne sais pas", "I do not know")}</option>
-            <option value="recent">
-              {t("Moins d’un mois", "Less than a month ago")}
-            </option>
-            <option value="months">
-              {t("Un mois à un an", "One month to a year ago")}
-            </option>
-            <option value="old">
-              {t("Plus d’un an", "More than a year ago")}
-            </option>
-          </select>
-        </label>
-        <label className="personal">
-          {t(
-            "Prénom ou pseudo (facultatif)",
-            "First name or nickname (optional)",
-          )}
-          <input
-            className="field"
-            placeholder="Camille"
-            autoComplete="off"
-            maxLength={32}
-            type="text"
-            value={first}
-            onChange={(e) => setFirst(e.target.value)}
-          />
-        </label>
-        <small>
-          {t(
-            "Visible sur le plan et le PDF. Exclu du brouillon par défaut.",
-            "Shown on the plan and PDF. Omitted from the draft by default.",
-          )}
-        </small>
+        <details className="family optional">
+          <summary>
+            {t(
+              "Date de l’incident et prénom (facultatif)",
+              "Date of the incident and first name (optional)",
+            )}
+          </summary>
+          <label className="scope">
+            {t("L’incident date de", "The incident happened")}
+            <select
+              id="age"
+              value={context.age}
+              onChange={(e) =>
+                setContext({ ...context, age: e.target.value as Age })
+              }
+            >
+              <option value="">{t("Je ne sais pas", "I do not know")}</option>
+              <option value="recent">
+                {t("Moins d’un mois", "Less than a month ago")}
+              </option>
+              <option value="months">
+                {t("Un mois à un an", "One month to a year ago")}
+              </option>
+              <option value="old">
+                {t("Plus d’un an", "More than a year ago")}
+              </option>
+            </select>
+          </label>
+          <label className="personal">
+            {t(
+              "Prénom ou pseudo, affiché sur le plan et le PDF",
+              "First name or nickname, shown on the plan and PDF",
+            )}
+            <input
+              className="field"
+              placeholder="Camille"
+              autoComplete="off"
+              maxLength={32}
+              type="text"
+              value={first}
+              onChange={(e) => setFirst(e.target.value)}
+            />
+          </label>
+        </details>
         <div className="row actions">
           <button onClick={back}>{t("Retour", "Back")}</button>
           <button className="primary" onClick={next}>

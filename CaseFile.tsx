@@ -62,12 +62,13 @@ export function CaseFile({
     timeStyle: "short",
   });
   return (
-    <div id="case" className="tools">
-      <h2>{t("Votre dossier", "Your case file")}</h2>
+    <div id="case">
       <label htmlFor="notes">{t("Notes personnelles", "Personal notes")}</label>
       <textarea
         id="notes"
         maxLength={maxNotes}
+        // Cloud spell checkers would send what is typed.
+        spellCheck={false}
         value={file.notes}
         placeholder={t(
           "Numéro de dossier, date d’appel, nom du service…",
@@ -93,8 +94,8 @@ export function CaseFile({
       <h3>{t("Garder ce dossier", "Keep this case")}</h3>
       <p>
         {t(
-          "Sans action de votre part, tout disparaît à la fermeture de la page. Vous pouvez garder une copie chiffrée. La phrase secrète n’est jamais enregistrée : si vous l’oubliez, le dossier est perdu.",
-          "Unless you act, everything disappears when you close the page. You can keep an encrypted copy. The passphrase is never stored: if you forget it, the case is lost.",
+          "Sans action de votre part, tout disparaît à la fermeture de la page. Vous pouvez garder une copie chiffrée. La phrase secrète n’est jamais enregistrée : si vous l’oubliez, le dossier est perdu. Ordinateur partagé : exportez plutôt un fichier, pour que personne ne voie qu’un dossier existe ici.",
+          "Unless you act, everything disappears when you close the page. You can keep an encrypted copy. The passphrase is never stored: if you forget it, the case is lost. Shared computer: export a file instead, so that nobody sees that a case exists here.",
         )}
       </p>
       <label htmlFor="passphrase">

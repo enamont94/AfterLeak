@@ -33,8 +33,6 @@
   border-left: 2px solid #aaa;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  max-height: 12em;
-  overflow: auto;
 }
 .review .personal {
   display: block;
@@ -96,25 +94,41 @@ nav span {
   border-radius: 12px;
   margin: 18px 0;
 }
-.waiting .mention {
-  padding: 18px;
+.waiting .asked {
+  padding: 16px;
   border: 1px solid #999;
   border-radius: 12px;
   margin: 14px 0;
 }
+.asked > blockquote {
+  margin: 0 0 6px;
+  padding-left: 12px;
+  border-left: 3px solid #fff;
+  color: #fff;
+  font-size: 17px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.asked .mention {
+  padding-top: 14px;
+}
 .waiting .mention h3 {
-  margin: 0 0 8px;
+  margin: 0;
+  font-weight: 600;
 }
 .waiting .mention p {
-  text-align: left;
+  margin: 6px 0 0;
 }
 .waiting .mention button {
   border-radius: 10px;
-  border: 1px solid #fff;
-  background: #fff;
-  color: #0b0b0d;
-  padding: 12px 18px;
-  margin: 10px 0 16px;
+  border: 1px solid #8a8a90;
+  color: #fff;
+  padding: 11px 14px;
+  min-height: 44px;
+}
+.waiting .mention button:hover {
+  border-color: #fff;
+  background: #242428;
 }
 .waiting .mention .proposal {
   color: #fff;
@@ -130,9 +144,7 @@ nav span {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-.answers p {
-  flex-basis: 100%;
+  margin-top: 10px;
 }
 .unread ul {
   padding-left: 20px;
@@ -148,4 +160,8 @@ nav span {
 }
 .review .suspect h2 {
   margin: 0 0 8px;
+}
+.pick {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

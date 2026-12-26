@@ -181,6 +181,20 @@ export function Intake({
   // The wording model loads with the first message, not with the page.
   const [words, setWords] = useState<Wording>();
   const typed = Boolean(input.trim());
+  // On a phone the result sits below the screen: a paste or an example that
+  // seems to do nothing loses people. Typing never moves the page.
+  const result = useRef<HTMLDivElement>(null);
+  const jump = useRef(false);
+  useEffect(() => {
+    if (!jump.current || !seen || seen.input !== input) return;
+    jump.current = false;
+    result.current?.scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  }, [seen, input]);
   useEffect(() => {
     if (!typed || words) return;
     let here = true;
@@ -259,6 +273,13 @@ export function Intake({
         "Fictional example. Following a data breach, confirm your password and card number within 24 hours or your account will be suspended.",
       ),
     ],
+    [
+      t("Santé", "Health"),
+      t(
+        "Exemple fictif. Un tiers a consulté votre nom, votre date de naissance, votre numéro de Sécurité sociale et le nom de votre mutuelle. Vos données bancaires ne sont pas concernées. Nous ignorons encore si vos ordonnances ont été copiées.",
+        "Fictional example. A third party viewed your name, date of birth, Social Security number and health insurer. Your bank details were not affected. We do not know yet whether your prescriptions were copied.",
+      ),
+    ],
   ];
   async function load(chosen?: File | null) {
     if (!chosen) return;
@@ -307,6 +328,7 @@ export function Intake({
           spellCheck={false}
           value={input}
           maxLength={maxText}
+          onPaste={() => (jump.current = true)}
           onChange={(e) => {
             setMail(undefined);
             setState("");
@@ -317,7 +339,8 @@ export function Intake({
             "Exemple : « Un accès non autorisé a exposé votre IBAN et votre adresse e-mail… »",
             "Example: “Unauthorized access exposed your bank details and email address…”",
           )}
-          aria-describedby="hint"
+          aria-describedby="hint notice-status"
+          aria-invalid={state === "nothing" || undefined}
         />
         <small id="hint">
           {t(
@@ -338,22 +361,6 @@ export function Intake({
           aria-label={t("Fichier de notification", "Notice file")}
           onChange={(e) => void load(e.target.files?.[0])}
         />
-        {!input &&
-          samples.map(([label, text]) => (
-            <button
-              key={label}
-              className="sample"
-              onClick={() => {
-                setMail(undefined);
-                setState("");
-                edit(text);
-                document.getElementById("notice")?.focus();
-              }}
-            >
-              {t("Exemple : ", "Example: ")}
-              {label}
-            </button>
-          ))}
         {input && (
           <button
             onClick={() => {
@@ -367,7 +374,38 @@ export function Intake({
           </button>
         )}
       </div>
-      <p role="status" className={state in problems ? "problem" : "status"}>
+      {!input && (
+        <div className="samples">
+          <p id="samples">
+            {t(
+              "Pas envie de coller votre message ? Voyez d’abord avec un exemple fictif :",
+              "Not ready to paste your message? Try a fictional example first:",
+            )}
+          </p>
+          <div className="toolbar" role="group" aria-labelledby="samples">
+            {samples.map(([label, text]) => (
+              <button
+                key={label}
+                className="sample"
+                onClick={() => {
+                  setMail(undefined);
+                  setState("");
+                  jump.current = true;
+                  edit(text);
+                  document.getElementById("notice")?.focus();
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <p
+        id="notice-status"
+        role="status"
+        className={state in problems ? "problem" : "status"}
+      >
         {state === "loading"
           ? t("Lecture du fichier…", "Reading the file…")
           : state === "done"
@@ -385,7 +423,7 @@ export function Intake({
                 : ""}
       </p>
       {input.trim() && (
-        <div className="insight" aria-busy={!current}>
+        <div className="insight" ref={result} aria-busy={!current}>
           <h3 role="status">
             {stuck
               ? t(
@@ -512,7 +550,17 @@ export function Intake({
               )}
             </p>
           </details>
-          <div className="reader" id="reader">
+          <details
+            className="reader"
+            id="reader"
+            open={reader !== "absent" || undefined}
+          >
+            <summary>
+              {t(
+                "Lecture plus précise (facultatif)",
+                "More precise reading (optional)",
+              )}
+            </summary>
             {reader === "present" || reader === "reading" ? (
               <>
                 <p role="status">
@@ -539,12 +587,6 @@ export function Intake({
               </>
             ) : (
               <>
-                <h3>
-                  {t(
-                    "Obtenir une lecture plus précise",
-                    "Get a more precise reading",
-                  )}
-                </h3>
                 <p>
                   {t(
                     `Télécharge un lecteur de ${size} Mo, une seule fois. Il lit le texte sur votre appareil, même sans Internet. Votre message n’est jamais envoyé.`,
@@ -572,7 +614,7 @@ export function Intake({
                 </p>
               </>
             )}
-          </div>
+          </details>
         </div>
       )}
       <div className="row actions">

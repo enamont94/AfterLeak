@@ -73,7 +73,7 @@ export const situations: Record<
     ],
   },
   reported: {
-    name: ["Exposition déclarée", "Reported exposure"],
+    name: ["Fuite annoncée", "Leak reported"],
     happened: [
       "La source que vous avez indiquée déclare que des données vous concernant ont été exposées.",
       "The source you gave states that data about you was exposed.",
@@ -84,7 +84,7 @@ export const situations: Record<
     ],
   },
   possible: {
-    name: ["Exposition possible", "Possible exposure"],
+    name: ["Fuite possible", "Possible leak"],
     happened: [
       "Des données vous concernant ont peut-être été exposées. Rien ne le confirme.",
       "Data about you may have been exposed. Nothing confirms it.",
@@ -108,12 +108,12 @@ export const situations: Record<
   unclear: {
     name: ["Informations insuffisantes", "Not enough information"],
     happened: [
-      "On ne sait pas encore si des données vous concernant ont été exposées.",
-      "It is not known yet whether data about you was exposed.",
+      "Aucune donnée vous concernant n’est clairement annoncée comme touchée.",
+      "No data about you is clearly reported as affected.",
     ],
     means: [
-      "Aucune conclusion n’est possible. La première étape est de poser la question à l’organisme.",
-      "No conclusion is possible. The first step is to ask the organization.",
+      "Demandez à l’organisme si vos données sont concernées, et lesquelles. Si le message parle d’une connexion, d’un renouvellement ou de conditions d’utilisation, ce n’est peut-être pas un avis de fuite.",
+      "Ask the organization whether your data is concerned, and which. If the message is about a sign-in, a renewal or terms of use, it may not be a breach notice.",
     ],
   },
   excluded: {

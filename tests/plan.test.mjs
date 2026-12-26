@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { displayName, draft, report } from "../plan.ts";
+import { displayName, report } from "../plan.ts";
 const rows = [
   {
     checked: true,
@@ -10,25 +10,11 @@ const rows = [
   },
   { checked: false, priority: "Sous 24 h", title: "Banque", action: "B" },
 ];
-test("report lists progress and every action", () => {
-  const { body } = report(false, rows, "Anaïs");
-  assert.ok(body.startsWith("Bonjour Anaïs,"));
+test("report lists progress and every action, never the person's name", () => {
+  const body = report(false, rows);
   assert.ok(body.includes("(1/2)") && body.includes("[x] Maintenant"));
   assert.ok(rows.every((r) => body.includes(r.action)));
-  assert.ok(report(true, rows, "").body.startsWith("Hello,"));
-});
-test("no recipient required and no injected mail headers", () => {
-  for (const input of [
-    "a@example.org?bcc=z@example.org",
-    "foo%0d%0a@example.org",
-    "a@b.fr,c@b.fr",
-    "x@y.fr\nBcc:x@y.fr",
-  ])
-    assert.equal(draft(input, "", ""), null);
-  const url = new URL(draft("", "é", "a&bcc=x\nOK"));
-  assert.equal(url.searchParams.get("body"), "a&bcc=x\r\nOK");
-  assert.ok(!url.searchParams.has("bcc"));
-  assert.ok(draft("test+plan@example.org", "Plan", "OK"));
+  assert.match(report(true, rows), /does not confirm a breach/);
   assert.equal(displayName("A\r\n<b>"), "Ab");
 });
 test("the text file holds what the PDF shows", async () => {

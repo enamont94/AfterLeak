@@ -136,15 +136,15 @@ export function How({ en }: { en: boolean }) {
     [
       t("Agissez", "Act"),
       t(
-        "Chaque action indique ses étapes, son délai, sa source officielle et ses limites.",
-        "Each action gives its steps, deadline, official source and limits.",
+        "Trois actions d’abord, la suite ensuite. Chacune dit pourquoi, cite sa source et donne ses limites.",
+        "Three actions first, the rest later. Each says why, cites its source and gives its limits.",
       ),
     ],
     [
       t("Suivez", "Follow up"),
       t(
-        "Cochez, notez et gardez votre dossier chiffré. Des modèles de courriers sont prêts.",
-        "Tick, take notes and keep an encrypted case. Letter templates are ready.",
+        "Cochez, imprimez, ajoutez des rappels à votre agenda. Des courriers sont prêts à compléter.",
+        "Tick, print, add reminders to your calendar. Letters are ready to fill in.",
       ),
     ],
   ];
@@ -166,8 +166,8 @@ export function How({ en }: { en: boolean }) {
         <h2>{t("Ce qui quitte votre appareil", "What leaves your device")}</h2>
         <p>
           {t(
-            "Vos messages, vos fichiers et votre plan : jamais. Aucun compte, aucune publicité, aucune mesure d’audience.",
-            "Your messages, files and plan: never. No account, no ads, no analytics.",
+            "Vos messages, vos fichiers et votre plan : jamais. Vérifiez-le : chargez la page, coupez Internet, puis collez votre message. Aucun compte, aucune publicité, aucune mesure d’audience.",
+            "Your messages, files and plan: never. Check it yourself: load the page, go offline, then paste your message. No account, no ads, no analytics.",
           )}
         </p>
         <p>
@@ -191,6 +191,20 @@ export function How({ en }: { en: boolean }) {
 export function Questions({ en }: { en: boolean }) {
   const t = translate(en);
   const questions = [
+    [
+      t("Qui a fait AfterLeak, et pourquoi ?", "Who made AfterLeak, and why?"),
+      t(
+        "Une personne seule, en open source, pour aider les victimes de fuites à s’y retrouver. Le projet n’est lié ni à l’État, ni à une banque, ni à une assurance, et ne vend rien. Aucun spécialiste extérieur n’a encore relu ses conseils : chacun cite sa source pour que vous puissiez vérifier.",
+        "One person, as open source, to help breach victims find their way. The project has no link with any government, bank or insurer, and sells nothing. No outside specialist has reviewed its advice yet: each item cites its source so that you can check.",
+      ),
+    ],
+    [
+      t("Pourquoi pas simplement ChatGPT ?", "Why not just use ChatGPT?"),
+      t(
+        "Une IA généraliste comprend mieux les textes compliqués et répond à vos questions. Ici, votre message reste sur votre appareil, le même message donne toujours le même plan, chaque conseil cite sa source, et vous pouvez cocher et reprendre. Les deux se complètent.",
+        "A general AI understands complicated text better and answers your questions. Here, your message stays on your device, the same message always gives the same plan, each piece of advice cites its source, and you can tick and resume. They complement each other.",
+      ),
+    ],
     [
       t("L’analyse est-elle fiable ?", "Is the analysis reliable?"),
       t(

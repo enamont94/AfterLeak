@@ -518,6 +518,8 @@ export type Origin = {
   unresolved: boolean;
   /** Items the person cannot tell about. */
   unknown?: readonly string[];
+  /** Those of them the person was asked about and did not answer. */
+  unanswered?: readonly string[];
   notice: boolean;
   suspect: boolean;
   purpose?: Purpose;
@@ -704,6 +706,7 @@ export function assess(
       notice: origin.notice,
       suspect: origin.suspect,
       doubt,
+      unanswered: doubt.some((k) => origin.unanswered?.includes(k)),
       // The full card, with its code, justifies replacement without waiting.
       // Not on the word of a message that looks like a scam.
       cardComplete:

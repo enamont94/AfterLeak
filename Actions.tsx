@@ -1,238 +1,198 @@
+import { useState, type ReactNode } from "react";
 import { backed } from "./remediation";
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { reveal } from "./Dashboard";
-import { horizonsOf, related } from "./lib/dashboard";
-import type { Action, Risk } from "./risk";
+import type { Action } from "./risk";
+import type { Cause, Fact } from "./lib/because";
+import type { LetterId } from "./lib/letters";
 import { category, translate } from "./ui";
 
-export type Filter = { data: string; open: boolean; theme: boolean };
-export const everything: Filter = { data: "", open: false, theme: false };
-/**
- * The list of actions, by time frame. Filters only affect the screen: the PDF
- * and the shared text always hold the whole plan.
- */
-export function Actions({
-  en,
-  risks,
-  actions,
-  done,
-  filter,
-  setFilter,
-  toggle,
-  country,
-  clarify,
-}: {
+type Common = {
   en: boolean;
-  risks: Risk[];
-  actions: Action[];
   done: string[];
-  filter: Filter;
-  setFilter: (f: Filter) => void;
+  causes: Map<string, Cause>;
   toggle: (id: string, title: string) => void;
-  country: ReactNode;
+  /** Opens the letter that goes with an action. */
+  write: (letter: LetterId) => void;
   /** Names of the data to ask about. */
   clarify: string;
-}) {
+};
+const said: Record<Fact, readonly [string, string]> = {
+  fraud: ["activité suspecte constatée", "suspicious activity noticed"],
+  phished: ["réponse à un message suspect", "reply to a suspicious message"],
+  reuse: ["mot de passe réutilisé", "password reused"],
+  unsure: ["autres données incertaines", "other data uncertain"],
+};
+export function Card({
+  en,
+  action: x,
+  done,
+  causes,
+  toggle,
+  write,
+  clarify,
+  when,
+  children,
+}: Common & { action: Action; when?: boolean; children?: ReactNode }) {
   const t = translate(en);
-  // The box just checked plays the pixel burst; the others stay still.
-  const [last, setLast] = useState("");
-  // An action checked while only open ones are listed stays until the list is
-  // asked for again: it must not vanish under the finger.
-  const [closed, close] = useState<string[]>([]);
-  const horizons = horizonsOf(actions, done);
-  const stages = filter.theme
-    ? [...new Set(actions.map((x) => x.category))]
-    : horizons.map((h) => h.name);
-  const linked = filter.data
-    ? new Set(related(filter.data, risks, actions).actions.map((a) => a.id))
-    : null;
-  const shows = (x: Action) =>
-    (!linked || linked.has(x.id)) && !(filter.open && closed.includes(x.id));
-  const shown = actions.filter(shows).length;
-  const data = [...new Set(risks.flatMap((r) => r.ids))];
+  const checked = done.includes(x.id);
+  const cause = causes.get(x.id);
+  const because = [
+    ...(cause?.data ?? []).map((id) => category(id, en)),
+    ...(cause?.facts ?? []).map((f) => said[f][en ? 1 : 0]),
+  ].join(", ");
   return (
-    <div id="timeline" className="panel">
-      <h2>{t("Vos actions", "Your actions")}</h2>
-      {country}
-      <ol
-        className="horizons screen-only"
-        aria-label={t("Échéances du plan", "Time frames of the plan")}
-      >
-        {horizons.map((h, i) => (
-          <li
-            key={h.when}
-            style={{ "--i": i } as CSSProperties}
-            data-done={h.done === h.total || undefined}
-          >
-            <button
-              onClick={() => {
-                setFilter({ ...filter, theme: false });
-                requestAnimationFrame(() =>
-                  reveal(document.getElementById("stage-" + h.when)),
-                );
-              }}
-            >
-              {h.name}
-              <small>
-                {t(`${h.done} sur ${h.total}`, `${h.done} of ${h.total}`)}
-              </small>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div className="filters screen-only">
-        <label>
-          {t("Trier", "Sort")}
-          <select
-            id="sort"
-            value={filter.theme ? "theme" : "urgency"}
-            onChange={(e) =>
-              setFilter({ ...filter, theme: e.target.value === "theme" })
-            }
-          >
-            <option value="urgency">{t("Par urgence", "By urgency")}</option>
-            <option value="theme">{t("Par thème", "By topic")}</option>
-          </select>
+    <article className="task-card" data-action={x.id}>
+      <h3>
+        <label className="task">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={() => toggle(x.id, x.title)}
+          />
+          <span className="print-only">
+            {checked ? t("[Fait]", "[Done]") : t("[À faire]", "[Open]")}
+          </span>
+          {x.title}
         </label>
-        <label>
-          {t("Donnée", "Data")}
-          <select
-            id="filter-data"
-            value={data.includes(filter.data) ? filter.data : ""}
-            onChange={(e) => setFilter({ ...filter, data: e.target.value })}
+      </h3>
+      <div className="task-text">
+        {when && <small className="when">{x.priority}</small>}
+        {children}
+        <ul>
+          {x.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+        {x.id === "clarify" && clarify && (
+          <p>
+            {t("À faire préciser : ", "Ask about: ")}
+            {clarify}
+          </p>
+        )}
+        {x.letter && (
+          <button
+            className="screen-only link"
+            onClick={() => write(x.letter as LetterId)}
           >
-            <option value="">{t("Toutes", "All")}</option>
-            {data.map((id) => (
-              <option key={id} value={id}>
-                {category(id, en)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Afficher", "Show")}
-          <select
-            id="filter-state"
-            value={filter.open ? "open" : "all"}
-            onChange={(e) => {
-              close(done);
-              setFilter({ ...filter, open: e.target.value === "open" });
-            }}
-          >
-            <option value="all">{t("Tout", "Everything")}</option>
-            <option value="open">{t("À faire", "To do")}</option>
-          </select>
-        </label>
-      </div>
-      <p className="screen-only filtered" role="status">
-        {shown < actions.length &&
-          t(
-            `${shown} action(s) affichée(s) sur ${actions.length}. Le PDF les contient toutes.`,
-            `${shown} of ${actions.length} action(s) shown. The PDF contains them all.`,
+            {t("Ouvrir le courrier prêt à compléter", "Open the ready letter")}
+          </button>
+        )}
+        <details>
+          <summary>
+            {t("Pourquoi, limites et source", "Why, limits and source")}
+          </summary>
+          <p>{x.reason}</p>
+          {because && (
+            <p className="cause">
+              {t("Proposé à cause de : ", "Suggested because of: ")}
+              {because}.
+            </p>
           )}
-      </p>
-      {shown < actions.length && (
-        <button className="screen-only" onClick={() => setFilter(everything)}>
-          {t("Tout afficher", "Show everything")}
-        </button>
+          <p>
+            {t("C’est fait quand : ", "Done when: ")}
+            {x.verify}
+          </p>
+          <p>
+            {t("Limite : ", "Limit: ")}
+            {x.limits}
+          </p>
+          <small>
+            {x.jurisdiction} ·{" "}
+            <a href={x.source} target="_blank" rel="noreferrer">
+              {new URL(x.source).hostname.replace(/^www\./, "")}
+            </a>{" "}
+            · {backed(x, en)}
+          </small>
+        </details>
+      </div>
+    </article>
+  );
+}
+/** More than three things at once and nothing gets done. */
+export const top = 3;
+/**
+ * The first actions, then the rest folded by moment. Whatever is to do now
+ * stays open, however long the list.
+ */
+export function Actions({
+  actions,
+  country,
+  calls,
+  ...common
+}: Common & { actions: Action[]; country: ReactNode; calls: ReactNode }) {
+  const { en, done } = common;
+  const t = translate(en);
+  const first = actions.slice(0, top);
+  const rest = actions.slice(top);
+  const left = (list: Action[]) => list.filter((a) => !done.includes(a.id));
+  const now = left(actions).filter((a) => a.when === 0).length;
+  // Opened by the person or by the plan: closing stays possible.
+  const [opened, open] = useState<Record<number, boolean>>({});
+  return (
+    <>
+      <section id="timeline" className="panel first">
+        <h2>
+          {first.length > 1
+            ? t(
+                `Vos ${first.length} premières actions`,
+                `Your first ${first.length} actions`,
+              )
+            : t("Votre première action", "Your first action")}
+        </h2>
+        {country}
+        {first.map((x) => (
+          <Card key={x.id} {...common} action={x} when>
+            {x.id === "phishing" && calls}
+          </Card>
+        ))}
+        <p role="status" className="enough">
+          {left(actions).length === 0
+            ? t(
+                "Tout est coché. Cela réduit les risques, sans les supprimer. Gardez ce plan et revenez si quelque chose change.",
+                "Everything is ticked. This lowers the risks, it does not remove them. Keep this plan and come back if something changes.",
+              )
+            : left(first).length === 0 && now === 0
+              ? t(
+                  "Le plus pressé est fait. Vous pouvez vous arrêter là et reprendre la suite plus tard.",
+                  "The most pressing part is done. You can stop here and pick up the rest later.",
+                )
+              : ""}
+        </p>
+      </section>
+      {rest.length > 0 && (
+        <section id="later" className="panel">
+          <h2>{t("La suite", "What comes next")}</h2>
+          {[...new Set(rest.map((a) => a.when))].map((when) => {
+            const mine = rest.filter((a) => a.when === when);
+            return (
+              <details
+                key={when}
+                className="stage"
+                open={opened[when] ?? when === 0}
+                onToggle={(e) => {
+                  const is = e.currentTarget.open;
+                  if (is !== (opened[when] ?? when === 0))
+                    open({ ...opened, [when]: is });
+                }}
+              >
+                <summary>
+                  {mine[0].priority}
+                  <small>
+                    {t(
+                      `${mine.length - left(mine).length} sur ${mine.length}`,
+                      `${mine.length - left(mine).length} of ${mine.length}`,
+                    )}
+                  </small>
+                </summary>
+                {mine.map((x) => (
+                  <Card key={x.id} {...common} action={x}>
+                    {x.id === "phishing" && calls}
+                  </Card>
+                ))}
+              </details>
+            );
+          })}
+        </section>
       )}
-      {stages.map((stage) => {
-        const mine = actions.filter(
-          (x) => (filter.theme ? x.category : x.priority) === stage,
-        );
-        return (
-          <div
-            className="stage"
-            key={stage}
-            id={filter.theme ? undefined : "stage-" + mine[0].when}
-            data-out={!mine.some(shows) || undefined}
-          >
-            <h3>{stage}</h3>
-            {mine.map((x) => {
-              const checked = done.includes(x.id);
-              return (
-                <article
-                  className="task-card"
-                  key={x.id}
-                  data-action={x.id}
-                  data-out={!shows(x) || undefined}
-                >
-                  <label
-                    className="task"
-                    data-burst={(checked && last === x.id) || undefined}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => {
-                        setLast(x.id);
-                        toggle(x.id, x.title);
-                      }}
-                    />
-                    <span className="print-only">
-                      {checked
-                        ? t("[Fait]", "[Done]")
-                        : t("[À faire]", "[Open]")}
-                    </span>
-                    {x.title}
-                  </label>
-                  <div className="task-text">
-                    {filter.theme && <small>{x.priority}</small>}
-                    <ul>
-                      {x.steps.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                    {x.id === "clarify" && clarify && (
-                      <p>
-                        {t("À faire préciser : ", "Ask about: ")}
-                        {clarify}
-                      </p>
-                    )}
-                    {x.letter && (
-                      <button
-                        className="screen-only link"
-                        onClick={() =>
-                          reveal(document.getElementById("letters"))
-                        }
-                      >
-                        {t(
-                          "Utiliser un modèle de courrier",
-                          "Use a letter template",
-                        )}
-                      </button>
-                    )}
-                    <details>
-                      <summary>
-                        {t(
-                          "Pourquoi, limites et source",
-                          "Why, limits and source",
-                        )}
-                      </summary>
-                      <p>{x.reason}</p>
-                      <p>
-                        {t("C’est fait quand : ", "Done when: ")}
-                        {x.verify}
-                      </p>
-                      <p>
-                        {t("Limite : ", "Limit: ")}
-                        {x.limits}
-                      </p>
-                      <small>
-                        {x.jurisdiction} ·{" "}
-                        <a href={x.source} target="_blank" rel="noreferrer">
-                          {new URL(x.source).hostname.replace(/^www\./, "")}
-                        </a>{" "}
-                        · {backed(x, en)}
-                      </small>
-                    </details>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        );
-      })}
-    </div>
+    </>
   );
 }

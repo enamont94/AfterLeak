@@ -5,11 +5,14 @@ import { families, taxonomy } from "./taxonomy";
 export const translate = (en: boolean) => (fr: string, eng: string) =>
   en ? eng : fr.replace(/ (?=[?!:;»])|(?<=«) /g, "\u00a0");
 export const labels: Record<Status, [string, string]> = {
-  CONFIRMED_EXPOSURE: ["Exposition déclarée", "Reported exposure"],
-  POSSIBLE_EXPOSURE: ["Exposition possible", "Possible exposure"],
-  EXPLICITLY_EXCLUDED: ["Donnée écartée", "Excluded"],
-  UNKNOWN: ["À préciser", "Unknown"],
-  CONTRADICTORY_INFORMATION: ["Contradiction", "Conflicting statements"],
+  CONFIRMED_EXPOSURE: ["Annoncée touchée", "Reported as affected"],
+  POSSIBLE_EXPOSURE: ["Peut-être touchée", "Perhaps affected"],
+  EXPLICITLY_EXCLUDED: ["Épargnée", "Spared"],
+  UNKNOWN: ["On ne sait pas", "Not known"],
+  CONTRADICTORY_INFORMATION: [
+    "Le texte se contredit",
+    "The text contradicts itself",
+  ],
 };
 export const groupNames = families.map(([fr, en]) => [fr, en]);
 /** Which part of the analysis proposed this. */
@@ -48,6 +51,19 @@ export function why(f: Proposal, en: boolean) {
 export function category(id: string, en: boolean) {
   const item = taxonomy.find((r) => r.id === id);
   return item ? (en ? item.en : item.fr) : id;
+}
+/** Scrolls to a place and gives it the focus. */
+export function reveal(node: Element | null) {
+  if (!(node instanceof HTMLElement)) return;
+  node.closest("details")?.setAttribute("open", "");
+  if (node.tabIndex < 0) node.tabIndex = -1;
+  node.scrollIntoView({
+    block: "start",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+  });
+  node.focus({ preventScroll: true });
 }
 export function download(name: string, content: string, type = "text/plain") {
   const url = URL.createObjectURL(new Blob([content], { type }));

@@ -169,8 +169,8 @@ export function allLetters(
       ),
       when:
         t(
-          "Vous constatez un débit que vous n’avez pas autorisé. Appelez d’abord votre banque. Si vous avez validé le paiement vous-même après une arnaque, ce courrier ne convient pas : expliquez les faits à la banque et portez plainte. ",
-          "You see a payment you did not authorize. Call your bank first. If a scammer led you to approve the payment yourself, this letter does not fit: explain the facts to your bank and report it to the police. ",
+          "Vous constatez un débit que vous n’avez pas autorisé. Appelez d’abord votre banque. Si un escroc vous a amené à valider le paiement, n’envoyez pas ce courrier tel quel : vos droits dépendent des faits. Racontez-les précisément à la banque, portez plainte et demandez conseil à une association de consommateurs. ",
+          "You see a payment you did not authorize. Call your bank first. If a scammer led you to approve the payment, do not send this letter as it is: your rights depend on the facts. Describe them precisely to your bank, report it to the police and ask a consumer association for advice. ",
         ) + (rule.payment?.note ?? rule.paymentNote ?? ["", ""])[L],
       subject: t(
         "Contestation d’une opération non autorisée",

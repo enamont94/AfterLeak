@@ -203,6 +203,14 @@ async function reload(page) {
   await page.reload();
   page.off("dialog", leave);
 }
+/** Opens every folded part of the plan, as someone looking for it would. */
+const unfold = async (page) => {
+  await page.locator(".results").waitFor();
+  await page.evaluate(() => {
+    for (const d of document.querySelectorAll(".results details"))
+      d.open = true;
+  });
+};
 const accept = (page) => page.once("dialog", (d) => d.accept());
 const catalogue = JSON.stringify([
   {
@@ -282,6 +290,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
           "POSSIBLE_EXPOSURE",
         ]);
         await page.locator(".mention summary").first().click();
+        await page.locator(".optional summary").click();
         await page.locator(".personal input").fill("Anaïs");
         await inspect(page, "review");
         await page.locator(".review .primary").click();
@@ -292,18 +301,19 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920])
           "H1",
         );
         await page.locator(".task input").first().check();
-        for (const el of await page.locator(".results details").all())
-          await el.evaluate((d) => (d.open = true));
+        await inspect(page, "short plan");
+        await unfold(page);
         await page.locator("#template").selectOption("access");
         await inspect(page, "plan");
         if (folder && [375, 1280].includes(width))
           await page.screenshot({ path: `${folder}/plan-${width}.png` });
-        await page.locator("[aria-controls=delivery]").click();
-        await page.locator("input[type=email]").fill("invalid");
-        assert.ok(await page.locator("#delivery .primary").isDisabled());
-        const shared = await page.locator("#delivery textarea").inputValue();
-        assert.ok(!shared.includes(mark) && !shared.includes("Anaïs"));
-        await inspect(page, "sharing");
+        // What can leave the page holds neither the message nor the name.
+        const [text] = await Promise.all([
+          page.waitForEvent("download"),
+          page.locator("#save-text").click(),
+        ]);
+        const out = readFileSync(await text.path(), "utf8");
+        assert.ok(!out.includes(mark) && !out.includes("Anaïs"));
         accept(page);
         await page.locator("footer button").click();
         assert.equal(await page.locator("#notice").inputValue(), "");
@@ -337,6 +347,7 @@ checks.doors = () =>
       await page.locator(".results").innerText(),
       /(?:vos données|votre \S+) (?:ont|a) (?:été exposée?s?|fuité)|déclarées?/i,
     );
+    await unfold(page);
     await page.locator("#template").selectOption("access");
     assert.match(
       await page.locator("#letter").inputValue(),
@@ -451,7 +462,7 @@ checks.files = () =>
     );
     await page.locator(".insight li").first().waitFor();
     const found = await page.locator(".insight > ul").innerText();
-    assert.match(found, /Passeport.*déclarée/i);
+    assert.match(found, /Passeport.*annoncée touchée/i);
     assert.match(found, /Mot de passe.*à confirmer/i);
     await give(
       "alerte.eml",
@@ -484,6 +495,7 @@ checks.reader = async () => {
       await inspect(page, "reader offer");
       assert.deepEqual(fetched, []);
       const start = Date.now();
+      await page.locator("#reader summary").click();
       await page.locator("#reader button").click();
       await page
         .getByText("Lecture précise activée")
@@ -519,7 +531,9 @@ checks.reader = async () => {
       // The model can be deleted; the rules then take over.
       await page.goBack();
       await page.locator("#remove-reader").click();
-      await page.locator("#reader button").getByText("Télécharger").waitFor();
+      await page
+        .locator("#reader button", { hasText: "Télécharger" })
+        .waitFor({ state: "attached" });
       assert.ok(
         !(await page.evaluate(() => caches.keys())).some((k) =>
           k.includes("-reader-"),
@@ -538,6 +552,7 @@ checks["reader-repair"] = async () => {
     async ({ page }) => {
       await page.waitForFunction(() => navigator.serviceWorker.controller);
       await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await page.locator("#reader summary").click();
       await page.locator("#reader button").click();
       const ready = page.getByText("Lecture précise activée");
       await ready.waitFor({ timeout: 40000 });
@@ -564,6 +579,7 @@ checks["reader-repair"] = async () => {
       );
       await reload(page);
       await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await page.locator("#reader summary").click();
       await page.locator("#reader button").getByText("Télécharger").click();
       await ready.waitFor({ timeout: 40000 });
     },
@@ -578,6 +594,7 @@ checks.readerless = () =>
         route.fulfill({ body: "altered" }),
       );
       await page.locator("#notice").fill("Votre IBAN a été volé.");
+      await page.locator("#reader summary").click();
       await page.locator("#reader button").click();
       await page
         .getByText("ne correspond pas à celui attendu")
@@ -596,6 +613,7 @@ checks.vault = () =>
     await page.locator(".pick").nth(6).click();
     await page.locator("#protect .primary").click();
     await page.locator(".results").waitFor();
+    await unfold(page);
     await page.locator(".task input").first().check();
     await page.locator("#notes").fill("Appel du 3, dossier SECRET42");
     await page.locator("#template").selectOption("access");
@@ -622,7 +640,7 @@ checks.vault = () =>
     await page.getByText("Phrase incorrecte").waitFor();
     await page.locator("#unlock").fill("une phrase secrète longue");
     await page.locator(".unlock .primary").click();
-    await page.locator("#notes").waitFor();
+    await unfold(page);
     assert.match(await page.locator("#notes").inputValue(), /SECRET42/);
     await page.locator("#template").selectOption("access");
     assert.equal(
@@ -642,7 +660,7 @@ checks.vault = () =>
     await page.getByText("Fichier choisi").waitFor();
     await page.locator("#unlock").fill("une phrase secrète longue");
     await page.locator(".unlock .primary").click();
-    await page.locator("#notes").waitFor();
+    await unfold(page);
   });
 
 // Opening an exported file must not pass for the case saved in the browser.
@@ -653,7 +671,7 @@ checks["two-cases"] = () =>
       await page.locator("[data-door=protect]").click();
       await page.locator(".pick").nth(nth).click();
       await page.locator("#protect .primary").click();
-      await page.locator(".results").waitFor();
+      await unfold(page);
       await page.locator("#passphrase").fill(secret);
     };
     const save = () =>
@@ -682,6 +700,7 @@ checks["two-cases"] = () =>
     await reload(page);
     await choose();
     await page.locator(".unlock .primary").click();
+    await unfold(page);
     await page.locator("#passphrase").fill(secret);
     let asked = "";
     page.once("dialog", async (d) => {
@@ -716,6 +735,7 @@ checks.safety = () =>
       return text;
     };
     const save = async () => {
+      await unfold(page);
       await page.locator("#passphrase").fill("une phrase secrète longue");
       await page.getByRole("button", { name: "Enregistrer sur" }).click();
     };
@@ -746,11 +766,12 @@ checks.safety = () =>
       first,
     );
     // Letters survive a detour through the answers.
+    await unfold(page);
     await page.locator("#template").selectOption("access");
     await page.locator("#letter").fill("Brouillon conservé");
-    await page.getByRole("button", { name: "Modifier mes réponses" }).click();
+    await page.locator("#correct").click();
     await page.locator("#protect .primary").click();
-    await page.locator(".results").waitFor();
+    await unfold(page);
     await page.locator("#template").selectOption("access");
     assert.equal(
       await page.locator("#letter").inputValue(),
@@ -805,6 +826,7 @@ checks.scam = () =>
       "phished",
     );
     await inspect(page, "scam plan");
+    await unfold(page);
     await page.locator("#country").selectOption("US");
     await page.getByText("IdentityTheft.gov").first().waitFor();
   });
@@ -825,6 +847,7 @@ checks.typing = () =>
       await page.evaluate(() => document.activeElement.tagName),
       "H1",
     );
+    await unfold(page);
     await page.locator("#passphrase").click();
     await page.keyboard.type("une phrase secrète longue", { delay: 15 });
     assert.equal(
@@ -842,7 +865,7 @@ checks.passphrase = () =>
       await page.locator("[data-door=protect]").click();
       await page.locator(".pick").first().click();
       await page.locator("#protect .primary").click();
-      await page.locator(".results").waitFor();
+      await unfold(page);
       await page.locator("#passphrase").waitFor();
     };
     await plan();
@@ -870,7 +893,7 @@ checks.passphrase = () =>
     await page.getByText("Phrase incorrecte").waitFor();
     // The same letters, composed differently by another keyboard.
     await open(phrase.normalize("NFD"));
-    await page.locator("#notes").waitFor();
+    await unfold(page);
     // A very long phrase is refused or kept, never cut in silence.
     const long = "mot ".repeat(400).trim();
     await page.locator("#passphrase").fill(long);
@@ -888,7 +911,7 @@ checks.blocked = () =>
     await reload(page);
     await page.locator("[data-door=protect]").click();
     await page.locator("#protect .primary").click();
-    await page.locator(".results").waitFor();
+    await unfold(page);
     await page.locator("#passphrase").fill("une phrase secrète longue");
     await page.getByRole("button", { name: "Enregistrer sur" }).click();
     await page.getByText("a refusé l’enregistrement").waitFor();
@@ -1205,7 +1228,7 @@ checks.english = () =>
       await page.locator(".review .primary").click();
       await page.locator(".results").waitFor();
       const text = await page.locator("main").innerText();
-      assert.doesNotMatch(text, /\b(votre|données|Déclarées|Sous 24)\b/);
+      assert.doesNotMatch(text, /\b(votre|données|Annoncées|Maintenant)\b/);
       await page.locator("header button").click();
       await page.locator("h1", { hasText: "Votre plan" }).waitFor();
       await reload(page);
@@ -1226,7 +1249,7 @@ if (engine === "chromium")
       const early = await page.pdf({ preferCSSPageSize: true });
       await next(page);
       await page.locator(".review .primary").click();
-      await page.locator(".results").waitFor();
+      await unfold(page);
       await page.locator("#notes").fill(secret);
       const plan = await page.pdf({
         preferCSSPageSize: true,
@@ -1248,10 +1271,10 @@ if (engine === "chromium")
       assert.match(body, /Vérifier vos opérations bancaires/);
       assert.match(body, /Fraude bancaire/);
       for (const part of [
-        /Exposition déclarée/,
-        /Données examinées/,
-        /Sur quoi repose chaque ligne/,
-        /méthode et limites/,
+        /Fuite annoncée/,
+        /Annoncées touchées/,
+        /Sur quoi cela repose/,
+        /Méthode et limites/,
         /Chronologie/,
         /Sources/,
       ])
@@ -1343,9 +1366,9 @@ checks["usual-data"] = () =>
     assert.ok((await has("password")) && (await has("reuse")));
     assert.ok((await has("clarify")) && !(await has("phone")));
     const rows = await page.locator("#reviewed").textContent();
-    assert.match(rows, /Déclarées[^É]*Mot de passe/);
-    assert.match(rows, /ÉcartéesAucune/);
-    assert.match(rows, /À préciserPermis de conduire/);
+    assert.match(rows, /Annoncées touchées[^É]*Mot de passe/);
+    assert.doesNotMatch(rows, /Épargnées/);
+    assert.match(rows, /On ne sait pasPermis de conduire/);
     assert.match(
       await page.locator("#reasons").textContent(),
       /ajouté par vous/,
@@ -1356,7 +1379,7 @@ checks["usual-data"] = () =>
     );
     const [text] = await Promise.all([
       page.waitForEvent("download"),
-      page.locator("a[download]").click(),
+      page.locator("#save-text").click(),
     ]);
     const body = readFileSync(await text.path(), "utf8");
     assert.match(body, /partout où il sert/);
@@ -1375,7 +1398,7 @@ async function toPlan(page, text = story) {
     const leaning = q.first().locator("[data-leaning]");
     const spared =
       /n’est pas concernée|was not affected/.test(
-        await q.first().locator("blockquote").innerText(),
+        await page.locator(".asked blockquote").first().innerText(),
       ) && q.first().locator("button", { hasText: /épargnée|spared/ });
     await (
       spared ||
@@ -1390,119 +1413,112 @@ async function toPlan(page, text = story) {
 }
 const boxes = ".task-card input";
 for (const width of [320, 390, 768, 1024, 1440, 1920])
-  checks["board-" + width] = () =>
+  checks["plan-" + width] = () =>
     visit(
       async ({ page }) => {
         await toPlan(page);
-        // The figures come from the plan.
-        const tile = (i) =>
+        // Who said what comes first, with nothing taken for a fact.
+        const count = (s) =>
           page
-            .locator(".tiles dd")
-            .nth(i)
-            .evaluate((n) => n.firstChild.textContent);
-        const total = await page.locator(boxes).count();
-        const matrix = (s) => page.locator(`#data [data-status=${s}]`).count();
-        assert.equal(+(await tile(1)), await matrix("CONFIRMED_EXPOSURE"));
-        assert.equal(+(await tile(2)), await matrix("POSSIBLE_EXPOSURE"));
-        assert.equal(await tile(5), "0/" + total);
-        assert.equal(await matrix("EXPLICITLY_EXCLUDED"), 1);
-        // The level shown is the highest level of the risk cards.
-        const levels = [
-          "Information",
-          "Vigilance",
-          "Modéré",
-          "Élevé",
-          "Prioritaire",
-        ];
-        const cards = await page.locator("#risks summary").allInnerTexts();
-        const top = Math.max(
-          ...cards.map((c) => levels.findIndex((l) => c.includes(l))),
-        );
-        assert.match(
-          await page.locator(".gauge").innerText(),
-          new RegExp(levels[top]),
-        );
-        // Checking an action moves the progress, not the level.
-        const before = await page.locator("#risks").innerText();
-        await page.locator(boxes).nth(1).check();
-        assert.equal(await tile(5), "1/" + total);
-        assert.equal(await page.locator(".blocks [data-on]").count(), 1);
-        assert.equal(await page.locator("#risks").innerText(), before);
-        await page.locator(boxes).nth(1).uncheck();
-        assert.equal(await tile(5), "0/" + total);
-        // The map follows the category chosen, down to its actions.
-        const wires = () => page.locator("#map svg path").count();
-        await page.locator('#map [data-node="data:iban"]').click();
+            .locator(`#reviewed [data-status=${s}]`)
+            .getAttribute("data-count");
+        assert.equal(await count("CONFIRMED_EXPOSURE"), "4");
+        assert.equal(await count("POSSIBLE_EXPOSURE"), "1");
+        assert.equal(await count("EXPLICITLY_EXCLUDED"), "1");
+        // Three actions first. What is to do now is never folded away.
+        assert.equal(await page.locator("#timeline .task-card").count(), 3);
         assert.equal(
           await page
-            .locator('#map [data-node="data:iban"]')
-            .getAttribute("aria-pressed"),
-          "true",
+            .locator("#timeline .task-card")
+            .first()
+            .getAttribute("data-action"),
+          "password",
         );
-        const harms = await page.locator('#map [data-node^="harm:"]').count();
         assert.equal(
-          await page.locator('#map [data-node^="risk:"]').count(),
-          harms,
+          await page.locator("#later .stage").first().getAttribute("open"),
+          "",
         );
-        if (width >= 1024) assert.ok((await wires()) >= harms * 2);
-        await page.locator('#map [data-node="action:bank"]').click();
-        await page.locator('[data-action="bank"]').waitFor();
-        // The matrix shows the passage behind each answer.
-        await page.locator("#data [data-status=EXPLICITLY_EXCLUDED]").click();
-        const detail = await page.locator("#data .detail").innerText();
-        assert.match(detail, /carte bancaire n’est pas concernée/);
+        assert.equal(await page.locator("#impostor").count(), 1);
+        assert.match(await page.locator("#impostor").innerText(), /IBAN/);
+        // No score, no percentage, no chart.
+        assert.doesNotMatch(
+          await page.locator(".results").innerText(),
+          /\d\s?%|Élevé|Prioritaire|score/,
+        );
+        await inspect(page, "plan " + width);
+        // The passage behind each answer, on request.
+        await page.locator("#reasons summary").click();
         assert.match(
-          detail,
-          /Proposé\s:\s+aucune, à vous de juger · analyse intégrée/,
+          await page.locator('#reasons [data-of="card"]').innerText(),
+          /carte bancaire n’est pas concernée/,
         );
-        await inspect(page, "board " + width);
         if (folder)
           await page.screenshot({
-            path: `${folder}/board-${width}.png`,
+            path: `${folder}/plan-full-${width}.png`,
             fullPage: true,
           });
       },
       { viewport: { width, height: 900 } },
     );
-checks["board-filters"] = () =>
+// A sentence that spares an item, left unanswered: it is said, and what is
+// exposed still comes first.
+checks["plan-unanswered"] = () =>
   visit(async ({ page }) => {
-    await toPlan(page);
-    const total = await page.locator(boxes).count();
-    const seen = () => page.locator(".task-card:visible").count();
-    await page.locator("#filter-data").selectOption("iban");
-    const few = await seen();
-    assert.ok(few > 0 && few < total);
-    assert.match(
-      await page.locator(".filtered").innerText(),
-      /PDF les contient toutes/,
-    );
-    // Whatever the filter, paper holds the whole plan.
-    await page.emulateMedia({ media: "print" });
-    assert.equal(await seen(), total);
-    await page.emulateMedia({ media: "screen" });
-    await page.locator("#filter-data").selectOption("");
-    // "To do" hides finished actions, without making one vanish when checked.
-    await page.locator(boxes).first().check();
-    await page.locator("#filter-state").selectOption("open");
-    assert.equal(await seen(), total - 1);
-    await page.locator(boxes).nth(2).check();
-    assert.equal(await seen(), total - 1);
-    await page.locator("#filter-state").selectOption("all");
-    await page.locator(boxes).first().uncheck();
-    assert.equal(await page.locator(boxes + ":checked").count(), 1);
-    await page.locator("#sort").selectOption("theme");
-    assert.equal(await seen(), total);
-    await page.locator("#timeline", { hasText: "Banque" }).waitFor();
+    await page
+      .locator("#notice")
+      .fill(
+        "Votre IBAN a été copié. Votre mot de passe et votre carte bancaire ne sont pas concernés.",
+      );
+    await next(page);
+    // One sentence, shown once, with one answer per item.
+    assert.equal(await page.locator(".asked").count(), 1);
+    assert.equal(await page.locator(".waiting .mention").count(), 2);
+    await page.locator(".review .primary").click();
+    await page.locator("#unanswered", { hasText: "Mot de passe" }).waitFor();
+    const first = () =>
+      page.locator(".task-card").first().getAttribute("data-action");
+    assert.equal(await first(), "bank");
+    assert.equal(await page.locator('[data-action="doubt"]').count(), 1);
+    await page.locator("#correct").click();
+    for (const _ of [1, 2])
+      await page
+        .locator(".waiting button", { hasText: "épargnée" })
+        .first()
+        .click();
+    await page.locator(".review .primary").click();
+    await page.locator(".results").waitFor();
+    assert.equal(await page.locator("#unanswered").count(), 0);
+    assert.equal(await page.locator('[data-action="doubt"]').count(), 0);
+    assert.equal(await first(), "bank");
   });
-checks["board-anchors"] = () =>
+// Questions appear only when they can change something.
+checks["plan-questions"] = () =>
+  visit(async ({ page }) => {
+    await page.locator("#notice").fill("Votre adresse postale a été volée.");
+    await next(page);
+    const asks = (words) => page.getByText(words).count();
+    assert.equal(await asks("mot de passe concerné ailleurs"), 0);
+    assert.equal(await asks("carte est déjà bloquée"), 0);
+    // Always there: what is happening now comes before what leaked.
+    assert.equal(await asks("J’ai cliqué, répondu"), 1);
+    assert.equal(await asks("Je constate une opération"), 1);
+    await page.locator("[data-pick=password] input").check();
+    assert.equal(await asks("mot de passe concerné ailleurs"), 1);
+  });
+checks["plan-anchors"] = () =>
   visit(async ({ page }) => {
     // Section links once sent people back to the home page.
     await page.locator('header a[href="#faq"]').click();
     await page.waitForTimeout(100);
     await page.locator("#notice").waitFor();
     await toPlan(page);
-    await page.getByRole("button", { name: /Voir toutes les actions/ }).click();
-    for (const b of await page.locator(".jump button").all()) await b.click();
+    await unfold(page);
+    // The letter of an action opens on that letter.
+    await page
+      .getByRole("button", { name: /courrier prêt à compléter/ })
+      .first()
+      .click();
+    await page.locator("#letter").waitFor();
     await page.evaluate(() => (location.hash = "#timeline"));
     await page.waitForTimeout(100);
     await page.locator("#timeline").waitFor();
@@ -1510,7 +1526,7 @@ checks["board-anchors"] = () =>
     await page.goBack();
     await page.locator(".review").waitFor();
   });
-checks["board-prevention"] = () =>
+checks["plan-prevention"] = () =>
   visit(async ({ page }) => {
     await page.locator("[data-door=protect]").click();
     for (const n of ["E-mail", "Mot de passe", "IBAN"])
@@ -1522,18 +1538,13 @@ checks["board-prevention"] = () =>
         .check();
     await page.locator("#protect .primary").click();
     await page.locator(".results").waitFor();
-    const body = await page.locator("main").innerText();
     assert.doesNotMatch(
-      body,
-      /Déclarées exposées|Exposition déclarée|sont exposés|a été exposé|compte concerné/,
+      await page.locator("main").innerText(),
+      /Annoncées touchées|Fuite annoncée|sont exposés|a été exposé|compte concerné|peut connaître/,
     );
-    assert.equal(await page.locator(".gauge").count(), 0);
-    assert.equal(await page.locator("#data [data-status]").count(), 0);
+    assert.equal(await page.locator("#reviewed").count(), 0);
     // Back to where those answers were given, still ticked.
-    await page
-      .getByRole("button", { name: /Modifier/ })
-      .first()
-      .click();
+    await page.locator("#correct").click();
     await page.locator("#protect").waitFor();
     assert.equal(await page.locator("#protect input:checked").count(), 3);
     // "I think my data has leaked": possible, never declared, with its advice.
@@ -1543,14 +1554,12 @@ checks["board-prevention"] = () =>
       .click();
     await page.locator(".review .primary").click();
     await page.locator(".results").waitFor();
+    const row = (s) => page.locator(`#reviewed [data-status=${s}]`);
     assert.equal(
-      await page.locator("#data [data-status=POSSIBLE_EXPOSURE]").count(),
-      3,
+      await row("POSSIBLE_EXPOSURE").getAttribute("data-count"),
+      "3",
     );
-    assert.equal(
-      await page.locator("#data [data-status=CONFIRMED_EXPOSURE]").count(),
-      0,
-    );
+    assert.equal(await row("CONFIRMED_EXPOSURE").count(), 0);
     for (const id of ["password", "bank"])
       assert.equal(await page.locator(`[data-action="${id}"]`).count(), 1, id);
     // "Clear all" leaves nothing ticked on the first page.
@@ -1560,38 +1569,41 @@ checks["board-prevention"] = () =>
     await page.locator("#protect").waitFor();
     assert.equal(await page.locator("#protect input:checked").count(), 0);
   });
-for (const motion of ["no-preference", "reduce"])
-  checks["board-motion-" + motion] = () =>
-    visit(
-      async ({ page }) => {
-        await page.waitForTimeout(motion === "reduce" ? 0 : 2600);
-        await toPlan(page);
-        const running = () =>
-          page.evaluate(() =>
-            document
-              .getAnimations()
-              .filter((a) => a.effect?.target?.closest(".results"))
-              .map((a) => a.effect.getTiming())
-              .map(({ duration, delay }) => [duration, delay]),
-          );
-        await page.locator('#map [data-node="data:iban"]').click();
-        const map = await running();
-        await page.locator(boxes).first().check();
-        const check = await running();
-        if (motion === "reduce") {
-          assert.deepEqual(map, []);
-          assert.deepEqual(check, []);
-          return;
-        }
-        assert.ok(map.length && check.length);
-        for (const [duration, delay] of [...map, ...check]) {
-          assert.ok(duration <= 350, "duration " + duration);
-          assert.ok(delay <= 400, "delay " + delay);
-        }
-      },
-      { reducedMotion: motion },
-    );
-checks["board-export"] = () =>
+// The reminders say nothing about what happened; the card prints alone.
+checks["plan-keep"] = () =>
+  visit(async ({ page, external }) => {
+    await toPlan(page);
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator("#remind").click(),
+    ]);
+    assert.equal(file.suggestedFilename(), "rappels.ics");
+    const ics = readFileSync(await file.path(), "utf8");
+    assert.equal(ics.match(/BEGIN:VEVENT/g).length, 2);
+    assert.doesNotMatch(ics, /IBAN|fuite|banque/i);
+    await page.evaluate(() => {
+      window.print = () => {
+        const seen = (s) =>
+          [...document.querySelectorAll(s)].filter((e) => e.checkVisibility())
+            .length;
+        window.printed = { rule: document.documentElement.dataset.print, seen };
+      };
+    });
+    await page.locator("#print-card").click();
+    assert.equal(await page.evaluate(() => window.printed.rule), "card");
+    await page.emulateMedia({ media: "print" });
+    const visible = (s) =>
+      page
+        .locator(s)
+        .evaluateAll((l) => l.filter((e) => e.checkVisibility()).length);
+    assert.equal(await visible(".task-card"), 1);
+    assert.equal(await visible("#impostor"), 1);
+    await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+    assert.ok((await visible(".task-card")) > 5);
+    await page.emulateMedia({ media: "screen" });
+    assert.deepEqual(external, []);
+  });
+checks["plan-export"] = () =>
   visit(async ({ page }) => {
     await toPlan(page);
     const blocked = () =>
@@ -1599,6 +1611,7 @@ checks["board-export"] = () =>
         () => !dispatchEvent(new Event("beforeunload", { cancelable: true })),
       );
     assert.ok(await blocked());
+    await unfold(page);
     await page.locator("#passphrase").fill("une phrase assez longue");
     const file = page.waitForEvent("download");
     await page
@@ -1612,9 +1625,9 @@ checks["board-export"] = () =>
     // The text version follows the plan, boxes included.
     const [text] = await Promise.all([
       page.waitForEvent("download"),
-      page.locator("a[download]").click(),
+      page.locator("#save-text").click(),
     ]);
-    assert.equal(text.suggestedFilename(), "AfterLeak.txt");
+    assert.equal(text.suggestedFilename(), "plan.txt");
     const body = readFileSync(await text.path(), "utf8");
     assert.match(body, /IBAN/);
     assert.match(body, /Pays où vous vivez : France/);

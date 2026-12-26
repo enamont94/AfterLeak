@@ -13,15 +13,13 @@ export function displayName(raw: string) {
     .replace(/ +/g, " ")
     .slice(0, 32);
 }
-export function report(en: boolean, rows: Row[], name: string, situation = "") {
-  const who = displayName(name);
+/** The plan as text, to copy or keep. The person's name is never in it. */
+export function report(en: boolean, rows: Row[], situation = "") {
   const subject = en
     ? "AfterLeak — Your action plan"
     : "AfterLeak — Votre plan d’action";
-  const greeting = (en ? "Hello" : "Bonjour") + (who ? " " + who : "") + ",";
   const completed = rows.filter((r) => r.checked).length;
-  const body = [
-    greeting,
+  return [
     subject + " (" + completed + "/" + rows.length + ")",
     ...(situation ? [situation] : []),
     ...rows.map(
@@ -37,29 +35,7 @@ export function report(en: boolean, rows: Row[], name: string, situation = "") {
       ? "Based on your selections. This does not confirm a breach."
       : "Plan basé sur votre sélection. Il ne confirme pas une fuite.",
   ].join("\n\n");
-  return { subject, body };
 }
-// Keep the address separate from the body and prohibit extra recipients or headers.
-export function draft(address: string, subject: string, body: string) {
-  const to = address.trim();
-  if (
-    to &&
-    (to.length > 254 ||
-      !/^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(
-        to,
-      ))
-  )
-    return null;
-  return (
-    "mailto:" +
-    to +
-    "?subject=" +
-    encodeURIComponent(subject.replace(/[\r\n]/g, "")) +
-    "&body=" +
-    encodeURIComponent(body.replace(/\n/g, "\r\n"))
-  );
-}
-
 /** What the PDF also shows: country, data by status, risks, limits, sources. */
 export function details(
   en: boolean,

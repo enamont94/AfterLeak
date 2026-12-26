@@ -31,8 +31,8 @@ const gdpr: Reference = {
   seen: "page",
 };
 const month: Pair = [
-  "dans les meilleurs délais et au plus tard un mois après réception (article 12.3, délai qui peut être prolongé de deux mois si vous m’en expliquez les raisons)",
-  "without undue delay and within one month of receipt (Article 12(3), which you may extend by two months if you tell me why)",
+  "dans les meilleurs délais et au plus tard un mois après réception (article 12.3, délai qui peut être prolongé de deux mois si la demande est complexe ou si vous en recevez beaucoup, à condition de m’en expliquer les raisons)",
+  "without undue delay and within one month of receipt (Article 12(3), which you may extend by two months for a complex request or a high number of requests, if you tell me why)",
 ];
 export const laws: Record<Country, Law> = {
   XX: {

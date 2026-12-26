@@ -13,6 +13,8 @@ export function Letters({
   facts,
   edited,
   edit,
+  id,
+  pick,
 }: {
   en: boolean;
   law: Country;
@@ -21,11 +23,13 @@ export function Letters({
   facts: { bank: boolean; notice: boolean };
   edited: Drafts;
   edit: (d: Drafts) => void;
+  /** The chosen template: an action can open its own. */
+  id: LetterId | "";
+  pick: (id: LetterId | "") => void;
 }) {
   const t = translate(en);
   const letters = allLetters(en, law, situation, facts);
   const rule = laws[law];
-  const [id, pick] = useState<LetterId | "">("");
   const [status, setStatus] = useState("");
   const letter = letters.find((l) => l.id === id);
   // Drafts made before laws could be chosen keep their short key.
@@ -33,8 +37,7 @@ export function Letters({
   const body = edited[key] ?? letter?.body ?? "";
   const missing = (body.match(/\[[^\]\n]+\]/g) ?? []).length;
   return (
-    <div id="letters" className="tools">
-      <h2>{t("Modèles de courriers", "Letter templates")}</h2>
+    <div id="letters">
       <p>
         {t(
           "Complétez les crochets, puis envoyez vous-même. AfterLeak n’envoie rien. Vos modifications restent dans le dossier.",

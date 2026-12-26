@@ -60,7 +60,7 @@ const pixels = letters.map((rows, i) =>
 );
 export function Brand() {
   return (
-    <strong aria-label="AfterLeak">
+    <strong role="img" aria-label="AfterLeak">
       <svg aria-hidden="true" width="34" height="30" viewBox="0 0 34 30">
         <path
           fill="currentColor"

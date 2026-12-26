@@ -8,7 +8,6 @@
 .results p {
   text-align: left;
 }
-.results .report-summary > p,
 .results .report-date {
   text-align: center;
   text-wrap: balance;
@@ -33,48 +32,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.results .report-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 32px 0 14px;
-  padding: 24px 0;
-  border-block: 1px solid #444;
-}
-.report-stats > div + div {
-  padding-left: 20px;
-  border-left: 1px solid #444;
-}
-.report-stats progress {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: 8px;
-  margin-top: 8px;
-}
-.report-value {
-  font-size: clamp(24px, 4vw, 36px);
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-  margin-top: 5px;
-}
-.results .next-action {
-  border: 1px solid #3e3e42;
-  border-radius: 20px;
-  padding: clamp(18px, 4vw, 32px);
-  background: #161618;
-  margin-top: 28px;
-}
-.results .next-action h2 {
-  margin: 10px 0;
-  letter-spacing: -0.035em;
-}
-.results .next-action a {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 15px;
-}
 .results .situation {
   border-radius: 0;
   border-left: 2px solid #8a8a90;
@@ -88,36 +45,6 @@
 .results blockquote {
   overflow-wrap: anywhere;
 }
-.results .exposure dl {
-  margin: 0;
-}
-.results .exposure dl div {
-  display: grid;
-  grid-template-columns: minmax(105px, 26%) 1fr;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #343438;
-  break-inside: avoid;
-}
-.results .exposure dt {
-  color: #bbb;
-}
-.results .exposure dd {
-  margin: 0;
-}
-.results .exposure dl + p {
-  padding: 16px 0;
-}
-.results .exposure ul {
-  padding-left: 20px;
-}
-.results .exposure li {
-  padding: 3px 0;
-}
-.results .risk summary {
-  font-size: 18px;
-}
-.results .next-action ul,
 .results .task-text ul {
   padding-left: 20px;
   margin: 8px 0;
@@ -165,46 +92,16 @@
   margin: 5px 0;
   color: #ededed;
 }
-.results .task-text .task-reason,
 .results .task-text small {
   color: #bcbcc1;
   font-size: 14px;
 }
-.results .task-text .task-check {
-  margin: 10px 0;
-}
 .results .task-card:has(:checked) .task-text p {
   color: #b8b8ba;
 }
-.results .report-end {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
-}
 @media (max-width: 480px) {
-  .results .exposure dl div {
-    display: block;
-  }
-  .results .exposure dt {
-    font-size: 14px;
-    margin-bottom: 4px;
-  }
   .results .task-text {
     padding: 0;
-  }
-  .results .report-stats {
-    gap: 8px;
-  }
-  .results .report-stats > div + div {
-    padding-left: 10px;
-  }
-  .results .report-stats small {
-    font-size: 13px;
-  }
-  .results .report-value {
-    font-size: 21px;
   }
 }
 @media print {
@@ -262,11 +159,7 @@
     break-inside: avoid;
   }
   .results .screen-only,
-  .results .delivery,
-  .results .report-end,
-  .results .next-action a,
-  .results .task input,
-  .results progress {
+  .results .task input {
     display: none !important;
   }
   .results * {
@@ -284,35 +177,16 @@
     margin: 9mm 0 4mm;
     break-after: avoid;
   }
-  .results .report-summary > p,
   .results .report-date {
     text-align: left;
   }
   .results .report-date {
     margin-top: 9mm;
   }
-  .results .report-stats {
-    margin: 7mm 0 4mm;
-    padding: 7mm 0;
-  }
-  .results .report-value {
-    font-size: 23pt;
-  }
   .results .report-caption,
   .results small,
   .results .report-date {
     font-size: 10pt;
-  }
-  .results .next-action {
-    background: none;
-    border: 0;
-    border-left: 3pt solid currentColor !important;
-    padding: 2mm 0 2mm 6mm;
-    border-radius: 0;
-    margin: 10mm 0 9mm;
-  }
-  .results .next-action h2 {
-    margin: 3mm 0;
   }
   .results .print-only li {
     padding: 1mm 0;
@@ -326,16 +200,8 @@
   .results h3 {
     break-after: avoid;
   }
-  .results .exposure h2:first-child,
   .results #timeline h2:first-child {
     margin-top: 0;
-  }
-  .results .exposure dl div {
-    display: grid;
-    padding: 3mm 0;
-  }
-  .results .exposure li {
-    break-inside: avoid;
   }
   .results .stage h3 {
     break-after: avoid;
@@ -360,11 +226,9 @@
   .results .task-text {
     padding: 0;
   }
-  .results .task-text p,
-  .results .task-text .task-check {
+  .results .task-text p {
     margin: 1.5mm 0;
   }
-  .results .task-text .task-reason,
   .results .task-text small {
     font-size: 9.5pt;
   }
@@ -382,5 +246,164 @@
   }
   html:lang(en) body:not(:has(.results)) header::after {
     content: "Create a plan before printing.";
+  }
+}
+
+.results .panel,
+.results .situation {
+  max-width: none;
+  border: 1px solid #343438;
+  border-radius: 18px;
+  background: #121214;
+  box-shadow: none;
+  padding: clamp(16px, 3vw, 28px);
+  margin: 18px 0 0;
+  scroll-margin-top: 20px;
+}
+.results .situation {
+  border-left: 4px solid #fff;
+}
+.results :is(.panel, .situation) > h2 {
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+.results .situation p {
+  margin: 0 0 8px;
+}
+.results dl {
+  margin: 14px 0;
+}
+.results dl div {
+  display: grid;
+  grid-template-columns: minmax(120px, 32%) 1fr;
+  gap: 4px 14px;
+  padding: 9px 0;
+  border-top: 1px solid #343438;
+  break-inside: avoid;
+}
+.results dt {
+  color: #c4c4c8;
+}
+.results dd {
+  margin: 0;
+  font-weight: 600;
+}
+.results [data-status="EXPLICITLY_EXCLUDED"] dd,
+.results [data-status="UNKNOWN"] dd {
+  font-weight: 400;
+}
+.results button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 16px;
+}
+.results :is(#correct, #print-card) {
+  border: 1px solid #77777d;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 15px;
+}
+.results .panel details,
+.results .situation details {
+  border: 0;
+  border-top: 1px solid #343438;
+  padding: 6px 0;
+  margin-top: 10px;
+}
+.results .panel summary,
+.results .situation summary {
+  min-height: 44px;
+  align-content: center;
+}
+.results .task-text details {
+  border: 0;
+  margin: 0;
+}
+.results .stage > summary {
+  font-size: 18px;
+}
+.results .stage > summary small {
+  display: inline;
+  margin-left: 10px;
+}
+.results .task-card:last-of-type {
+  border-bottom: 0;
+}
+.results h3 {
+  margin: 0;
+  font-weight: 500;
+}
+.results .when {
+  color: #fff;
+  font-weight: 650;
+}
+.results .enough:empty {
+  display: none;
+}
+.results .enough {
+  border-left: 3px solid #fff;
+  padding-left: 12px;
+}
+.results .say {
+  margin: 14px 0;
+  padding: 12px 16px;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  font-size: 19px;
+  color: #fff;
+}
+.results strong {
+  display: inline;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+.results .tools {
+  margin-top: 10px;
+}
+.results #risks li {
+  margin-bottom: 12px;
+}
+/* Safari's engine lets a long chosen option widen the page. */
+.results .scope {
+  overflow: clip;
+  padding: 4px;
+  margin-inline: -4px;
+}
+@media (max-width: 480px) {
+  .results dl div {
+    display: block;
+  }
+  .results .toolbar button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+@media print {
+  .results :is(.panel, .situation) {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin-top: 6mm;
+  }
+  .results .situation {
+    border-left: 2pt solid;
+    padding-left: 5mm;
+  }
+  .results .tools {
+    display: none !important;
+  }
+  /* The action about callers can be printed alone, to keep near the phone. */
+  html[data-print="card"] .results > :not(:has(#impostor)),
+  html[data-print="card"] .panel:has(#impostor) > :not(:has(#impostor)),
+  html[data-print="card"] .stage > :not(:has(#impostor)),
+  html[data-print="card"] .task-card:has(#impostor) .task-text > details {
+    display: none !important;
+  }
+  html[data-print="card"] .results {
+    font-size: 15pt;
   }
 }
