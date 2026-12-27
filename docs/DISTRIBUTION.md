@@ -36,7 +36,7 @@ A request for criticism, not for support. Never name an organization as a partne
 >
 > Je développe AfterLeak, un outil libre et gratuit qui aide un particulier à comprendre une notification de fuite et à agir dans le bon ordre. Le texte reste sur son appareil : https://afterleak.vercel.app/
 >
-> C’est une bêta. Sur 869 expositions de notifications fictives, elle en manque 39, et aucun professionnel n’a encore relu ses conseils.
+> C’est une bêta. Sur 508 expositions de notifications fictives, elle en manque 44, et aucun professionnel n’a encore relu ses conseils.
 >
 > [Question propre à l’organisme.] Vingt minutes suffisent. Une critique défavorable m’est utile, et je ne citerai pas votre nom sans votre accord écrit.
 >
@@ -50,7 +50,7 @@ A request for criticism, not for support. Never name an organization as a partne
 >
 > I develop AfterLeak, a free and open source tool that helps people understand a breach notice and act in the right order. The text stays on their device: https://afterleak.vercel.app/
 >
-> It is a beta. On 869 exposures in fictional notices it misses 39, and no professional has reviewed its advice yet.
+> It is a beta. On 508 exposures in fictional notices it misses 44, and no professional has reviewed its advice yet.
 >
 > [Question for this organization.] Twenty minutes are enough. Unfavorable feedback is useful, and I will not quote your name without your written consent.
 >

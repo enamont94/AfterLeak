@@ -40,6 +40,17 @@ A child's data: the plan says that parents, as a rule, make requests for the chi
 
 The FTC site refused automated reading during this check.
 
+## Added since 0.9
+
+An AI agent read these pages on 26 December 2026. No professional did.
+
+- US disputes and deadlines: Consumer Financial Protection Bureau pages.
+- Each country now shows its own page where one was read. Where none was, the action keeps the French or American page, or says that it is common practice.
+- Marked as common practice, without a direct source: health reimbursements, security questions, doubtful data, account alerts, Canadian credit alerts, the US identity PIN, health claims, French tax account, warning relatives (some of these cite a related page).
+- **Not readable from our test environment, so not claimed:** irs.gov, identitytheft.gov, usa.gov, gov.uk, cifas.org.uk, impots.gouv.fr, medicare.gov and the Canadian Anti-Fraud Centre. A person must open them.
+
+Of 53 actions, the cited page covers 31 in full and 13 in part. The other 9 say they have no direct source.
+
 ## First check, before 0.8.2
 
 |                     | Checked | Backed by the page |      Partly | Not covered by the page | Page not readable or fact not found |

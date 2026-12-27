@@ -173,6 +173,20 @@ export function stance(raw: string): "against" | "unsure" | "with" | null {
     )
   )
     return "against";
+  // Negated protection is exposure, not exclusion: "your bank details
+  // were not spared", "votre IBAN n'a pas été épargné", "not unaffected".
+  if (
+    /(?:(?<!\p{L})(?:pas|not|never|jamais|non)(?!\p{L})|n['’]t)(?:\s+\p{L}+){0,3}?\s+(?:épargn|spared|unaffected|intact)/iu.test(
+      raw,
+    ) &&
+    // Not a contrast, hedge, hypothesis or reported claim: those keep
+    // their own reading elsewhere and must not flip the whole sentence.
+    !/(?<!\p{L})(?:mais|but|however|cependant|en revanche|not only|pas seulement|may|might|peut-être|necessarily|nécessairement|disait|prétend|claimed|said)(?!\p{L})/iu.test(
+      raw,
+    ) &&
+    !/^\s*(?:si|if)(?!\p{L})/iu.test(raw)
+  )
+    return "with";
   return null;
 }
 

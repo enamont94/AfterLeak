@@ -1,0 +1,45 @@
+FUITE DE DONNÉES : QUE FAIRE ? (France)
+
+D'ABORD, POUR TOUS
+1. Vérifiez l'annonce en passant par le site ou le numéro officiel de l'organisme, jamais par le lien du message. Demandez-lui quelles données sont concernées.
+2. Gardez le message et notez la date.
+3. Attendez-vous à des arnaques crédibles (SMS, appel, e-mail), pendant des mois. Ne donnez jamais un code, un mot de passe ou un numéro de carte. En cas de doute, raccrochez et rappelez le numéro officiel.
+4. Méfiez-vous de ceux qui proposent d'effacer vos données ou de récupérer votre argent.
+Puis suivez uniquement les rubriques qui vous concernent.
+
+MOT DE PASSE
+- Aujourd'hui : changez-le, ainsi que partout où vous l'utilisiez. Commencez par votre boîte e-mail, puis banque, impôts, Ameli.
+- Activez la double authentification (application ou clé d'accès de préférence au SMS), déconnectez les autres appareils, vérifiez l'adresse de récupération et les règles de transfert d'e-mails.
+
+E-MAIL, TÉLÉPHONE, ADRESSE POSTALE
+- Inutile de changer d'adresse ou de numéro. Redoublez de prudence.
+- SMS frauduleux : transférez-le au 33700.
+- Perte soudaine de réseau mobile : appelez immédiatement votre opérateur (vol possible de carte SIM), puis votre banque.
+
+IBAN / RIB
+- Vos prélèvements : vérifiez les opérations et la liste des créanciers autorisés, activez les alertes. Demandez à votre banque de bloquer ou de n'autoriser que certains créanciers.
+- Prélèvement non autorisé : contestez-le sans tarder (maximum 13 mois) et demandez le remboursement.
+
+CARTE BANCAIRE (numéro complet, date, cryptogramme)
+- Faites opposition tout de suite (banque, application, ou 0 892 705 705, service payant).
+- Débit inconnu : contestez auprès de la banque (13 mois en Europe, 70 jours en général hors Espace économique européen). Carte toujours en main et achat en ligne : déclarez-le sur Perceval (service-public.gouv.fr).
+- Seuls les 4 derniers chiffres ont fuité : surveillez, pas d'opposition nécessaire.
+
+PIÈCE D'IDENTITÉ (copie ou numéro)
+- Conservez la preuve de la fuite. La carte n'est pas perdue : ne la déclarez pas volée par réflexe.
+- Surveillez courriers de crédit ou de banque inconnus. Au moindre signe : plainte (commissariat ou gendarmerie), puis demande FICOBA (impots.gouv.fr, espace particulier, « Autres services ») et vérification auprès de la Banque de France (FICP).
+- À l'avenir, envoyez des copies filigranées (filigrane.beta.gouv.fr).
+
+NUMÉRO DE SÉCURITÉ SOCIALE, SANTÉ
+- Le numéro ne se change pas. Méfiez-vous des faux messages Ameli, mutuelle ou « carte Vitale à renouveler ».
+- Vérifiez vos remboursements sur votre compte Ameli ; signalez tout acte inconnu à votre caisse.
+- Chantage à partir de données de santé : ne payez pas, déposez plainte.
+
+NUMÉRO FISCAL
+- Surveillez votre espace impots.gouv.fr (coordonnées bancaires, messages). Aucun remboursement ne se réclame par un lien reçu.
+
+SI UNE FRAUDE A EU LIEU
+Banque d'abord, puis plainte. Aide : 17Cyber (17cyber.gouv.fr) ; Info Escroqueries 0 805 805 817 (gratuit).
+
+VOS DROITS
+Vous pouvez demander à l'organisme ce qui a fuité et la suppression des données devenues inutiles. Sans réponse après un mois : plainte à la CNIL.

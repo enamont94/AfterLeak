@@ -33,7 +33,7 @@ No loss with the precise reader. Without it, the 120 fictional notices lose half
 | Passphrase cut short on a slow device | `passphrase`                                                                    |
 | Case saved by 0.6 no longer opens     | `case.test.mjs`, a real 0.6 file                                                |
 | Filter hides actions from the PDF     | `board-filters`                                                                 |
-| Checked box lowers a level            | `dashboard.test.mjs`, `board-*`                                                 |
+| Checked box lowers a level            | removed with the dashboard: no level is shown                                   |
 | Swapped negations, 30 sentences       | `audit.test.mjs`                                                                |
 | Prevention speaks of exposure         | `audit.test.mjs`, `risk.test.mjs`, `board-prevention`                           |
 | Text that freezes the page            | `analysis-away`, `audit.test.mjs`, `engine.test.mjs`                            |

@@ -64,8 +64,8 @@ export function Lookup({
       <h3>{t("1. Votre adresse e-mail", "1. Your email address")}</h3>
       <p>
         {t(
-          "Ces services officiels la cherchent dans les fuites connues. Vous la saisissez chez eux : AfterLeak ne la voit pas.",
-          "These official services look it up in known breaches. You enter it on their site: AfterLeak never sees it.",
+          "Ces services reconnus, mais non officiels, la cherchent dans les fuites connues. Vous la saisissez chez eux : AfterLeak ne la voit pas.",
+          "These well-known, unofficial services look it up in known breaches. You enter it on their site: AfterLeak never sees it.",
         )}
       </p>
       <div className="toolbar">

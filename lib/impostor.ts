@@ -4,7 +4,7 @@ import { taxonomy } from "../taxonomy.ts";
  * nobody recites them, and the plan deals with them first.
  */
 const mute = new Set(
-  "password hash token session refresh apikey privatekey totp recovery passkey otp cvv pin question".split(
+  "password hash token session refresh apikey privatekey totp recovery passkey otp cvv pin question mac logs".split(
     " ",
   ),
 );

@@ -1386,7 +1386,7 @@ checks["usual-data"] = () =>
     assert.match(body, /ne savez pas si d’autres données/);
   });
 
-// The dashboard. Every figure is compared with the plan on the page.
+// The plan: short first, complete below.
 const story =
   "Votre nom, votre adresse e-mail, votre numéro de téléphone et votre IBAN ont été volés. Votre mot de passe a pu être consulté. Votre carte bancaire n’est pas concernée.";
 async function toPlan(page, text = story) {

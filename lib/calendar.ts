@@ -29,8 +29,8 @@ export function reminders(en: boolean, created: string, now = new Date()) {
     .filter(({ at }) => at > now);
   const title = en ? "Personal check-up" : "Faire le point";
   const text = en
-    ? "Open your AfterLeak plan again: check your statements and your mail, then tick what is done. Suggested date, not a legal deadline: move it if you like."
-    : "Rouvrez votre plan AfterLeak : relisez vos relevés et votre courrier, puis cochez ce qui est fait. Date conseillée, pas un délai légal : déplacez-la si besoin.";
+    ? "Check your bank statements, your mail and the devices signed in to your accounts. If you kept your AfterLeak plan, go through what is left. Suggested date, not a legal deadline: move it if you like."
+    : "Relisez vos relevés bancaires, votre courrier et les appareils connectés à vos comptes. Si vous avez gardé votre plan AfterLeak, reprenez ce qui reste. Date conseillée, pas un délai légal : déplacez-la si besoin.";
   const file = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",

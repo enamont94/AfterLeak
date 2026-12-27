@@ -18,7 +18,7 @@ You received a breach notice, or you wonder if your data leaked? AfterLeak helps
 | **Has my data leaked?**      | Links to official email searches. Finds a company in the public Have I Been Pwned list. Checks a password without sending it.                                                      |
 | **I want to protect myself** | Builds a plan from the data you select.                                                                                                                                            |
 
-You then get a dashboard: what to do first, why, and how far you are. It links each piece of data to its risks and to the actions that limit them. A PDF, letter templates, notes and an optional encrypted case file come with it.
+You then get a short plan: what the message says, your first three actions, then the rest in order. Each action gives its reason, its limits and its source. You can print it, keep a card for calls that quote your data, add two neutral reminders to your calendar, and use letter templates and an optional encrypted case file.
 
 A company in the list does not mean your data was taken. The email searches open other sites: AfterLeak never receives your address.
 
@@ -26,9 +26,7 @@ A company in the list does not mean your data was taken. The email searches open
 | -------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
 | ![Home page with three entry points](docs/media/home-1280.png) | ![Review page asking to confirm one item](docs/media/review-375.png) | ![Action plan on a phone](docs/media/plan-375.png) |
 
-![Dashboard on a computer: first action, key figures, priority level](docs/media/plan-1280.png)
-
-![Map linking a password to threats, consequences and actions](docs/media/map-1280.png)
+![Plan on a computer: what the message says, then three first actions](docs/media/plan-1280.png)
 
 **Experimental:** the precise reader and the scam warning.
 
@@ -45,7 +43,7 @@ On 178 notices the engine had never seen, sealed before the test and read once:
 Our goal is 95%. **It is not met** ([details](docs/BENCHMARK_RESULTS.md)).
 
 - **It does not see everything:** 44 of 508 exposures were not shown, 6 of 76 critical ones, no better than before. You can always add an item. Reread your notice.
-- **It never suggests that exposed data was spared.** When a sentence says so, AfterLeak shows it with the next two and asks you.
+- **It does not propose "spared" by itself.** When a sentence says so, AfterLeak shows it with the next two and asks you.
 - **It is too sure of itself on real letters:** 36% of the answers it gives without a question differ from the expected one.
 - **No personal letter in French** has been tested yet.
 - **Scam warning:** 91 of 100 fictional scams warned, but also 4 of 100 genuine messages (measured for version 0.7, unchanged since).
@@ -53,6 +51,12 @@ Our goal is 95%. **It is not met** ([details](docs/BENCHMARK_RESULTS.md)).
 - **All labels were made by AI agents**, not by people. So were the fictional texts.
 
 [Results, errors and method](docs/BENCHMARK_RESULTS.md) · [Safety case](docs/SAFETY_CASE.md) · [Sources of the advice](docs/SOURCE_VALIDATION.md)
+
+## Why not simply ask an AI?
+
+If you are willing to give it your letter, a good assistant gives better advice. We measured it, and it is not close: [method, numbers and limits](docs/strategy/16_AI_REPLACEMENT_AUDIT.md).
+
+AfterLeak is for the other cases: you do not want to hand that letter to a third party, you want advice whose source you can open, or you want a plan to print, tick and resume.
 
 ## What it cannot do
 

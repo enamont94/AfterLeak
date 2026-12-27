@@ -1,0 +1,49 @@
+AFTER A DATA BREACH: WHAT TO DO (US / UK / Canada)
+
+EVERYONE, FIRST
+1. Confirm the breach through the organisation's official site or phone number, never a link in the notice. Ask exactly what was exposed.
+2. Keep the notice. Take any free monitoring offered, after checking it is genuine.
+3. Expect convincing scam calls, texts and emails for months. Never share one-time codes or move money to a "safe account". Hang up and call back on a number you find yourself.
+Then follow only the sections that match your data.
+
+PASSWORD
+- Change it today, and everywhere you reused it. Email first, then banking and government accounts.
+- Turn on a passkey or authenticator app, sign out other sessions, check recovery details and email forwarding rules.
+
+EMAIL, PHONE, ADDRESS
+- No need to change them. Be more suspicious.
+- Report scam texts: 7726 (US, UK, Canada). UK scam emails: report@phishing.gov.uk.
+- Set a SIM/port-out PIN with your mobile carrier. If you suddenly lose signal, call the carrier, then your bank.
+
+CARD NUMBER
+- Call the number on your card: block and replace it. Dispute unknown charges immediately (deadlines apply).
+- Only the last four digits exposed: just watch statements.
+
+BANK ACCOUNT NUMBER
+- Tell your bank, turn on transaction alerts, check direct debits/preauthorised payments. Ask whether the account should be replaced, especially if online credentials were also exposed. Dispute unauthorised debits at once.
+
+SOCIAL SECURITY NUMBER / SIN / NATIONAL INSURANCE NUMBER
+US
+- Freeze credit, free, at each of Equifax, Experian and TransUnion. A freeze is stronger than a fraud alert (free, one year, one bureau tells the others).
+- Check reports at AnnualCreditReport.com.
+- Get an IRS Identity Protection PIN (online tool is normally closed from mid-November to mid-January). Create your my Social Security account before someone else does.
+UK
+- Check credit reports at Experian, Equifax and TransUnion. If identity fraud is a real risk, consider Cifas Protective Registration (£30 for two years).
+Canada
+- Ask both Equifax and TransUnion for a fraud alert; check both reports. A freeze is available in Quebec and, at least partly, in Ontario.
+- Watch your CRA account; contact Service Canada if your SIN is misused.
+
+DRIVER'S LICENCE, PASSPORT, ID
+- Ask the issuing agency whether to replace it (follow the breach letter). Watch for accounts opened in your name; freeze or flag credit as above.
+
+HEALTH DATA, INSURANCE NUMBER
+- Read benefit statements for care you never received and tell the insurer or health provider. Beware fake medical bills. Never pay an extortion demand; report it.
+
+CHILDREN'S DATA
+- US: freeze the child's credit at all three bureaus.
+
+IF FRAUD HAPPENS
+Bank or card issuer first, then report:
+- US: IdentityTheft.gov (recovery plan), local police if needed.
+- UK: Report Fraud (reportfraud.police.uk); Scotland: Police Scotland on 101.
+- Canada: Canadian Anti-Fraud Centre 1-888-495-8501, and local police.

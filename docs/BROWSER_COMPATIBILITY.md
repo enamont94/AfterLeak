@@ -20,7 +20,7 @@ Same production build and same security headers as the site, run by CI on Linux 
 | Reset, Back button, letters kept                       |    ✓     |    ✓    |   ✓    |
 | Whole journey with the keyboard                        |    ✓     |    ✓    |   ✓    |
 | Automated accessibility rules (axe)                    |    ✓     |    ✓    |   ✓    |
-| Dashboard: six widths, filters, map, links, motion     |    ✓     |    ✓    |   ✓    |
+| Plan: six widths, answers, reminders, card, links      |    ✓     |  to do  | to do  |
 | Logo opening, moving waves, pause, reduced motion      |    ✓     |    ✓    |   ✓    |
 | Content of the printed PDF                             |    ✓     |    —    |   —    |
 

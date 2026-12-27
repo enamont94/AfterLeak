@@ -61,13 +61,6 @@
 .results #timeline {
   scroll-margin-top: 30px;
 }
-.results .stage h3 {
-  font-size: 19px;
-  letter-spacing: -0.03em;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #595959;
-  margin: 36px 0 0;
-}
 .results .task-card {
   border-bottom: 1px solid #313135;
   padding: 16px 0 20px;
@@ -202,12 +195,6 @@
   }
   .results #timeline h2:first-child {
     margin-top: 0;
-  }
-  .results .stage h3 {
-    break-after: avoid;
-    font-size: 13pt;
-    margin: 5mm 0 0;
-    padding: 2mm 0;
   }
   .results .task-card {
     padding: 4mm 0;

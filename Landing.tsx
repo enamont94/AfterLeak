@@ -194,15 +194,15 @@ export function Questions({ en }: { en: boolean }) {
     [
       t("Qui a fait AfterLeak, et pourquoi ?", "Who made AfterLeak, and why?"),
       t(
-        "Une personne seule, en open source, pour aider les victimes de fuites à s’y retrouver. Le projet n’est lié ni à l’État, ni à une banque, ni à une assurance, et ne vend rien. Aucun spécialiste extérieur n’a encore relu ses conseils : chacun cite sa source pour que vous puissiez vérifier.",
-        "One person, as open source, to help breach victims find their way. The project has no link with any government, bank or insurer, and sells nothing. No outside specialist has reviewed its advice yet: each item cites its source so that you can check.",
+        "Une personne seule, en open source, pour aider les victimes de fuites à s’y retrouver. Le projet n’est lié ni à l’État, ni à une banque, ni à une assurance, et ne vend rien. Aucun spécialiste extérieur n’a encore relu ses conseils : chacun montre une page officielle à lire, ou dit que c’est un usage courant.",
+        "One person, as open source, to help breach victims find their way. The project has no link with any government, bank or insurer, and sells nothing. No outside specialist has reviewed its advice yet: each item shows an official page to read, or says it is common practice.",
       ),
     ],
     [
       t("Pourquoi pas simplement ChatGPT ?", "Why not just use ChatGPT?"),
       t(
-        "Une IA généraliste comprend mieux les textes compliqués et répond à vos questions. Ici, votre message reste sur votre appareil, le même message donne toujours le même plan, chaque conseil cite sa source, et vous pouvez cocher et reprendre. Les deux se complètent.",
-        "A general AI understands complicated text better and answers your questions. Here, your message stays on your device, the same message always gives the same plan, each piece of advice cites its source, and you can tick and resume. They complement each other.",
+        "Si vous acceptez de lui confier votre message, une bonne IA conseille mieux : nos tests le montrent. Ici, le message reste sur votre appareil, les mêmes réponses donnent le même plan, et chaque action montre sa source ou dit qu’elle n’en a pas.",
+        "If you are willing to give it your message, a good AI gives better advice: our tests show it. Here, the message stays on your device, the same answers give the same plan, and each action shows its source or says it has none.",
       ),
     ],
     [
@@ -242,8 +242,8 @@ export function Questions({ en }: { en: boolean }) {
     [
       t("Et hors de France ?", "What about outside France?"),
       t(
-        "Les gestes de base valent partout. Les démarches marquées « France » ou « Union européenne » dépendent du droit local.",
-        "The basics apply everywhere. Steps marked “France” or “European Union” depend on local law.",
+        "Les gestes de base valent partout. Des démarches propres existent pour la France, les États-Unis, le Royaume-Uni, le Canada et la Suisse. Ailleurs, le plan reste général et ses pages officielles sont souvent françaises ou britanniques.",
+        "The basics apply everywhere. Specific steps exist for France, the United States, the United Kingdom, Canada and Switzerland. Elsewhere, the plan stays general and its official pages are often French or British.",
       ),
     ],
   ];

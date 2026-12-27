@@ -15,28 +15,28 @@ flowchart LR
   P --> V[lib/vault.ts: encrypted case]
 ```
 
-| Path                                                                      | Role                                                                                                        |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `lib/document.ts`, `lib/spans.ts`, `taxonomy.ts`                          | Splits report from advice, finds data names and their position.                                             |
-| `lib/reader.ts`, `lib/tokenizer.ts`, `reader.worker.ts`, `public/reader/` | Optional local model. See [engine 4](ENGINE_V4_ARCHITECTURE.md).                                            |
-| `engine.ts`, `lib/scope.ts`, `synonyms.ts`                                | Rules, one of the opinions weighed by the default reading.                                                  |
-| `lib/analysis.ts`, `lib/background.ts`, `analysis.worker.ts`              | Reads the notice in a worker, so that the page never freezes.                                               |
-| `lib/arbiter.ts`, `lib/arbiter-data.ts`                                   | Default reading: clues around each mention, and a table learned from notices.                               |
-| `lib/critical.ts`                                                         | Data for which an error does the most harm.                                                                 |
-| `lib/unread.ts`                                                           | Lists words that look like data but are not recognized.                                                     |
-| `lib/judge.ts`                                                            | Accept, ask or set apart. See [safety policy](CLASSIFICATION_SAFETY.md).                                    |
-| `risk.ts`                                                                 | Explained risks from the selected categories.                                                               |
-| `remediation.ts`                                                          | Versioned actions with source, jurisdiction, conditions and limits.                                         |
-| `providers/`                                                              | External and bundled sources behind four interfaces. See [API_REGISTRY.md](API_REGISTRY.md).                |
-| `lib/files.ts`, `lib/eml.ts`                                              | Local TXT, PDF and EML reading, with size limits.                                                           |
-| `lib/authenticity.ts`                                                     | Signs that a message deserves caution. Never a verdict. `lib/wording.ts` weighs the wording.                |
-| `lib/letters.ts`, `lib/law.ts`                                            | Letter templates and versioned legal facts by country. Nothing is sent.                                     |
-| `lib/case.ts`, `lib/vault.ts`                                             | Case format, validation and encryption. See [CASE_STORAGE.md](CASE_STORAGE.md).                             |
-| `lib/dashboard.ts`, `Dashboard.tsx`                                       | Counts, map and progress computed from the plan; nothing is entered by hand. SVG and CSS, no chart library. |
-| `*.tsx`                                                                   | Screens. `main.tsx` holds the session state.                                                                |
-| `offline.mjs`                                                             | Generates the service worker after each build.                                                              |
-| `benchmark.mjs`, `evaluation/`, `research/`                               | Annotated corpora with checksums; training, export and measurement scripts.                                 |
-| `tests/`                                                                  | Unit tests and `e2e.mjs` browser checks.                                                                    |
+| Path                                                                      | Role                                                                                         |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `lib/document.ts`, `lib/spans.ts`, `taxonomy.ts`                          | Splits report from advice, finds data names and their position.                              |
+| `lib/reader.ts`, `lib/tokenizer.ts`, `reader.worker.ts`, `public/reader/` | Optional local model. See [engine 4](ENGINE_V4_ARCHITECTURE.md).                             |
+| `engine.ts`, `lib/scope.ts`, `synonyms.ts`                                | Rules, one of the opinions weighed by the default reading.                                   |
+| `lib/analysis.ts`, `lib/background.ts`, `analysis.worker.ts`              | Reads the notice in a worker, so that the page never freezes.                                |
+| `lib/arbiter.ts`, `lib/arbiter-data.ts`                                   | Default reading: clues around each mention, and a table learned from notices.                |
+| `lib/critical.ts`                                                         | Data for which an error does the most harm.                                                  |
+| `lib/unread.ts`                                                           | Lists words that look like data but are not recognized.                                      |
+| `lib/judge.ts`                                                            | Accept, ask or set apart. See [safety policy](CLASSIFICATION_SAFETY.md).                     |
+| `risk.ts`                                                                 | Explained risks from the selected categories.                                                |
+| `remediation.ts`                                                          | Versioned actions with source, jurisdiction, conditions and limits.                          |
+| `providers/`                                                              | External and bundled sources behind four interfaces. See [API_REGISTRY.md](API_REGISTRY.md). |
+| `lib/files.ts`, `lib/eml.ts`                                              | Local TXT, PDF and EML reading, with size limits.                                            |
+| `lib/authenticity.ts`                                                     | Signs that a message deserves caution. Never a verdict. `lib/wording.ts` weighs the wording. |
+| `lib/letters.ts`, `lib/law.ts`                                            | Letter templates and versioned legal facts by country. Nothing is sent.                      |
+| `lib/case.ts`, `lib/vault.ts`                                             | Case format, validation and encryption. See [CASE_STORAGE.md](CASE_STORAGE.md).              |
+| `lib/because.ts`, `lib/impostor.ts`, `lib/calendar.ts`                    | Which answer brings each action, what a caller may quote, neutral reminders                  |
+| `*.tsx`                                                                   | Screens. `main.tsx` holds the session state.                                                 |
+| `offline.mjs`                                                             | Generates the service worker after each build.                                               |
+| `benchmark.mjs`, `evaluation/`, `research/`                               | Annotated corpora with checksums; training, export and measurement scripts.                  |
+| `tests/`                                                                  | Unit tests and `e2e.mjs` browser checks.                                                     |
 
 The engines have no browser dependency: Node runs them directly, which is how the tests and benchmark work.
 

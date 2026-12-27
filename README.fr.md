@@ -18,7 +18,7 @@ Vous avez reçu un avis de fuite, ou vous vous demandez si vos données circulen
 | **Mes données ont-elles fuité ?** | Il renvoie vers les recherches officielles par e-mail. Il cherche un organisme dans la liste publique de Have I Been Pwned. Il vérifie un mot de passe sans l’envoyer.                         |
 | **Je souhaite me protéger**       | Il prépare un plan selon les données que vous cochez.                                                                                                                                          |
 
-Vous obtenez ensuite un tableau de bord : quoi faire en premier, pourquoi, et où vous en êtes. Il relie chaque donnée à ses risques et aux actions qui les limitent. S’y ajoutent un PDF, des modèles de courriers, des notes et, si vous le voulez, un dossier chiffré.
+Vous obtenez ensuite un plan court : ce que dit le message, vos trois premières actions, puis la suite dans l’ordre. Chaque action donne sa raison, ses limites et sa source. Vous pouvez l’imprimer, garder une fiche pour les appels qui citent vos données, ajouter deux rappels neutres à votre agenda, et utiliser des modèles de courriers ou un dossier chiffré.
 
 Un organisme présent dans la liste ne signifie pas que vos données ont été prises. Les recherches par e-mail ouvrent d’autres sites : AfterLeak ne reçoit jamais votre adresse.
 
@@ -26,9 +26,7 @@ Un organisme présent dans la liste ne signifie pas que vos données ont été p
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------- |
 | ![Accueil avec trois points de départ](docs/media/home-1280.png) | ![Page de vérification avec un point à confirmer](docs/media/review-375.png) | ![Plan d’action sur téléphone](docs/media/plan-375.png) |
 
-![Tableau de bord sur ordinateur, en anglais : première action, chiffres clés, niveau de priorité](docs/media/plan-1280.png)
-
-![Carte qui relie un mot de passe aux menaces, aux conséquences et aux actions](docs/media/map-1280.png)
+![Plan sur ordinateur : ce que dit le message, puis trois premières actions](docs/media/plan-1280.png)
 
 **Expérimental :** le lecteur précis et l’alerte sur les arnaques.
 
@@ -45,7 +43,7 @@ Sur 178 notifications que le moteur n’avait jamais vues, scellées avant le te
 Notre objectif est de 95 %. **Il n’est pas atteint** ([détails](docs/BENCHMARK_RESULTS.md)).
 
 - **Il ne voit pas tout :** 44 expositions sur 508 n’ont pas été affichées, dont 6 critiques sur 76, pas mieux qu’avant. Vous pouvez toujours ajouter une donnée. Relisez votre notification.
-- **Il ne propose jamais qu’une donnée est épargnée.** Quand une phrase le dit, AfterLeak la montre avec les deux suivantes et vous interroge.
+- **Il ne propose pas « épargnée » de lui-même.** Quand une phrase le dit, AfterLeak la montre avec les deux suivantes et vous interroge.
 - **Il est trop sûr de lui sur les vraies lettres :** 36 % des réponses données sans question diffèrent de la réponse attendue.
 - **Aucune lettre personnelle en français** n’a encore été testée.
 - **Alerte sur les arnaques :** 91 arnaques fictives sur 100 signalées, mais aussi 4 vrais messages sur 100 (mesure de la version 0.7, inchangée depuis).
@@ -53,6 +51,12 @@ Notre objectif est de 95 %. **Il n’est pas atteint** ([détails](docs/BENCHMAR
 - **Toutes les réponses attendues viennent d’agents d’IA**, pas de personnes. Les textes fictifs aussi.
 
 [Résultats, erreurs et méthode](docs/BENCHMARK_RESULTS.md) · [Dossier de sûreté](docs/SAFETY_CASE.md) · [Sources des conseils](docs/SOURCE_VALIDATION.md) (en anglais)
+
+## Pourquoi ne pas simplement demander à une IA ?
+
+Si vous acceptez de lui confier votre lettre, une bonne IA conseille mieux. Nous l’avons mesuré, et l’écart est net : [méthode, chiffres et limites](docs/strategy/16_AI_REPLACEMENT_AUDIT.md).
+
+AfterLeak sert dans les autres cas : vous ne voulez pas donner cette lettre à un tiers, vous voulez des conseils dont vous pouvez ouvrir la source, ou un plan à imprimer, cocher et reprendre.
 
 ## Ce qu’il ne peut pas faire
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { because } from "../lib/because.ts";
+import { judgeByRules } from "../lib/judge.ts";
 import { reminders } from "../lib/calendar.ts";
 import { quotable } from "../lib/impostor.ts";
 import { assess } from "../risk.ts";
@@ -118,4 +119,49 @@ test("reminders are neutral, valid and never in the past", () => {
 test("the caller's card quotes details, never secrets", () => {
   assert.deepEqual(quotable(false, ["password", "otp", "cvv"]), []);
   assert.equal(quotable(true, ["iban", "password"]).length, 1);
+});
+
+// Found by the contradictory audit: caution about calls had passed in front.
+test("a password or card in doubt comes before caution about calls", () => {
+  for (const id of ["password", "hash", "card", "cvv", "session"]) {
+    const { actions } = assess(
+      false,
+      ["email"],
+      [],
+      { ...calm, reuse: true },
+      { notice: true, unresolved: true, unknown: [id], purpose: "incident" },
+    );
+    const at = (x) => actions.findIndex((a) => a.id === x);
+    assert.ok(at("doubt") >= 0 && at("doubt") < at("phishing"), id);
+  }
+});
+
+// From the technical audit of version 0.8.0 (cases S41 and A17-D6).
+test("what only a doubtful message claims waits until it is checked", () => {
+  const { actions } = assess(false, ["card", "cvv", "password"], [], calm, {
+    ...from,
+    suspect: true,
+    purpose: "incident",
+  });
+  const now = actions.filter((a) => a.when === 0).map((a) => a.id);
+  assert.deepEqual(now, ["scope", "phishing"]);
+  assert.ok(actions.some((a) => a.id === "password"));
+});
+test("data that was not spared is never read as spared", () => {
+  for (const [text, id] of [
+    ["Your bank details were not spared in the leak.", "bank"],
+    ["Votre IBAN n'a pas été épargné par la fuite.", "iban"],
+  ])
+    assert.notEqual(
+      judgeByRules(text).find((f) => f.id === id)?.status,
+      "EXPLICITLY_EXCLUDED",
+      text,
+    );
+  const two = judgeByRules(
+    "Your email was not spared, but your password was not taken.",
+  );
+  assert.notEqual(
+    two.find((f) => f.id === "password")?.status,
+    "CONFIRMED_EXPOSURE",
+  );
 });

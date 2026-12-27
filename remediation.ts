@@ -184,7 +184,10 @@ export const sources = {
     "2026-12-26",
   ],
 } as const;
-/** A page from the person's own country, when there is one on the subject. */
+/**
+ * A page closer to the person than the French one: their country, or at least
+ * their language. Never shown as covering everything: see docs/sources.
+ */
 const local: Partial<
   Record<Country, Partial<Record<keyof typeof sources, keyof typeof sources>>>
 > = {
@@ -198,10 +201,11 @@ const local: Partial<
     card: "tricked",
     help: "tricked",
   },
+  // The British page, in English, covers what the French one does.
   US: {
-    breach: "usid",
-    passwords: "usid",
-    account: "usid",
+    breach: "uk",
+    passwords: "uk",
+    account: "hacked",
     identity: "usid",
     iban: "usbank",
     debit: "usbank",
@@ -220,7 +224,6 @@ const local: Partial<
     breach: "swiss",
     passwords: "swiss",
     account: "swiss",
-    identity: "swiss",
     help: "swiss",
   },
 };
@@ -332,6 +335,16 @@ const creditFile =
 const credit = (f: Facts) =>
   f.has(creditFile) || (f.has("birthdate") && f.has("address"));
 
+/** Free monitoring is worth taking, unless the message itself is doubtful. */
+const offer = (f: Facts): Pair[] =>
+  f.suspect
+    ? []
+    : [
+        [
+          "Si le message propose une surveillance gratuite : acceptez-la avant la date limite, en passant par un site ou un contact que vous avez trouvé vous-même.",
+          "If the message offers free monitoring: sign up before the deadline, through a website or contact you found yourself.",
+        ],
+      ];
 /** The stories a scammer is likely to tell, given what leaked. */
 function pretexts(f: Facts): Pair[] {
   const stories: Pair[] = [];
@@ -804,8 +817,8 @@ export const catalogue: readonly Entry[] = [
           ],
       f.country === "US"
         ? [
-            "Signalez tout de suite toute opération inconnue à votre banque, au plus tard 60 jours après l’envoi du relevé.",
-            "Report any unknown transaction to your bank right away, at the latest 60 days after the statement was sent.",
+            "Signalez tout de suite toute opération inconnue à votre banque, au plus tard 60 jours après l’envoi du relevé. Carte ou code perdu ou volé : sous 2 jours ouvrables, sinon votre part de la perte augmente.",
+            "Report any unknown transaction to your bank right away, at the latest 60 days after the statement was sent. Card or PIN lost or stolen: within 2 business days, or your share of the loss grows.",
           ]
         : ["FR", "EU", "UK"].includes(f.country)
           ? [
@@ -1077,10 +1090,7 @@ export const catalogue: readonly Entry[] = [
             ],
           ] as Pair[])
         : []),
-      [
-        "Si le message propose une surveillance gratuite : acceptez-la avant la date limite, en passant par un site ou un contact que vous avez trouvé vous-même.",
-        "If the message offers free monitoring: sign up before the deadline, through a website or contact you found yourself.",
-      ],
+      ...offer(f),
     ],
     why: [
       "Un gel complique l’ouverture d’un crédit à votre nom.",
@@ -1917,26 +1927,24 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "alert-ca",
-    partial: true,
-    when: 0,
+    // The cited page is about identity theft but names no credit agency.
+    practice: true,
+    when: 1,
     source: "canada",
     jurisdiction: "CA",
     group: identity,
     applies: credit,
     title: ["Demander une alerte de fraude", "Ask for a fraud alert"],
-    steps: () => [
+    steps: (f) => [
       [
-        "Prévenez votre banque et demandez de nouvelles cartes. Contactez Equifax Canada et TransUnion Canada : demandez votre dossier de crédit et une alerte de fraude.",
-        "Tell your bank and ask for new cards. Contact Equifax Canada and TransUnion Canada: ask for your credit report and a fraud alert.",
+        "Prévenez votre banque. Contactez Equifax Canada et TransUnion Canada : demandez votre dossier de crédit et une alerte de fraude.",
+        "Tell your bank. Contact Equifax Canada and TransUnion Canada: ask for your credit report and a fraud alert.",
       ],
       [
         "Usage inconnu : prévenez le créancier, la police et le Centre antifraude du Canada.",
         "Unknown activity: tell the creditor, the police and the Canadian Anti-Fraud Centre.",
       ],
-      [
-        "Si le message propose une surveillance gratuite : acceptez-la avant la date limite, en passant par un site ou un contact que vous avez trouvé vous-même.",
-        "If the message offers free monitoring: sign up before the deadline, through a website or contact you found yourself.",
-      ],
+      ...offer(f),
     ],
     why: [
       "Les prêteurs sont invités à vérifier votre identité avant d’ouvrir un crédit.",
@@ -1950,13 +1958,13 @@ export const catalogue: readonly Entry[] = [
   },
   {
     id: "credit-uk",
-    when: 0,
+    when: 1,
     source: "ukcredit",
     jurisdiction: "UK",
     group: identity,
     applies: credit,
     title: ["Vérifier votre dossier de crédit", "Check your credit file"],
-    steps: () => [
+    steps: (f) => [
       [
         "Demandez votre rapport gratuit à Experian, Equifax et TransUnion.",
         "Get your free report from Experian, Equifax and TransUnion.",
@@ -1965,10 +1973,7 @@ export const catalogue: readonly Entry[] = [
         "Demande de crédit inconnue : prévenez l’agence, qui alerte le prêteur, puis signalez-la.",
         "Application you do not recognize: tell the agency, which alerts the lender, then report it.",
       ],
-      [
-        "Si le message propose une surveillance gratuite : acceptez-la avant la date limite, en passant par un site ou un contact que vous avez trouvé vous-même.",
-        "If the message offers free monitoring: sign up before the deadline, through a website or contact you found yourself.",
-      ],
+      ...offer(f),
     ],
     why: [
       "Une demande de crédit à votre nom y apparaît.",
@@ -2126,8 +2131,8 @@ export const catalogue: readonly Entry[] = [
       ],
     ],
     why: [
-      "Quelqu’un peut se faire soigner avec votre numéro d’assuré.",
-      "Someone can get care with your member number.",
+      "Un numéro d’assuré ou des données de santé peuvent servir à se faire soigner à votre nom.",
+      "A member number or health data can be used to get care in your name.",
     ],
     verify: ["Relevés relus.", "Statements read."],
     limits: [
@@ -2173,15 +2178,19 @@ export const catalogue: readonly Entry[] = [
     group: ["Contacts", "Contacts"],
     applies: (f) => f.has("contacts emergency"),
     title: ["Prévenir vos proches cités", "Warn the people listed"],
-    steps: () => [
+    steps: (f) => [
       [
-        "Dites-leur que leur nom ou leur numéro a fuité, et de vous rappeler avant de répondre à un message urgent à votre sujet.",
-        "Tell them their name or number leaked, and to call you back before answering an urgent message about you.",
+        "Dites-leur que leur nom ou leur numéro a pu fuiter, et de vous rappeler avant de répondre à un message urgent à votre sujet.",
+        "Tell them their name or number may have leaked, and to call you back before answering an urgent message about you.",
       ],
-      [
-        "Liste d’une école ou d’une crèche : demandez comment sera vérifiée l’identité de la personne qui vient chercher l’enfant.",
-        "School or nursery list: ask how the identity of the person collecting the child will be checked.",
-      ],
+      ...(f.has("family")
+        ? ([
+            [
+              "Liste d’une école ou d’une crèche : demandez comment sera vérifiée l’identité de la personne qui vient chercher l’enfant.",
+              "School or nursery list: ask how the identity of the person collecting the child will be checked.",
+            ],
+          ] as Pair[])
+        : []),
     ],
     why: [
       "Un escroc peut se faire passer pour vous auprès d’eux.",
@@ -2319,6 +2328,10 @@ export function recommend(
     where === "ANY" ||
     where === situation.country ||
     (where === "EU" && situation.country === "FR");
+  const keyInDoubt = facts.doubts(
+    `${secret} ${access} question passkey otp totp recovery apikey privatekey card cvv pin ssn`,
+  );
+  const calm = situation.suspect && !situation.phished && !situation.fraud;
   // A message that looks like a scam must be checked before anything it claims.
   const first = (id: string) =>
     id === "phished"
@@ -2331,12 +2344,15 @@ export function recommend(
             (situation.reuse && id === "reuse")
           ? 1
           : // What the message says is exposed comes before what is only in doubt.
+            // Except a key or a card: that comes before caution about calls.
             id === "phishing"
-            ? 3
+            ? 4
             : id === "doubt"
-              ? 4
+              ? keyInDoubt
+                ? 3
+                : 5
               : id === "scope"
-                ? 5
+                ? 6
                 : 2;
   return catalogue
     .filter(
@@ -2351,6 +2367,13 @@ export function recommend(
         entry.applies(facts),
     )
     .map((entry) => ({ ...entry, when: entry.now?.(facts) ? 0 : entry.when }))
+    .map((entry) =>
+      // Only a doubtful message says this data leaked: check it first. The
+      // actions stay, because a true notice can look like a scam.
+      calm && !entry.when && !["scope", "phishing"].includes(entry.id)
+        ? { ...entry, when: 1 as const }
+        : entry,
+    )
     .sort((a, b) => a.when - b.when || first(a.id) - first(b.id))
     .map((entry) => {
       const steps = entry.steps(facts).map(say);

@@ -53,5 +53,8 @@ export function because(
     for (const [action, cause] of causes)
       if (!less.has(action)) cause.facts.push(fact);
   }
+  // This box does not add the action: it puts it first.
+  if (context.reuse && !causes.get("reuse")?.facts.includes("reuse"))
+    causes.get("reuse")?.facts.push("reuse");
   return causes;
 }

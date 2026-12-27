@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The plan is more than twice as short.** Three actions first, the rest folded by moment. On the same letter: 1,300 visible words before, 541 now; 13.5 phone screens before, 5.5 now.
+- **Beware of calls comes early.** Someone who quotes your data may be the thief. The advice used to be last.
+- What only a suspicious message claims now waits until you have checked that message.
+- Each action says which data or answer brought it.
+- Actions for the United States, the United Kingdom, Canada and French tax accounts were added or corrected.
+- The home page says who made AfterLeak and when a general AI is the better choice.
+
+### Added
+
+- What to say to a caller who knows your data, on one printable page.
+- Reminders for your calendar, with neutral wording.
+- Four fictional examples instead of one.
+
+### Removed
+
+- The dashboard, its counters, tabs and filters, the risk gauge and level, the data map and sending the plan by email.
+
+### Fixed
+
+- "Was not spared" is no longer suggested as spared.
+- A pasted text cut at 30,000 characters now says so.
+- Have I Been Pwned and Mozilla Monitor are no longer called official services.
+- The automatic check of the test notices could never fail. It now has minimum rates, taken from a separate audit.
+
+### Measured
+
+- 90 fictional cases, two AI judges: a general AI gives 94% of the expected actions, AfterLeak 64 to 66% (55 to 56% in 0.9). [Results and limits](docs/strategy/16_AI_REPLACEMENT_AUDIT.md), in French.
+- 380 fictional notices from a separate audit: 72.9% read correctly without the download, 33 of 565 exposures not shown.
+- **Still no test with real users and no professional review.**
+
 ## 0.9.0-beta.1 — 23 December 2026
 
 ### Changed

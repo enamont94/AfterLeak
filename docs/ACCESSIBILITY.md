@@ -15,6 +15,6 @@ Checked by `npm run e2e` on the production build, in Chromium, Firefox and WebKi
 
 To do by hand: NVDA, JAWS or VoiceOver reading, voice control, 200% native zoom, high contrast mode, and people with cognitive disabilities.
 
-**Dashboard.** Each chart has a text equivalent: level name and rank, "2 of 11 actions done", status written beside its symbol, and a sentence that sums up the map. Color is never the only sign. Nothing moves when reduced motion is on.
+**Plan.** It is plain text: no chart, no score. Counts are written ("2 of 4"). Color is never the only sign. Nothing moves when reduced motion is on.
 
 **Performance.** 187 kB at the first visit, compressed. On a simulated phone (processor four times slower, 1.6 Mbit/s, 150 ms delay), the main content appears in 1.5 s without any layout shift; CI fails above 2.5 s. The PDF reader and the precise reader load only when used. Not measured on a real phone. Lighthouse was not run.

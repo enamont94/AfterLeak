@@ -342,6 +342,14 @@ export function Intake({
           aria-describedby="hint notice-status"
           aria-invalid={state === "nothing" || undefined}
         />
+        {input.length >= maxText && (
+          <p role="alert">
+            {t(
+              "Limite de 30 000 caractères atteinte : la fin n’est pas analysée. Collez plutôt la partie qui cite les données.",
+              "30,000-character limit reached: the end is not analyzed. Paste the part that names the data instead.",
+            )}
+          </p>
+        )}
         <small id="hint">
           {t(
             "Masquez vos numéros et mots de passe : seul le nom de la donnée compte.",

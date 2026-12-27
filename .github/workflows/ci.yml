@@ -31,10 +31,7 @@ jobs:
           node .github/workflows/check-links.mjs
       - run: npm test
       - name: Regression corpora
-        run: |
-          for split in dev blind2 development-3 final final-2 final-3 final-4; do
-            node benchmark.mjs --$split > /dev/null
-          done
+        run: node tests/benchmark-gate.mjs
       - run: npm run build
       - name: Published files, secrets, policy and licences
         run: npm run artifacts
